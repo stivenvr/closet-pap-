@@ -1090,6 +1090,7 @@
     const materials = {
       wood: new THREE.MeshStandardMaterial({ color: 0xc89d6c, roughness: 0.62, metalness: 0.05 }),
       woodInner: new THREE.MeshStandardMaterial({ color: 0xd9b890, roughness: 0.72, metalness: 0.02 }),
+      doorBack: new THREE.MeshStandardMaterial({ color: 0xd9b890, roughness: 0.72, metalness: 0.02 }),
       doorPanel: new THREE.MeshStandardMaterial({ color: 0xc89d6c, roughness: 0.55, metalness: 0.05 }),
       mirror: new THREE.MeshStandardMaterial({
         color: 0xdbeafe,
@@ -1324,7 +1325,7 @@
       const woodD = 0.015;
       const mirrorD = 0.0025;
 
-      addBox(doorGroup, DOOR_W, DOOR_H, woodD, 0, 0, -mirrorD / 2, materials.woodInner);
+      addBox(doorGroup, DOOR_W, DOOR_H, woodD, 0, 0, -mirrorD / 2, materials.doorBack);
 
       addBox(doorGroup, DOOR_W, frameT, 0.004, 0, DOOR_H / 2 - frameT / 2, woodD / 2 + 0.001, materials.aluFrame, false);
       addBox(doorGroup, DOOR_W, frameT, 0.004, 0, -DOOR_H / 2 + frameT / 2, woodD / 2 + 0.001, materials.aluFrame, false);
@@ -1681,6 +1682,7 @@
       materials.wood.color.setHex(f.color);
       materials.doorPanel.color.setHex(f.color);
       materials.woodInner.color.setHex(f.inner);
+      materials.doorBack.color.setHex(f.inner);
       // Actualiza también colores de clones en Rayos X por elemento
       xrayObjects.forEach((obj) => {
         obj.traverse((child) => {
@@ -1688,7 +1690,7 @@
           const orig = child.userData.origMaterial;
           if (orig === materials.wood || orig === materials.doorPanel) {
             child.material.color.setHex(f.color);
-          } else if (orig === materials.woodInner) {
+          } else if (orig === materials.woodInner || orig === materials.doorBack) {
             child.material.color.setHex(f.inner);
           }
         });
@@ -1707,6 +1709,29 @@
     const btnSelRestore = document.getElementById('btn-sel-restore');
     const btnSelClear = document.getElementById('btn-sel-clear');
 
+    const xrayEdgeMat = new THREE.LineBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.72
+    });
+
+    function addXrayEdgesToMesh(mesh, tagKey = 'xrayEdge') {
+      if (mesh.userData[tagKey] || !mesh.geometry) return;
+      const edgeGeo = new THREE.EdgesGeometry(mesh.geometry, 25);
+      const lines = new THREE.LineSegments(edgeGeo, xrayEdgeMat);
+      lines.raycast = () => {};
+      mesh.add(lines);
+      mesh.userData[tagKey] = lines;
+    }
+
+    function removeXrayEdgesFromMesh(mesh, tagKey = 'xrayEdge') {
+      const lines = mesh.userData[tagKey];
+      if (!lines) return;
+      mesh.remove(lines);
+      lines.geometry.dispose();
+      delete mesh.userData[tagKey];
+    }
+
     function setElementXray(obj, enabled, updateUI = true) {
       if (!obj) return;
       if (enabled) {
@@ -1717,14 +1742,24 @@
           }
           const cloned = child.userData.origMaterial.clone();
           cloned.transparent = true;
-          cloned.opacity = 0.20;
+          cloned.opacity = 0.34;
           cloned.depthWrite = false;
+          cloned.side = THREE.DoubleSide;
+          if ('metalness' in cloned) cloned.metalness = Math.min(cloned.metalness, 0.18);
+          if ('roughness' in cloned) cloned.roughness = 0.38;
+          if (cloned.emissive) {
+            cloned.emissive = new THREE.Color(0x0ea5e9);
+            cloned.emissiveIntensity = 0.24;
+          }
           child.material = cloned;
+          addXrayEdgesToMesh(child, 'xrayEdge');
         });
         xrayObjects.add(obj);
       } else {
         obj.traverse((child) => {
-          if (!child.isMesh || !child.userData.origMaterial) return;
+          if (!child.isMesh) return;
+          removeXrayEdgesFromMesh(child, 'xrayEdge');
+          if (!child.userData.origMaterial) return;
           if (child.material !== child.userData.origMaterial) {
             child.material.dispose();
           }
@@ -1876,12 +1911,42 @@
     });
 
     function applyXray() {
-      materials.mirror.transparent = state.xray;
-      materials.mirror.opacity = state.xray ? 0.22 : 1.0;
-      materials.doorPanel.transparent = state.xray;
-      materials.doorPanel.opacity = state.xray ? 0.28 : 1.0;
+      const on = state.xray;
+      materials.mirror.transparent = on;
+      materials.mirror.opacity = on ? 0.30 : 1.0;
+      materials.mirror.depthWrite = !on;
+      materials.mirror.metalness = on ? 0.18 : 0.92;
+      materials.mirror.emissive.setHex(on ? 0x0ea5e9 : 0x000000);
+      materials.mirror.emissiveIntensity = on ? 0.22 : 0;
+
+      materials.doorBack.transparent = on;
+      materials.doorBack.opacity = on ? 0.26 : 1.0;
+      materials.doorBack.depthWrite = !on;
+      materials.doorBack.emissive.setHex(on ? 0x0ea5e9 : 0x000000);
+      materials.doorBack.emissiveIntensity = on ? 0.18 : 0;
+
+      materials.doorPanel.transparent = on;
+      materials.doorPanel.opacity = on ? 0.32 : 1.0;
+      materials.doorPanel.depthWrite = !on;
+      materials.doorPanel.emissive.setHex(on ? 0x0ea5e9 : 0x000000);
+      materials.doorPanel.emissiveIntensity = on ? 0.20 : 0;
+
       materials.mirror.needsUpdate = true;
+      materials.doorBack.needsUpdate = true;
       materials.doorPanel.needsUpdate = true;
+
+      // Contornos celestes en puertas corredizas y batientes cuando Rayos X global está activo
+      const globalTargets = [
+        ...slidingDoors.map((d) => d.mesh),
+        ...hingedPivots.map((h) => h.pivot)
+      ];
+      globalTargets.forEach((group) => {
+        group.traverse((child) => {
+          if (!child.isMesh) return;
+          if (on) addXrayEdgesToMesh(child, 'globalXrayEdge');
+          else removeXrayEdgesFromMesh(child, 'globalXrayEdge');
+        });
+      });
     }
 
     // --- ETIQUETAS 3D PROYECTADAS ---
