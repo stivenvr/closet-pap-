@@ -287,6 +287,251 @@
       color: #e0f2fe;
     }
 
+    .cam-btn.d52-highlight {
+      border-color: rgba(245, 158, 11, 0.7);
+      background: rgba(245, 158, 11, 0.16);
+      color: #fef3c7;
+    }
+
+    .cam-btn.d52-highlight:hover {
+      border-color: var(--warm);
+      background: rgba(245, 158, 11, 0.28);
+    }
+
+    .toggle-btn.full-span {
+      grid-column: 1 / -1;
+      border-color: rgba(245, 158, 11, 0.6);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fef3c7;
+      font-weight: 600;
+    }
+
+    .toggle-btn.full-span:hover {
+      background: rgba(245, 158, 11, 0.25);
+    }
+
+    /* --- MODAL DE CORTE TÉCNICO DUCASSE D-52 --- */
+    .d52-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(8, 10, 14, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .d52-modal.open {
+      display: flex;
+    }
+
+    .d52-card {
+      width: min(980px, 100%);
+      max-height: calc(100dvh - 32px);
+      display: flex;
+      flex-direction: column;
+      background: #141821;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .d52-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .d52-head h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .d52-head p {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .d52-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .d52-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .d52-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .d52-btn.primary {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #e0f2fe;
+    }
+
+    .d52-body {
+      padding: 16px 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .d52-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px 20px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+    }
+
+    .d52-ctrl-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 220px;
+      flex: 1;
+    }
+
+    .d52-ctrl-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .d52-ctrl-label strong {
+      color: var(--warm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .d52-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .d52-chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .d52-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #e0f2fe;
+      font-weight: 600;
+    }
+
+    .d52-diagram-box {
+      background: #0d1017;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .d52-diagram-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .d52-diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .d52-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .d52-stat {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .d52-stat .k {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+
+    .d52-stat .v {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .d52-stat .v.accent {
+      color: var(--accent);
+    }
+
+    .d52-stat .v.warm {
+      color: #fbbf24;
+    }
+
+    .d52-stat .s {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .d52-note {
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
     /* --- TARJETA DE RESUMEN (DESKTOP) --- */
     .info-card {
       position: fixed;
@@ -453,6 +698,7 @@
     <button class="cam-btn active" data-cam="persp">Perspectiva</button>
     <button class="cam-btn" data-cam="rack">Perchero</button>
     <button class="cam-btn" data-cam="top">Superior</button>
+    <button class="cam-btn d52-highlight" id="btn-open-d52-top" type="button">Corte D-52</button>
   </div>
 
   <aside class="sidebar" id="sidebar">
@@ -503,6 +749,7 @@
       <div class="toggles">
         <button class="toggle-btn" id="btn-xray" type="button">Rayos X: OFF</button>
         <button class="toggle-btn active" id="btn-dims" type="button">Cotas 3D: ON</button>
+        <button class="toggle-btn full-span" id="btn-open-d52" type="button">📐 Ver Corte Rieles Ducasse D-52</button>
       </div>
     </div>
   </aside>
@@ -511,6 +758,72 @@
     <strong id="info-title"></strong>
     <div id="info-body"></div>
     <div class="specs" id="info-specs"></div>
+  </div>
+
+  <!-- MODAL CORTE TÉCNICO DUCASSE D-52 -->
+  <div class="d52-modal" id="d52-modal" role="dialog" aria-modal="true" aria-labelledby="d52-title">
+    <div class="d52-card">
+      <div class="d52-head">
+        <div>
+          <h2 id="d52-title">Corte Técnico Ducasse D-52 — Rieles y Espacio Útil del Cajón</h2>
+          <p>Fórmulas exactas del sistema (4 rieles independientes, ruedas naranjas abajo y guías arriba)</p>
+        </div>
+        <div class="d52-head-actions">
+          <button class="d52-btn primary" id="btn-d52-3d" type="button">Ver herrajes en 3D</button>
+          <button class="d52-btn" id="btn-close-d52" type="button">Cerrar ✕</button>
+        </div>
+      </div>
+
+      <div class="d52-body">
+        <div class="d52-controls">
+          <div class="d52-ctrl-block">
+            <div class="d52-ctrl-label">
+              <span>Espesor puerta + espejo (E)</span>
+              <strong id="d52-val-e">17 mm</strong>
+            </div>
+            <input type="range" id="d52-slider-e" min="15" max="22" step="1" value="17" />
+            <div class="d52-chips" id="d52-e-chips">
+              <button class="d52-chip active" data-e="17" type="button">17 mm (15 + 2 espejo)</button>
+              <button class="d52-chip" data-e="18" type="button">18 mm (con pegante)</button>
+              <button class="d52-chip" data-e="20" type="button">20 mm (con perfil)</button>
+            </div>
+          </div>
+
+          <div class="d52-ctrl-block">
+            <div class="d52-ctrl-label">
+              <span>Profundidad total del clóset</span>
+              <strong id="d52-val-depth">45 cm (450 mm)</strong>
+            </div>
+            <div class="d52-chips" id="d52-depth-chips">
+              <button class="d52-chip active" data-depth="450" type="button">45 cm (Actual)</button>
+              <button class="d52-chip" data-depth="500" type="button">50 cm</button>
+              <button class="d52-chip" data-depth="550" type="button">55 cm</button>
+              <button class="d52-chip" data-depth="600" type="button">60 cm</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="d52-diagram-box">
+          <div class="d52-diagram-title">
+            <span>Corte Lateral (Perfil) — Posición de los 4 Rieles D-52 desde el borde frontal (0 mm)</span>
+            <span style="color:#fbbf24;">◀ Hacia el interior (cajón) · Frente del mueble ▶</span>
+          </div>
+          <div id="d52-svg-section"></div>
+        </div>
+
+        <div class="d52-diagram-box">
+          <div class="d52-diagram-title">
+            <span>Reparto de Profundidad Total — Espacio libre real para cajones y entrepaños</span>
+            <span id="d52-slide-badge" style="color:#38bdf8;font-weight:700;"></span>
+          </div>
+          <div id="d52-svg-depth"></div>
+        </div>
+
+        <div class="d52-grid" id="d52-stats-grid"></div>
+
+        <div class="d52-note" id="d52-note-box"></div>
+      </div>
+    </div>
   </div>
 
   <script type="module">
@@ -530,6 +843,8 @@
     const BOARD_T = 0.018;
     const PLINTH_H = 0.07;
     const LOW_PLINTH_H = 0.036;
+    // Ducasse D-52: puerta de 15 mm + espejo de 2 mm = 17 mm (0.017 m)
+    const D52_E = 0.017;
 
     // --- ACABADOS DE MADERA ---
     const FINISHES = [
@@ -638,6 +953,10 @@
           pos: new THREE.Vector3(0.95, 1.32, 1.95 * Math.min(s, 1.35)),
           target: new THREE.Vector3(1.22, 1.15, -0.05)
         },
+        rails: {
+          pos: new THREE.Vector3(-0.35, 2.15, 0.95),
+          target: new THREE.Vector3(-0.95, 2.25, DEPTH / 2 - 0.03)
+        },
         top: {
           pos: new THREE.Vector3(0, 4.5 * s, 1.35 * s),
           target: new THREE.Vector3(0, 0.8, 0)
@@ -683,6 +1002,9 @@
         metalness: 0.92
       }),
       aluFrame: new THREE.MeshStandardMaterial({ color: 0x1e222a, roughness: 0.35, metalness: 0.78 }),
+      aluRail: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.30, metalness: 0.85 }),
+      d52Orange: new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.42, metalness: 0.08 }),
+      d52Guide: new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.55, metalness: 0.15 }),
       rod: new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.25, metalness: 0.9 }),
       led: new THREE.MeshStandardMaterial({
         color: 0xffedd5,
@@ -754,19 +1076,55 @@
       return mesh;
     }
 
+    // 4 rieles independientes Ducasse D-52 (2 superiores en L invertida + 2 inferiores con lomo)
     function addRails(parent, xCenter, width, railTopY = TOTAL_H) {
-      const railZ = DEPTH / 2 - 0.035;
-      addBox(parent, width, 0.028, 0.072, xCenter, railTopY - 0.014, railZ, materials.aluFrame, false);
-      addBox(parent, width, 0.018, 0.072, xCenter, 0.009, railZ, materials.aluFrame, false);
+      const zEdge = DEPTH / 2;
+      const topUnderY = railTopY - BOARD_T;
+      const botBaseY = 0.012;
+
+      // Fórmulas del video Bang! Madera (Ducasse D-52):
+      // Rieles superiores (desde borde frontal hacia adentro): E - 10 mm y 2E + 6 mm
+      const topFrontDist = D52_E - 0.010; // 7 mm para E=17 mm
+      const topRearDist = 2 * D52_E + 0.006; // 40 mm para E=17 mm
+      const topFlangeW = 0.017;
+
+      [topFrontDist, topRearDist].forEach((dist) => {
+        const zFlangeCenter = zEdge - dist - topFlangeW / 2;
+        const zFin = zEdge - dist - topFlangeW + 0.0015;
+        // Aleta horizontal atornillada bajo la tapa
+        addBox(parent, width, 0.003, topFlangeW, xCenter, topUnderY - 0.0015, zFlangeCenter, materials.aluRail, false);
+        // Chapita vertical hacia abajo donde engancha el soporte superior
+        addBox(parent, width, 0.020, 0.003, xCenter, topUnderY - 0.011, zFin, materials.aluRail, false);
+      });
+
+      // Rieles inferiores (desde borde frontal hacia adentro): E - 6 mm y 2E + 9 mm
+      const botFrontDist = D52_E - 0.006; // 11 mm para E=17 mm
+      const botRearDist = 2 * D52_E + 0.009; // 43 mm para E=17 mm
+      const botFlangeW = 0.014;
+
+      [botFrontDist, botRearDist].forEach((dist) => {
+        const zFlangeCenter = zEdge - dist - botFlangeW / 2;
+        const zRidge = zEdge - dist - botFlangeW;
+        // Base plana atornillada al piso/base
+        addBox(parent, width, 0.003, botFlangeW, xCenter, botBaseY, zFlangeCenter, materials.aluRail, false);
+        // Lomo redondeado donde desliza la rueda naranja cóncava
+        const ridge = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.0045, 0.0045, width, 10),
+          materials.aluRail
+        );
+        ridge.rotation.z = Math.PI / 2;
+        ridge.position.set(xCenter, botBaseY + 0.005, zRidge);
+        parent.add(ridge);
+      });
     }
 
     function addHangingZone(parent, xCenter, width, hasDoubleRod = false, plinthH = PLINTH_H) {
       const innerW = width - BOARD_T;
-      // Profundidad adaptada a clóset de 45 cm (despejando rieles frontales)
+      // Profundidad adaptada a 45 cm despejando los ~7.5 cm reales del sistema Ducasse D-52
       const shelfD = DEPTH - 0.10;
-      const shelfZ = -0.035;
+      const shelfZ = -0.042;
       addBox(parent, innerW, BOARD_T, shelfD, xCenter, 1.98, shelfZ, materials.woodInner);
-      addBox(parent, innerW, BOARD_T, DEPTH - 0.08, xCenter, plinthH + BOARD_T / 2, -0.02, materials.woodInner);
+      addBox(parent, innerW, BOARD_T, DEPTH - 0.085, xCenter, plinthH + BOARD_T / 2, -0.032, materials.woodInner);
 
       const addRodAndClothes = (yRod, count, colors) => {
         const rod = new THREE.Mesh(
@@ -785,8 +1143,8 @@
             color: colors[i % colors.length],
             roughness: 0.85
           });
-          // Prendas compactas (27 cm) para fondo de 45 cm sin tocar puertas corredizas
-          const g = new THREE.Mesh(new THREE.BoxGeometry(0.034, garmentH, 0.27), gMat);
+          // Prendas compactas para fondo de 45 cm sin rozar herrajes traseros del D-52
+          const g = new THREE.Mesh(new THREE.BoxGeometry(0.034, garmentH, 0.25), gMat);
           g.position.set(cx, yRod - garmentH / 2 - 0.04, shelfZ);
           g.castShadow = true;
           parent.add(g);
@@ -806,29 +1164,48 @@
 
     function addSlidingMirrorDoor(parent, baseX, zPos, travelX) {
       const doorGroup = new THREE.Group();
-      doorGroup.position.set(baseX, 0.025 + DOOR_H / 2, zPos);
+      doorGroup.position.set(baseX, 0.022 + DOOR_H / 2, zPos);
 
-      const frameT = 0.028;
-      const doorD = 0.022;
+      const frameT = 0.022;
+      const woodD = 0.015; // Puerta de 15 mm
+      const mirrorD = 0.0025; // Espejo ~2 mm al frente
 
-      addBox(doorGroup, DOOR_W, frameT, doorD, 0, DOOR_H / 2 - frameT / 2, 0, materials.aluFrame);
-      addBox(doorGroup, DOOR_W, frameT, doorD, 0, -DOOR_H / 2 + frameT / 2, 0, materials.aluFrame);
-      addBox(doorGroup, frameT, DOOR_H - frameT * 2, doorD, -DOOR_W / 2 + frameT / 2, 0, 0, materials.aluFrame);
-      addBox(doorGroup, frameT, DOOR_H - frameT * 2, doorD, DOOR_W / 2 - frameT / 2, 0, 0, materials.aluFrame);
+      // Tablero trasero de melamina (15 mm)
+      addBox(doorGroup, DOOR_W, DOOR_H, woodD, 0, 0, -mirrorD / 2, materials.woodInner);
+
+      // Marco delgado perimetral y espejo frontal (~2 mm)
+      addBox(doorGroup, DOOR_W, frameT, 0.004, 0, DOOR_H / 2 - frameT / 2, woodD / 2 + 0.001, materials.aluFrame, false);
+      addBox(doorGroup, DOOR_W, frameT, 0.004, 0, -DOOR_H / 2 + frameT / 2, woodD / 2 + 0.001, materials.aluFrame, false);
+      addBox(doorGroup, frameT, DOOR_H - frameT * 2, 0.004, -DOOR_W / 2 + frameT / 2, 0, woodD / 2 + 0.001, materials.aluFrame, false);
+      addBox(doorGroup, frameT, DOOR_H - frameT * 2, 0.004, DOOR_W / 2 - frameT / 2, 0, woodD / 2 + 0.001, materials.aluFrame, false);
 
       const mirror = new THREE.Mesh(
-        new THREE.BoxGeometry(DOOR_W - frameT * 2, DOOR_H - frameT * 2, 0.008),
+        new THREE.BoxGeometry(DOOR_W - frameT * 2, DOOR_H - frameT * 2, mirrorD),
         materials.mirror
       );
-      mirror.position.z = 0.004;
+      mirror.position.z = woodD / 2 + 0.0005;
       doorGroup.add(mirror);
 
-      const backing = new THREE.Mesh(
-        new THREE.BoxGeometry(DOOR_W - frameT * 2, DOOR_H - frameT * 2, 0.008),
-        materials.woodInner
-      );
-      backing.position.z = -0.005;
-      doorGroup.add(backing);
+      // Herrajes Ducasse D-52 en la cara trasera de la puerta:
+      // 1) 2 Ruedas naranjas inferiores (a 70 mm de cada borde lateral y chapa a 17 mm de la base)
+      const backFaceZ = -(woodD / 2 + mirrorD / 2);
+      [-DOOR_W / 2 + 0.070, DOOR_W / 2 - 0.070].forEach((wx) => {
+        // Chapita metálica (base a 17 mm desde borde inferior)
+        addBox(doorGroup, 0.052, 0.056, 0.0025, wx, -DOOR_H / 2 + 0.017 + 0.028, backFaceZ - 0.0015, materials.aluRail, false);
+        // Rueda naranja cóncava
+        const wheel = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.017, 0.017, 0.008, 16),
+          materials.d52Orange
+        );
+        wheel.rotation.x = Math.PI / 2;
+        wheel.position.set(wx, -DOOR_H / 2 + 0.013, backFaceZ - 0.0065);
+        doorGroup.add(wheel);
+      });
+
+      // 2) 2 Soportes superiores grises (a 64 mm del borde lateral y 32 mm del borde superior)
+      [-DOOR_W / 2 + 0.064, DOOR_W / 2 - 0.064].forEach((gx) => {
+        addBox(doorGroup, 0.044, 0.036, 0.011, gx, DOOR_H / 2 - 0.032 + 0.016, backFaceZ - 0.0055, materials.d52Guide, false);
+      });
 
       parent.add(doorGroup);
       slidingDoors.push({ mesh: doorGroup, baseX, travelX });
@@ -1037,8 +1414,8 @@
     function buildProposal(id) {
       clearCloset();
 
-      const zFrontRail = DEPTH / 2 - 0.02;
-      const zBackRail = DEPTH / 2 - 0.05;
+      const zFrontRail = DEPTH / 2 - 0.0105; // Puerta 1 D-52 (frente a 2 mm del borde)
+      const zBackRail = DEPTH / 2 - (0.0105 + D52_E + 0.016); // Puerta 2 D-52 (separación exacta de rieles)
       const xLeft = -ROOM_W / 2; // -1.50 (pegado a la pared izquierda)
       const xClosetRight = xLeft + TOTAL_W; // +0.98 (2.48 m de ancho)
       const rackW = ROOM_W - TOTAL_W; // 0.52 m a la derecha
@@ -1487,8 +1864,317 @@
       updateDimLabels();
     });
 
-    document.querySelectorAll('.cam-btn').forEach((btn) => {
+    document.querySelectorAll('.cam-btn[data-cam]').forEach((btn) => {
       btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
+    });
+
+    // --- VISTA DE CORTE TÉCNICO DUCASSE D-52 (INTERACTIVA EN MM) ---
+    const d52State = { e: 17, depth: 450 };
+    const d52Modal = document.getElementById('d52-modal');
+
+    function getBestSlideCm(usableMm) {
+      const sizes = [55, 50, 45, 40, 35, 30, 25];
+      for (const cm of sizes) {
+        if (usableMm >= cm * 10 + 10) return cm;
+      }
+      return 25;
+    }
+
+    function renderD52View() {
+      const E = d52State.e; // Espesor puerta + espejo en mm
+      const D = d52State.depth; // Profundidad total del mueble en mm
+
+      // Fórmulas exactas del video Bang! Madera (Ducasse D-52)
+      const topFront = E - 10;       // Riel superior delantero desde borde frontal
+      const topRear = 2 * E + 6;     // Riel superior trasero desde borde frontal
+      const botFront = E - 6;        // Riel inferior delantero desde borde frontal
+      const botRear = 2 * E + 9;     // Riel inferior trasero desde borde frontal
+      const sepTop = topRear - topFront; // E + 16 mm
+      const sepBot = botRear - botFront; // E + 15 mm
+
+      // Geometría real desde el frente exterior (x=0 mm hacia adentro)
+      const frontDoorStart = 2;
+      const frontDoorEnd = frontDoorStart + E;           // Cara trasera puerta 1
+      const frontHwEnd = frontDoorEnd + 12;              // Espesor herraje detrás puerta 1
+      const rearDoorStart = frontDoorStart + E + 16;     // Cara frontal (espejo) puerta 2
+      const rearDoorEnd = rearDoorStart + E;             // Cara trasera puerta 2
+      const rearHwEnd = rearDoorEnd + 13;                // Fin físico del sistema D-52
+      const safetyGap = 10;                              // Holgura libre antes del cajón/entrepaño
+      const d52TotalZone = rearHwEnd + safetyGap;        // Zona total que consume el sistema corredizo
+      const backBoard = 5;                               // Respaldo MDF trasero
+      const usableBehindMirrors = D - d52TotalZone - backBoard;
+      const slideBehind = getBestSlideCm(usableBehindMirrors);
+
+      // Comparativa: módulo SIN riel corredizo delante (cajonera derecha / torres)
+      const usableNoRails = D - 18 - 10 - backBoard;     // frente 18 mm + holgura 10 mm + respaldo 5 mm
+      const slideNoRails = getBestSlideCm(usableNoRails);
+
+      document.getElementById('d52-val-e').textContent = `${E} mm`;
+      document.getElementById('d52-val-depth').textContent = `${D / 10} cm (${D} mm)`;
+      document.getElementById('d52-slide-badge').textContent =
+        `Detrás de espejos: ${usableBehindMirrors} mm útiles (Corredera ${slideBehind} cm)`;
+
+      // --- SVG 1: CORTE LATERAL ARRIBA Y ABAJO (escala 1 mm = 5.4 px, 0 mm a la derecha = frente) ---
+      const scale = 5.4;
+      const rightX = 680; // Borde frontal del mueble (0 mm)
+      const mmToX = (mm) => rightX - mm * scale;
+
+      const xD1Front = mmToX(frontDoorStart);
+      const xD1Back = mmToX(frontDoorEnd);
+      const xD2Front = mmToX(rearDoorStart);
+      const xD2Back = mmToX(rearDoorEnd);
+      const xTopR1 = mmToX(topFront);
+      const xTopR2 = mmToX(topRear);
+      const xBotR1 = mmToX(botFront);
+      const xBotR2 = mmToX(botRear);
+      const xHwEnd = mmToX(rearHwEnd);
+      const xSafeLine = mmToX(d52TotalZone);
+
+      const railTopW = 17 * scale;
+      const railBotW = 14 * scale;
+      const mirrorPx = Math.max(2 * scale, 8);
+      const woodPx = Math.max((E - 2) * scale, 20);
+
+      const svgSection = `
+        <svg viewBox="0 0 760 405" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif">
+          <defs>
+            <marker id="arrC" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M0,1 L6,3 L0,5 Z" fill="#38bdf8" />
+            </marker>
+            <marker id="arrW" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M0,1 L6,3 L0,5 Z" fill="#fbbf24" />
+            </marker>
+          </defs>
+
+          <!-- ZONA ÚTIL INTERIOR (CAJÓN) A LA IZQUIERDA -->
+          <rect x="24" y="56" width="${Math.max(40, xSafeLine - 24)}" height="288" rx="6" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.4)" stroke-dasharray="6 4" />
+          <text x="${24 + Math.max(40, xSafeLine - 24) / 2}" y="182" fill="#7dd3fc" font-size="13" font-weight="700" text-anchor="middle">ESPACIO ÚTIL</text>
+          <text x="${24 + Math.max(40, xSafeLine - 24) / 2}" y="202" fill="#38bdf8" font-size="16" font-weight="700" text-anchor="middle">${usableBehindMirrors} mm</text>
+          <text x="${24 + Math.max(40, xSafeLine - 24) / 2}" y="220" fill="#94a3b8" font-size="11" text-anchor="middle">Cajón / Entrepaño</text>
+          <text x="${24 + Math.max(40, xSafeLine - 24) / 2}" y="236" fill="#94a3b8" font-size="10.5" text-anchor="middle">(Corredera ${slideBehind} cm)</text>
+
+          <!-- LÍNEA DE BORDE FRONTAL (0 mm) -->
+          <line x1="${rightX}" y1="12" x2="${rightX}" y2="394" stroke="#64748b" stroke-dasharray="4 4" />
+          <text x="${rightX + 6}" y="24" fill="#94a3b8" font-size="11" font-weight="600">0 mm</text>
+          <text x="${rightX + 6}" y="37" fill="#64748b" font-size="10">Frente</text>
+
+          <!-- TAPA SUPERIOR -->
+          <rect x="24" y="28" width="${rightX - 24}" height="28" fill="#5c4632" stroke="#9c7a56" stroke-width="1.2" />
+          <text x="36" y="46" fill="#e2e8f0" font-size="11" font-weight="600">TAPA SUPERIOR (Techo del clóset)</text>
+
+          <!-- RIEL SUPERIOR 1 (E - 10) Y RIEL SUPERIOR 2 (2E + 6) -->
+          <!-- Riel Sup 1 -->
+          <path d="M ${xTopR1} 56 L ${xTopR1 - railTopW} 56 L ${xTopR1 - railTopW} 88 L ${xTopR1 - railTopW + 5} 88 L ${xTopR1 - railTopW + 5} 62 L ${xTopR1} 62 Z" fill="#cbd5e1" stroke="#64748b" />
+          <!-- Riel Sup 2 -->
+          <path d="M ${xTopR2} 56 L ${xTopR2 - railTopW} 56 L ${xTopR2 - railTopW} 88 L ${xTopR2 - railTopW + 5} 88 L ${xTopR2 - railTopW + 5} 62 L ${xTopR2} 62 Z" fill="#cbd5e1" stroke="#64748b" />
+
+          <!-- COTAS RIELES SUPERIORES -->
+          <line x1="${xTopR1}" y1="18" x2="${rightX}" y2="18" stroke="#fbbf24" stroke-width="1.4" />
+          <line x1="${xTopR1}" y1="14" x2="${xTopR1}" y2="54" stroke="#fbbf24" stroke-dasharray="2 2" />
+          <text x="${(xTopR1 + rightX) / 2}" y="13" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="middle">E-10 = ${topFront} mm</text>
+
+          <line x1="${xTopR2}" y1="39" x2="${rightX}" y2="39" stroke="#38bdf8" stroke-width="1.4" />
+          <line x1="${xTopR2}" y1="35" x2="${xTopR2}" y2="54" stroke="#38bdf8" stroke-dasharray="2 2" />
+          <rect x="${(xTopR2 + rightX) / 2 - 48}" y="29" width="96" height="16" rx="3" fill="#0f172a" />
+          <text x="${(xTopR2 + rightX) / 2}" y="41" fill="#7dd3fc" font-size="10.5" font-weight="700" text-anchor="middle">2E+6 = ${topRear} mm</text>
+
+          <!-- PUERTA DELANTERA (15 mm madera + 2 mm espejo) -->
+          <rect x="${xD1Back}" y="68" width="${woodPx}" height="252" fill="#c89d6c" stroke="#8c6239" />
+          <rect x="${xD1Front - mirrorPx}" y="68" width="${mirrorPx}" height="252" fill="#93c5fd" stroke="#38bdf8" />
+          <text x="${(xD1Back + xD1Front) / 2}" y="196" fill="#0f172a" font-size="11" font-weight="700" text-anchor="middle" transform="rotate(-90 ${(xD1Back + xD1Front) / 2} 196)">PUERTA 1 (${E} mm)</text>
+
+          <!-- SOPORTE SUPERIOR PUERTA 1 (gris, abraza aleta del riel sup 1) -->
+          <rect x="${xD1Back - 44}" y="76" width="44" height="30" rx="3" fill="#475569" stroke="#94a3b8" />
+          <rect x="${xTopR1 - railTopW - 1}" y="76" width="8" height="14" fill="#0d1017" />
+          <!-- RUEDA NARANJA PUERTA 1 -->
+          <rect x="${xD1Back - 9}" y="272" width="9" height="40" fill="#94a3b8" />
+          <circle cx="${xBotR1 - railBotW}" cy="316" r="14" fill="#f97316" stroke="#fed7aa" stroke-width="2" />
+          <circle cx="${xBotR1 - railBotW}" cy="316" r="4" fill="#1e293b" />
+
+          <!-- PUERTA TRASERA (15 mm madera + 2 mm espejo) -->
+          <rect x="${xD2Back}" y="68" width="${woodPx}" height="252" fill="#b38756" stroke="#7c5630" />
+          <rect x="${xD2Front - mirrorPx}" y="68" width="${mirrorPx}" height="252" fill="#93c5fd" stroke="#38bdf8" />
+          <text x="${(xD2Back + xD2Front) / 2}" y="196" fill="#0f172a" font-size="11" font-weight="700" text-anchor="middle" transform="rotate(-90 ${(xD2Back + xD2Front) / 2} 196)">PUERTA 2 (${E} mm)</text>
+
+          <!-- SOPORTE SUPERIOR PUERTA 2 -->
+          <rect x="${xD2Back - 44}" y="76" width="44" height="30" rx="3" fill="#475569" stroke="#94a3b8" />
+          <rect x="${xTopR2 - railTopW - 1}" y="76" width="8" height="14" fill="#0d1017" />
+          <!-- RUEDA NARANJA PUERTA 2 -->
+          <rect x="${xD2Back - 9}" y="272" width="9" height="40" fill="#94a3b8" />
+          <circle cx="${xBotR2 - railBotW}" cy="316" r="14" fill="#f97316" stroke="#fed7aa" stroke-width="2" />
+          <circle cx="${xBotR2 - railBotW}" cy="316" r="4" fill="#1e293b" />
+
+          <!-- ETIQUETAS DE HERRAJES -->
+          <text x="${xD2Back - 50}" y="95" fill="#cbd5e1" font-size="10" text-anchor="end">Guía sup. (32 mm)</text>
+          <text x="${xD2Back - 50}" y="314" fill="#fdba74" font-size="10" font-weight="600" text-anchor="end">Rueda naranja (17 mm)</text>
+
+          <!-- RIEL INFERIOR 1 (E - 6) Y RIEL INFERIOR 2 (2E + 9) -->
+          <rect x="${xBotR1 - railBotW}" y="336" width="${railBotW}" height="8" fill="#cbd5e1" stroke="#64748b" />
+          <circle cx="${xBotR1 - railBotW}" cy="335" r="5" fill="#e2e8f0" stroke="#64748b" />
+
+          <rect x="${xBotR2 - railBotW}" y="336" width="${railBotW}" height="8" fill="#cbd5e1" stroke="#64748b" />
+          <circle cx="${xBotR2 - railBotW}" cy="335" r="5" fill="#e2e8f0" stroke="#64748b" />
+
+          <!-- BASE INFERIOR -->
+          <rect x="24" y="344" width="${rightX - 24}" height="28" fill="#5c4632" stroke="#9c7a56" stroke-width="1.2" />
+          <text x="36" y="362" fill="#e2e8f0" font-size="11" font-weight="600">BASE INFERIOR (Piso del clóset)</text>
+
+          <!-- COTAS RIELES INFERIORES -->
+          <line x1="${xBotR1}" y1="382" x2="${rightX}" y2="382" stroke="#fbbf24" stroke-width="1.4" />
+          <line x1="${xBotR1}" y1="344" x2="${xBotR1}" y2="386" stroke="#fbbf24" stroke-dasharray="2 2" />
+          <text x="${(xBotR1 + rightX) / 2}" y="397" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="middle">E-6 = ${botFront} mm</text>
+
+          <line x1="${xBotR2}" y1="358" x2="${rightX}" y2="358" stroke="#38bdf8" stroke-width="1.4" />
+          <line x1="${xBotR2}" y1="344" x2="${xBotR2}" y2="362" stroke="#38bdf8" stroke-dasharray="2 2" />
+          <rect x="${(xBotR2 + rightX) / 2 - 48}" y="348" width="96" height="16" rx="3" fill="#0f172a" />
+          <text x="${(xBotR2 + rightX) / 2}" y="360" fill="#7dd3fc" font-size="10.5" font-weight="700" text-anchor="middle">2E+9 = ${botRear} mm</text>
+
+          <!-- COTA TOTAL ZONA CORREDIZA D-52 -->
+          <line x1="${xSafeLine}" y1="255" x2="${rightX}" y2="255" stroke="#f97316" stroke-width="1.8" />
+          <line x1="${xHwEnd}" y1="115" x2="${xHwEnd}" y2="265" stroke="#f97316" stroke-dasharray="3 3" />
+          <rect x="${(xSafeLine + rightX) / 2 - 92}" y="242" width="184" height="22" rx="5" fill="#1e1b18" stroke="#f97316" />
+          <text x="${(xSafeLine + rightX) / 2}" y="257" fill="#fdba74" font-size="11" font-weight="700" text-anchor="middle">Zona D-52 + holgura = ${d52TotalZone} mm</text>
+        </svg>
+      `;
+
+      // --- SVG 2: BARRA DE PROFUNDIDAD TOTAL (450 mm) ---
+      const barW = 680;
+      const barX = 40;
+      const pxPerMm = barW / D;
+
+      const wBack = backBoard * pxPerMm;
+      const wUsable = usableBehindMirrors * pxPerMm;
+      const wSafe = safetyGap * pxPerMm;
+      const wD52 = rearHwEnd * pxPerMm;
+
+      const wUsableNoRail = usableNoRails * pxPerMm;
+      const wFrontNoRail = (18 + 10) * pxPerMm;
+
+      const svgDepth = `
+        <svg viewBox="0 0 760 156" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif">
+          <!-- BARRA 1: DETRÁS DE ESPEJOS D-52 -->
+          <text x="${barX}" y="18" fill="#e2e8f0" font-size="11.5" font-weight="700">1. Detrás de puertas espejo (con sistema Ducasse D-52) — Total: ${D} mm</text>
+          <rect x="${barX}" y="26" width="${wBack}" height="34" fill="#64748b" />
+          <rect x="${barX + wBack}" y="26" width="${wUsable}" height="34" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="1.5" />
+          <rect x="${barX + wBack + wUsable}" y="26" width="${wSafe}" height="34" fill="rgba(250,204,21,0.25)" stroke="#eab308" />
+          <rect x="${barX + wBack + wUsable + wSafe}" y="26" width="${wD52}" height="34" fill="rgba(249,115,22,0.32)" stroke="#f97316" stroke-width="1.5" />
+
+          <text x="${barX + wBack + wUsable / 2}" y="47" fill="#e0f2fe" font-size="12.5" font-weight="700" text-anchor="middle">${usableBehindMirrors} mm útiles (Corredera ${slideBehind} cm)</text>
+          <text x="${barX + wBack + wUsable + wSafe + wD52 / 2}" y="47" fill="#fed7aa" font-size="11" font-weight="700" text-anchor="middle">D-52: ${rearHwEnd} mm</text>
+          <text x="${barX}" y="74" fill="#94a3b8" font-size="10">Respaldo ${backBoard} mm</text>
+          <text x="${barX + wBack + wUsable + wSafe / 2}" y="74" fill="#fde047" font-size="10" text-anchor="middle">Luz ${safetyGap} mm</text>
+          <text x="${barX + barW}" y="74" fill="#fdba74" font-size="10" text-anchor="end">2 puertas + 4 rieles</text>
+
+          <!-- BARRA 2: MÓDULO DE CAJONES SIN RIEL DELANTE -->
+          <text x="${barX}" y="102" fill="#e2e8f0" font-size="11.5" font-weight="700">2. Módulo de cajones/madera a la derecha (SIN riel corredizo delante) — Total: ${D} mm</text>
+          <rect x="${barX}" y="110" width="${wBack}" height="32" fill="#64748b" />
+          <rect x="${barX + wBack}" y="110" width="${wUsableNoRail}" height="32" fill="rgba(34,197,94,0.24)" stroke="#22c55e" stroke-width="1.5" />
+          <rect x="${barX + wBack + wUsableNoRail}" y="110" width="${wFrontNoRail}" height="32" fill="rgba(200,157,108,0.35)" stroke="#c89d6c" />
+
+          <text x="${barX + wBack + wUsableNoRail / 2}" y="130" fill="#dcfce7" font-size="12.5" font-weight="700" text-anchor="middle">${usableNoRails} mm útiles (Corredera ${slideNoRails} cm)</text>
+          <text x="${barX + wBack + wUsableNoRail + wFrontNoRail / 2}" y="130" fill="#fef3c7" font-size="10" font-weight="600" text-anchor="middle">28 mm</text>
+        </svg>
+      `;
+
+      document.getElementById('d52-svg-section').innerHTML = svgSection;
+      document.getElementById('d52-svg-depth').innerHTML = svgDepth;
+
+      // --- TARJETAS DE REFERENCIA RÁPIDA ---
+      document.getElementById('d52-stats-grid').innerHTML = `
+        <div class="d52-stat">
+          <div class="k">Rieles Superiores (desde frente)</div>
+          <div class="v warm">${topFront} mm · ${topRear} mm</div>
+          <div class="s">Delantero: E−10 · Trasero: 2E+6<br>Separación entre rieles: <strong>${sepTop} mm</strong></div>
+        </div>
+        <div class="d52-stat">
+          <div class="k">Rieles Inferiores (desde frente)</div>
+          <div class="v warm">${botFront} mm · ${botRear} mm</div>
+          <div class="s">Delantero: E−6 · Trasero: 2E+9<br>Separación entre rieles: <strong>${sepBot} mm</strong></div>
+        </div>
+        <div class="d52-stat">
+          <div class="k">Herrajes en cara trasera</div>
+          <div class="v">Rueda: 17 / 70 mm</div>
+          <div class="s">Chapa rueda a <strong>17 mm</strong> de la base y <strong>70 mm</strong> del borde. Guía sup.: <strong>32 mm</strong> arriba · <strong>64 mm</strong> del borde.</div>
+        </div>
+        <div class="d52-stat">
+          <div class="k">Espacio útil para cajón (${D / 10} cm)</div>
+          <div class="v accent">${usableBehindMirrors} mm (con riel)</div>
+          <div class="s">Cabe corredera de <strong>${slideBehind} cm</strong> detrás de espejos y de <strong>${slideNoRails} cm</strong> en módulos libres (${usableNoRails} mm).</div>
+        </div>
+      `;
+
+      document.getElementById('d52-note-box').innerHTML = `
+        <strong>¿Por qué una puerta con su riel te midió ~4 cm, pero las dos juntas ocupan ${rearHwEnd} mm (${(rearHwEnd / 10).toFixed(1)} cm)?</strong><br>
+        En el sistema <strong>Ducasse D-52</strong>, los rieles y las ruedas/guías se montan <em>por detrás</em> de la puerta y los dos planos se anidan a solo <strong>${sepTop} mm</strong> entre sí (no se suman 4 + 4 = 8 cm con hueco extra). Sumando los <strong>${rearHwEnd} mm</strong> físicos + <strong>${safetyGap} mm</strong> de margen de seguridad + <strong>${backBoard} mm</strong> de respaldo, en un fondo de <strong>${D / 10} cm</strong> te quedan <strong>${usableBehindMirrors} mm (${(usableBehindMirrors / 10).toFixed(1)} cm) útiles</strong> detrás de las puertas espejo (correderas de <strong>${slideBehind} cm</strong>).<br>
+        <em>Fórmula de corte del video:</em> Ancho de puerta = <code>(Vano / 2) + 15 mm</code> (traslape central de 30 mm) · Alto = <code>Alto vano − 10 mm</code>.
+      `;
+    }
+
+    function openD52Modal() {
+      renderD52View();
+      d52Modal.classList.add('open');
+    }
+
+    function closeD52Modal() {
+      d52Modal.classList.remove('open');
+    }
+
+    document.getElementById('btn-open-d52').addEventListener('click', openD52Modal);
+    document.getElementById('btn-open-d52-top').addEventListener('click', openD52Modal);
+    document.getElementById('btn-close-d52').addEventListener('click', closeD52Modal);
+    d52Modal.addEventListener('click', (e) => {
+      if (e.target === d52Modal) closeD52Modal();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && d52Modal.classList.contains('open')) closeD52Modal();
+    });
+
+    document.getElementById('btn-d52-3d').addEventListener('click', () => {
+      closeD52Modal();
+      // Activa Rayos X, abre un poco la puerta 1 y acerca la cámara a los rieles y herrajes D-52
+      if (!state.xray) {
+        state.xray = true;
+        const xBtn = document.getElementById('btn-xray');
+        xBtn.classList.add('active');
+        xBtn.textContent = 'Rayos X: ON';
+        applyXray();
+      }
+      state.door1 = 22;
+      document.getElementById('slider-door1').value = 22;
+      document.getElementById('val-door1').textContent = '22%';
+      applyDoorTransforms();
+      if (isMobileViewport()) {
+        state.drawerCollapsed = true;
+        syncDrawerUI();
+      }
+      setCameraPreset('rails');
+    });
+
+    document.getElementById('d52-slider-e').addEventListener('input', (e) => {
+      d52State.e = Number(e.target.value);
+      document.querySelectorAll('#d52-e-chips .d52-chip').forEach((c) => {
+        c.classList.toggle('active', Number(c.dataset.e) === d52State.e);
+      });
+      renderD52View();
+    });
+
+    document.querySelectorAll('#d52-e-chips .d52-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        d52State.e = Number(chip.dataset.e);
+        document.getElementById('d52-slider-e').value = d52State.e;
+        document.querySelectorAll('#d52-e-chips .d52-chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        renderD52View();
+      });
+    });
+
+    document.querySelectorAll('#d52-depth-chips .d52-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        d52State.depth = Number(chip.dataset.depth);
+        document.querySelectorAll('#d52-depth-chips .d52-chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        renderD52View();
+      });
     });
 
     let lastWasMobile = isMobileViewport();
