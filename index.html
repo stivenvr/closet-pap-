@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Visor 3D de Clóset (3.00 m · Prof. 45 cm) — 5 Propuestas</title>
+  <title>Visor 3D de Clóset (2.48 m · Prof. 45 cm) — 5 Propuestas</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -459,9 +459,9 @@
     <div class="sheet-handle" id="sheet-handle"></div>
     <div class="sidebar-header" id="sidebar-header">
       <div class="sidebar-title-wrap">
-        <h1 id="header-title">Clóset 3.00 m · Prof. 45 cm</h1>
+        <h1 id="header-title">Clóset 2.48 m · Prof. 45 cm</h1>
         <p class="subtitle" id="header-subtitle">
-          2 naves espejo (88 × 235 cm) · 4 puertas (36 × 123 cm)
+          2 naves espejo (88 × 235 cm) · Puertas 36 × 123 cm
         </p>
       </div>
       <button class="drawer-toggle-btn" id="btn-drawer-toggle" type="button">Controles ▲</button>
@@ -518,7 +518,8 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     // --- CONSTANTES ARQUITECTÓNICAS (en metros) ---
-    const TOTAL_W = 3.00;
+    const ROOM_W = 3.00;
+    const TOTAL_W = 2.48;
     const TOTAL_H = 2.40;
     const TALL_H = 2.53;
     const DEPTH = 0.45;
@@ -538,42 +539,42 @@
       { id: 'graphite', name: 'Grafito', color: 0x3b4048, inner: 0x525862 },
     ];
 
-    // --- PROPUESTAS (reutilizando 2 naves 88×235 cm + 4 puertas 36×123 cm · Prof. 45 cm) ---
+    // --- PROPUESTAS PARA CLÓSET DE 2.48 m (2 naves 88×235 cm + puertas 36×123 cm · Prof. 45 cm) ---
     const PROPOSALS = [
       {
         id: 1,
-        title: '1. Simétrico + 2 Torres (3.00 m)',
-        short: '72 + 156 + 72 cm · 4 puertas verticales · Alto 2.40 m',
-        desc: 'Cubre los 3.00 m con simetría limpia: las 2 naves espejo (88 cm) van al centro en doble riel de 156 cm (traslape central de 20 cm, apertura libre 68 cm/lado) y las 4 puertas de 36×123 cm forman dos torres laterales de 72 cm con repisas abiertas arriba.',
-        specs: 'Izq: 72 cm (2 ptas) | Centro: 156 cm espejos | Der: 72 cm (2 ptas) · Prof. 45 cm'
+        title: '1. Asimétrico — Torre 2×2 (4 ptas)',
+        short: '72 + 176 cm · Usa las 4 puertas · Sin traslape · Alto 2.53 m',
+        desc: 'La distribución más limpia y exacta: 72 cm a la izquierda para una torre cerrada 2×2 que reutiliza las 4 puertas (2 abajo + 2 arriba) y 176 cm a la derecha para los 2 espejos de 88 cm sin traslape.',
+        specs: 'Izq: 72 cm (4 ptas 2×2) | Der: 176 cm espejos · 2.48 × 2.53 m · Prof. 45 cm'
       },
       {
         id: 2,
-        title: '2. Asimétrico — Bloque 4 Puertas',
-        short: '156 + 144 cm · 4 puertas juntas + LED · Alto 2.40 m',
-        desc: 'Agrupa los 2 espejos a la izquierda (156 cm en doble riel) y reúne las 4 puertas de 36×123 cm a la derecha formando un gran módulo continuo de 144 cm (4×36) con nicho iluminado LED cálido y repisas superiores.',
-        specs: 'Izq: 156 cm espejos | Der: 144 cm (4 ptas × 36 cm + LED) · Prof. 45 cm'
+        title: '2. Simétrico — 2 Columnas (4 ptas)',
+        short: '36 + 176 + 36 cm · Usa las 4 puertas · Sin traslape · Alto 2.53 m',
+        desc: '100% simétrico y equilibrado: los 2 espejos de 88 cm van al centro en 176 cm exactos (sin traslape) flanqueados por dos columnas cerradas de 36 cm, cada una con 2 puertas apiladas (1 abajo + 1 arriba).',
+        specs: 'Izq: 36 cm (2 ptas) | Centro: 176 cm espejos | Der: 36 cm (2 ptas) · Alto 2.53 m'
       },
       {
         id: 3,
-        title: '3. Simétrico Sin Traslape + Abatibles',
-        short: '88 + 124 + 88 cm · 2 vert. + 2 horizontales · Alto 2.40 m',
-        desc: 'Espejos de 88 cm en ambos extremos sin traslape. En el centro de 124 cm se reutilizan las 4 puertas: 2 en vertical abajo (72 cm + dos nichos laterales de 26 cm), nicho central LED y las otras 2 giradas en horizontal (123×36 cm) como maletero abatible superior.',
-        specs: 'Extremos: 88 cm c/u | Centro: 124 cm (2 vert. + 2 abat. 123×36) · Prof. 45 cm'
+        title: '3. Simétrico 2.40 m + Nicho LED',
+        short: '88 + 72 + 88 cm · 2 puertas + LED · Sin traslape · Alto 2.40 m',
+        desc: 'Ideal si tu techo es de 2.40 m: espejos de 88 cm en los extremos sin traslape y módulo central de 72 cm con 2 puertas batientes abajo (36×123 cm), nicho iluminado con luz LED cálida y repisas abiertas arriba.',
+        specs: 'Extremos: 88 cm c/u | Centro: 72 cm (2 ptas + LED) · 2.48 × 2.40 m · Prof. 45 cm'
       },
       {
         id: 4,
-        title: '4. Compacto Limpio (2.48 m)',
-        short: '52 libre + 72 (torre 2×2) + 176 cm · Alto 2.53 m',
-        desc: 'No llena los 3.00 m: deja 52 cm libres y despejados a la izquierda (para mesa de noche, planta o paso). Usa las 4 puertas en una torre cerrada 2×2 de 72 cm (2 abajo + 2 arriba) y los 2 espejos a la derecha en 176 cm exactos sin traslape.',
-        specs: 'Libre: 52 cm | Torre: 72 cm (4 ptas 2×2) | Espejos: 176 cm · Alto 2.53 m · Prof. 45 cm'
+        title: '4. Asimétrico 2.40 m — 3 Puertas',
+        short: '140 + 108 cm · 3 puertas juntas + LED · Alto 2.40 m',
+        desc: 'Aprovecha 3 puertas en fila (108 cm) a la derecha con nicho LED cálido y repisas superiores, manteniendo una altura estándar de 2.40 m. Los 2 espejos van a la izquierda en doble riel de 140 cm.',
+        specs: 'Izq: 140 cm espejos | Der: 108 cm (3 ptas × 36 + LED) · 2.48 × 2.40 m'
       },
       {
         id: 5,
-        title: '5. Tocador LED + Torre 2×2 (3.00 m)',
-        short: '72 tocador + 72 torre (4 ptas) + 156 cm · Alto 2.53 m',
-        desc: 'Integra a la izquierda un tocador empotrado de 72 cm (prof. 45 cm, espejo con halo LED y banqueta), al centro una torre cerrada 2×2 de 72 cm que aprovecha las 4 puertas (2 abajo + 2 arriba), y a la derecha las 2 naves espejo en 156 cm.',
-        specs: 'Tocador: 72 cm | Torre: 72 cm (4 ptas 2×2) | Espejos: 156 cm · Alto 2.53 m · Prof. 45 cm'
+        title: '5. Tocador LED + Columna + Espejos',
+        short: '72 tocador + 36 col. (2 ptas) + 140 cm · Alto 2.53 m',
+        desc: 'Incluye un tocador empotrado de 72 cm a la izquierda (espejo con halo LED y banqueta), una columna cerrada de 36 cm con 2 puertas apiladas al centro y los 2 espejos a la derecha en 140 cm.',
+        specs: 'Tocador: 72 cm | Col: 36 cm (2 ptas) | Espejos: 140 cm · 2.48 × 2.53 m'
       }
     ];
 
@@ -626,19 +627,19 @@
       const s = getPortraitScale();
       const presets = {
         front: {
-          pos: new THREE.Vector3(0, 1.25, 4.2 * s),
-          target: new THREE.Vector3(0, 1.18, 0)
+          pos: new THREE.Vector3(0, 1.28, 3.8 * s),
+          target: new THREE.Vector3(0, 1.22, 0)
         },
         persp: {
-          pos: new THREE.Vector3(1.5 * s, 1.75 + (s - 1) * 0.3, 4.0 * s),
-          target: new THREE.Vector3(0, 1.18, 0)
+          pos: new THREE.Vector3(1.35 * s, 1.72 + (s - 1) * 0.3, 3.65 * s),
+          target: new THREE.Vector3(0, 1.22, 0)
         },
         vanity: {
-          pos: new THREE.Vector3(-1.08, 1.32, 2.0 * Math.min(s, 1.35)),
-          target: new THREE.Vector3(-1.14, 1.15, -0.05)
+          pos: new THREE.Vector3(-0.82, 1.32, 1.95 * Math.min(s, 1.35)),
+          target: new THREE.Vector3(-0.88, 1.15, -0.05)
         },
         top: {
-          pos: new THREE.Vector3(0, 4.6 * s, 1.4 * s),
+          pos: new THREE.Vector3(0, 4.3 * s, 1.3 * s),
           target: new THREE.Vector3(0, 0.8, 0)
         }
       };
@@ -703,19 +704,19 @@
       floor.receiveShadow = true;
       roomGroup.add(floor);
 
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(TOTAL_W + 0.24, 2.85, 0.12), materials.wall);
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(ROOM_W + 0.24, 2.85, 0.12), materials.wall);
       backWall.position.set(0, 1.425, -DEPTH / 2 - 0.06);
       backWall.receiveShadow = true;
       roomGroup.add(backWall);
 
       const sideGeo = new THREE.BoxGeometry(0.12, 2.85, DEPTH + 0.50);
       const leftWall = new THREE.Mesh(sideGeo, materials.wall);
-      leftWall.position.set(-TOTAL_W / 2 - 0.06, 1.425, 0.19);
+      leftWall.position.set(-ROOM_W / 2 - 0.06, 1.425, 0.19);
       leftWall.receiveShadow = true;
       roomGroup.add(leftWall);
 
       const rightWall = new THREE.Mesh(sideGeo, materials.wall);
-      rightWall.position.set(TOTAL_W / 2 + 0.06, 1.425, 0.19);
+      rightWall.position.set(ROOM_W / 2 + 0.06, 1.425, 0.19);
       rightWall.receiveShadow = true;
       roomGroup.add(rightWall);
 
@@ -986,252 +987,218 @@
       parent.add(stool);
     }
 
-    // --- CONSTRUCTORES DE LAS 5 PROPUESTAS ---
+    // --- CONSTRUCTORES DE LAS 5 PROPUESTAS (ANCHO TOTAL DEL CLÓSET: 2.48 m) ---
     function buildProposal(id) {
       clearCloset();
 
       const zFrontRail = DEPTH / 2 - 0.02;
       const zBackRail = DEPTH / 2 - 0.05;
+      const halfW = TOTAL_W / 2; // 1.24 m
 
       if (id === 1) {
-        // PROPUESTA 1: Simétrico 72 + 156 + 72 = 3.00 m · Alto 2.40 m · 4 puertas verticales
+        // PROPUESTA 1: Asimétrico 72 + 176 = 2.48 m · Alto 2.53 m · Torre 2×2 (4 puertas) + Espejos sin traslape
         const towerW = HINGE_W * 2; // 0.72 m
-        const centerW = TOTAL_W - towerW * 2; // 1.56 m
-        const leftSplit = -centerW / 2; // -0.78
-        const rightSplit = centerW / 2; // +0.78
+        const mirrorZoneW = DOOR_W * 2; // 1.76 m
+        const xSplit = -halfW + towerW; // -0.52
 
-        addOuterShell(closetGroup, { height: TOTAL_H });
+        addOuterShell(closetGroup, { height: TALL_H, plinthH: LOW_PLINTH_H });
 
-        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH, leftSplit, (TOTAL_H + PLINTH_H) / 2, 0, materials.wood);
-        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH, rightSplit, (TOTAL_H + PLINTH_H) / 2, 0, materials.wood);
-        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH - 0.09, 0, (TOTAL_H + PLINTH_H) / 2, -0.035, materials.woodInner);
+        addBox(closetGroup, BOARD_T, TALL_H - LOW_PLINTH_H, DEPTH, xSplit, (TALL_H + LOW_PLINTH_H) / 2, 0, materials.wood);
+        addBox(closetGroup, BOARD_T, TOTAL_H - LOW_PLINTH_H, DEPTH - 0.09, xSplit + DOOR_W, (TOTAL_H + LOW_PLINTH_H) / 2, -0.035, materials.woodInner);
 
-        const leftTowerX = -TOTAL_W / 2 + towerW / 2;
-        const rightTowerX = TOTAL_W / 2 - towerW / 2;
+        // Torre izquierda 2×2 (72 cm): 2 puertas abajo + 2 puertas arriba = 4 puertas
+        const towerX = -halfW + towerW / 2;
+        const upperY = LOW_PLINTH_H + HINGE_H + BOARD_T;
+        addHingedCabinet(closetGroup, towerX, towerW - BOARD_T, LOW_PLINTH_H, HINGE_H, true, -0.015);
+        addHingedCabinet(closetGroup, towerX, towerW - BOARD_T, upperY, HINGE_H, true, -0.015);
 
-        // 2 puertas (36×123 cm) a la izquierda + 2 a la derecha
-        addHingedCabinet(closetGroup, leftTowerX, towerW - BOARD_T, PLINTH_H, HINGE_H, true, -0.015);
-        addOpenShelves(closetGroup, leftTowerX, towerW - BOARD_T, PLINTH_H + HINGE_H, TOTAL_H - BOARD_T, 3, -0.015);
+        // Zona derecha de 2 naves espejo (176 cm exactos, sin traslape) + cenefa superior
+        addHangingZone(closetGroup, xSplit + DOOR_W / 2, DOOR_W, false, LOW_PLINTH_H);
+        addHangingZone(closetGroup, xSplit + DOOR_W * 1.5, DOOR_W, true, LOW_PLINTH_H);
 
-        addHingedCabinet(closetGroup, rightTowerX, towerW - BOARD_T, PLINTH_H, HINGE_H, true, -0.015);
-        addOpenShelves(closetGroup, rightTowerX, towerW - BOARD_T, PLINTH_H + HINGE_H, TOTAL_H - BOARD_T, 3, -0.015);
+        addRails(closetGroup, xSplit + mirrorZoneW / 2, mirrorZoneW - BOARD_T, TOTAL_H);
+        const fasciaH = TALL_H - TOTAL_H;
+        addBox(closetGroup, mirrorZoneW - BOARD_T, fasciaH, 0.024, xSplit + mirrorZoneW / 2, TOTAL_H + fasciaH / 2, DEPTH / 2 - 0.012, materials.wood);
 
-        // Zona central de 156 cm con 2 naves espejo de 88 cm (traslape central de 20 cm)
-        const hangW = centerW / 2; // 0.78 m
-        addHangingZone(closetGroup, -hangW / 2, hangW, false);
-        addHangingZone(closetGroup, hangW / 2, hangW, true);
+        const d1Base = xSplit + BOARD_T / 2 + DOOR_W / 2 + 0.004;
+        const d2Base = halfW - BOARD_T - DOOR_W / 2 - 0.004;
+        const travel = d2Base - d1Base;
+        addSlidingMirrorDoor(closetGroup, d1Base, zFrontRail, travel);
+        addSlidingMirrorDoor(closetGroup, d2Base, zBackRail, -travel);
 
-        addRails(closetGroup, 0, centerW - BOARD_T);
+        dimMarkers.push({ pos: new THREE.Vector3(0, TALL_H + 0.16, 0), text: '2.48 m × 2.53 m · Prof. 45 cm' });
+        dimMarkers.push({ pos: new THREE.Vector3(towerX, 1.28, DEPTH / 2 + 0.08), text: 'Torre 72 cm (4 ptas 2×2)' });
+        dimMarkers.push({ pos: new THREE.Vector3(xSplit + mirrorZoneW / 2, 1.82, DEPTH / 2 + 0.08), text: '2 Naves 176 cm' });
+      } else if (id === 2) {
+        // PROPUESTA 2: Simétrico 36 + 176 + 36 = 2.48 m · Alto 2.53 m · 2 columnas (4 puertas) + Espejos al centro
+        const colW = HINGE_W; // 0.36 m
+        const mirrorZoneW = DOOR_W * 2; // 1.76 m
+        const leftSplit = -mirrorZoneW / 2; // -0.88
+        const rightSplit = mirrorZoneW / 2; // +0.88
+
+        addOuterShell(closetGroup, { height: TALL_H, plinthH: LOW_PLINTH_H });
+
+        addBox(closetGroup, BOARD_T, TALL_H - LOW_PLINTH_H, DEPTH, leftSplit, (TALL_H + LOW_PLINTH_H) / 2, 0, materials.wood);
+        addBox(closetGroup, BOARD_T, TALL_H - LOW_PLINTH_H, DEPTH, rightSplit, (TALL_H + LOW_PLINTH_H) / 2, 0, materials.wood);
+        addBox(closetGroup, BOARD_T, TOTAL_H - LOW_PLINTH_H, DEPTH - 0.09, 0, (TOTAL_H + LOW_PLINTH_H) / 2, -0.035, materials.woodInner);
+
+        const leftColX = -halfW + colW / 2; // -1.06
+        const rightColX = halfW - colW / 2; // +1.06
+        const upperY = LOW_PLINTH_H + HINGE_H + BOARD_T;
+
+        // Columna izquierda 36 cm (2 puertas apiladas) + Columna derecha 36 cm (2 puertas apiladas)
+        addHingedCabinet(closetGroup, leftColX, colW - BOARD_T, LOW_PLINTH_H, HINGE_H, false, -0.015);
+        addHingedCabinet(closetGroup, leftColX, colW - BOARD_T, upperY, HINGE_H, false, -0.015);
+
+        addHingedCabinet(closetGroup, rightColX, colW - BOARD_T, LOW_PLINTH_H, HINGE_H, false, -0.015);
+        addHingedCabinet(closetGroup, rightColX, colW - BOARD_T, upperY, HINGE_H, false, -0.015);
+
+        // Centro de 176 cm con 2 naves espejo sin traslape + cenefa superior
+        addHangingZone(closetGroup, -DOOR_W / 2, DOOR_W, false, LOW_PLINTH_H);
+        addHangingZone(closetGroup, DOOR_W / 2, DOOR_W, true, LOW_PLINTH_H);
+
+        addRails(closetGroup, 0, mirrorZoneW - BOARD_T, TOTAL_H);
+        const fasciaH = TALL_H - TOTAL_H;
+        addBox(closetGroup, mirrorZoneW - BOARD_T, fasciaH, 0.024, 0, TOTAL_H + fasciaH / 2, DEPTH / 2 - 0.012, materials.wood);
+
         const d1Base = leftSplit + BOARD_T / 2 + DOOR_W / 2 + 0.004;
         const d2Base = rightSplit - BOARD_T / 2 - DOOR_W / 2 - 0.004;
         const travel = d2Base - d1Base;
         addSlidingMirrorDoor(closetGroup, d1Base, zFrontRail, travel);
         addSlidingMirrorDoor(closetGroup, d2Base, zBackRail, -travel);
 
-        dimMarkers.push({ pos: new THREE.Vector3(0, TOTAL_H + 0.16, 0), text: '3.00 m × 2.40 m · Prof. 45 cm' });
-        dimMarkers.push({ pos: new THREE.Vector3(leftTowerX, 0.70, DEPTH / 2 + 0.08), text: '2 Puertas 72 cm' });
-        dimMarkers.push({ pos: new THREE.Vector3(0, 1.82, DEPTH / 2 + 0.08), text: 'Espejos 156 cm' });
-        dimMarkers.push({ pos: new THREE.Vector3(rightTowerX, 0.70, DEPTH / 2 + 0.08), text: '2 Puertas 72 cm' });
-      } else if (id === 2) {
-        // PROPUESTA 2: Asimétrico 156 + 144 = 3.00 m · Alto 2.40 m · Bloque continuo de 4 puertas
-        const blockW = HINGE_W * 4; // 1.44 m
-        const mirrorZoneW = TOTAL_W - blockW; // 1.56 m
-        const splitX = -TOTAL_W / 2 + mirrorZoneW; // +0.06
-        const midBlockX = splitX + blockW / 2; // +0.78
-
-        addOuterShell(closetGroup, { height: TOTAL_H });
-
-        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH, splitX, (TOTAL_H + PLINTH_H) / 2, 0, materials.wood);
-        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH - 0.09, -TOTAL_W / 2 + mirrorZoneW / 2, (TOTAL_H + PLINTH_H) / 2, -0.035, materials.woodInner);
-        // Divisor vertical solo en la parte inferior del bloque de 4 puertas para mantener el nicho LED superior continuo
-        addBox(closetGroup, BOARD_T, HINGE_H, DEPTH - 0.04, midBlockX, PLINTH_H + HINGE_H / 2, -0.015, materials.woodInner);
-
-        // Naves espejo a la izquierda (156 cm)
-        const hangW = mirrorZoneW / 2; // 0.78 m
-        addHangingZone(closetGroup, -TOTAL_W / 2 + hangW / 2, hangW, false);
-        addHangingZone(closetGroup, -TOTAL_W / 2 + hangW * 1.5, hangW, true);
-
-        addRails(closetGroup, -TOTAL_W / 2 + mirrorZoneW / 2, mirrorZoneW - BOARD_T);
-        const d1Base = -TOTAL_W / 2 + BOARD_T + DOOR_W / 2 + 0.004;
-        const d2Base = splitX - BOARD_T / 2 - DOOR_W / 2 - 0.004;
-        const travel = d2Base - d1Base;
-        addSlidingMirrorDoor(closetGroup, d1Base, zFrontRail, travel);
-        addSlidingMirrorDoor(closetGroup, d2Base, zBackRail, -travel);
-
-        // Bloque derecho de 144 cm con 4 puertas (dos pares de 72 cm)
-        const pairW = HINGE_W * 2;
-        addHingedCabinet(closetGroup, splitX + pairW / 2, pairW - BOARD_T, PLINTH_H, HINGE_H, true, -0.015);
-        addHingedCabinet(closetGroup, midBlockX + pairW / 2, pairW - BOARD_T, PLINTH_H, HINGE_H, true, -0.015);
-
-        // Nicho horizontal LED cálido + repisas superiores corridas de 144 cm
-        const blockCenter = splitX + blockW / 2;
-        const nicheTopY = 1.78;
-        addBox(closetGroup, blockW - BOARD_T * 2, 0.014, 0.025, blockCenter, nicheTopY - 0.02, -DEPTH / 2 + 0.06, materials.led, false);
-        const nicheLight = new THREE.PointLight(0xffb86c, 1.3, 2.3);
-        nicheLight.position.set(blockCenter, nicheTopY - 0.18, 0.10);
-        closetGroup.add(nicheLight);
-
-        addBox(closetGroup, blockW - BOARD_T * 2, BOARD_T, DEPTH - 0.05, blockCenter, nicheTopY, -0.015, materials.wood);
-        addOpenShelves(closetGroup, blockCenter, blockW - BOARD_T, nicheTopY, TOTAL_H - BOARD_T, 1, -0.015);
-
-        dimMarkers.push({ pos: new THREE.Vector3(0, TOTAL_H + 0.16, 0), text: '3.00 m × 2.40 m · Prof. 45 cm' });
-        dimMarkers.push({ pos: new THREE.Vector3(-TOTAL_W / 2 + mirrorZoneW / 2, 1.82, DEPTH / 2 + 0.08), text: '2 Naves 156 cm' });
-        dimMarkers.push({ pos: new THREE.Vector3(blockCenter, 0.70, DEPTH / 2 + 0.08), text: '4 Puertas 144 cm (4×36)' });
+        dimMarkers.push({ pos: new THREE.Vector3(0, TALL_H + 0.16, 0), text: '2.48 m × 2.53 m · Prof. 45 cm' });
+        dimMarkers.push({ pos: new THREE.Vector3(leftColX, 1.28, DEPTH / 2 + 0.08), text: '36 cm (2 ptas)' });
+        dimMarkers.push({ pos: new THREE.Vector3(0, 1.82, DEPTH / 2 + 0.08), text: 'Espejos 176 cm' });
+        dimMarkers.push({ pos: new THREE.Vector3(rightColX, 1.28, DEPTH / 2 + 0.08), text: '36 cm (2 ptas)' });
       } else if (id === 3) {
-        // PROPUESTA 3: Simétrico sin traslape 88 + 124 + 88 = 3.00 m · 2 verticales + 2 abatibles (123×36)
-        const centerW = TOTAL_W - DOOR_W * 2; // 1.24 m
-        const pairW = HINGE_W * 2; // 0.72 m
-        const sideNicheW = (centerW - pairW) / 2; // 0.26 m
+        // PROPUESTA 3: Simétrico 88 + 72 + 88 = 2.48 m · Alto 2.40 m · Centro 72 cm (2 puertas + LED)
+        const centerW = HINGE_W * 2; // 0.72 m
+        const leftX = -halfW + DOOR_W / 2; // -0.80
+        const rightX = halfW - DOOR_W / 2; // +0.80
 
         addOuterShell(closetGroup, { height: TOTAL_H });
 
         addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH - 0.10, -centerW / 2, (TOTAL_H + PLINTH_H) / 2, -0.04, materials.wood);
         addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH - 0.10, centerW / 2, (TOTAL_H + PLINTH_H) / 2, -0.04, materials.wood);
 
-        // Zonas de colgado en los extremos (88 cm c/u)
-        const leftX = -TOTAL_W / 2 + DOOR_W / 2;
-        const rightX = TOTAL_W / 2 - DOOR_W / 2;
         addHangingZone(closetGroup, leftX, DOOR_W, false);
         addHangingZone(closetGroup, rightX, DOOR_W, true);
 
-        // Parte inferior del centro (124 cm): 2 puertas verticales (72 cm) + 2 nichos laterales de 26 cm
-        addBox(closetGroup, BOARD_T, HINGE_H, DEPTH - 0.10, -pairW / 2, PLINTH_H + HINGE_H / 2, -0.04, materials.woodInner);
-        addBox(closetGroup, BOARD_T, HINGE_H, DEPTH - 0.10, pairW / 2, PLINTH_H + HINGE_H / 2, -0.04, materials.woodInner);
-        addHingedCabinet(closetGroup, 0, pairW - BOARD_T, PLINTH_H, HINGE_H, true, -0.077);
+        // Módulo central 72 cm: 2 puertas verticales abajo + nicho LED cálido + repisas superiores
+        addHingedCabinet(closetGroup, 0, centerW - BOARD_T, PLINTH_H, HINGE_H, true, -0.077);
 
-        const leftNicheX = -centerW / 2 + sideNicheW / 2;
-        const rightNicheX = centerW / 2 - sideNicheW / 2;
-        addOpenShelves(closetGroup, leftNicheX, sideNicheW - BOARD_T, PLINTH_H, PLINTH_H + HINGE_H, 3, -0.077);
-        addOpenShelves(closetGroup, rightNicheX, sideNicheW - BOARD_T, PLINTH_H, PLINTH_H + HINGE_H, 3, -0.077);
-        addBox(closetGroup, centerW - BOARD_T, BOARD_T, DEPTH - 0.10, 0, PLINTH_H + HINGE_H, -0.04, materials.wood);
-
-        // Nicho central LED cálido (1.30 m a 1.66 m)
-        const liftStartY = 1.66;
-        addBox(closetGroup, centerW - BOARD_T * 2, 0.014, 0.025, 0, liftStartY - 0.02, -DEPTH / 2 + 0.06, materials.led, false);
-        const nicheLight = new THREE.PointLight(0xffb86c, 1.35, 2.2);
-        nicheLight.position.set(0, liftStartY - 0.16, 0.08);
+        const nicheTopY = 1.78;
+        addBox(closetGroup, centerW - BOARD_T * 2, 0.014, 0.025, 0, nicheTopY - 0.02, -DEPTH / 2 + 0.06, materials.led, false);
+        const nicheLight = new THREE.PointLight(0xffb86c, 1.3, 2.1);
+        nicheLight.position.set(0, nicheTopY - 0.18, 0.08);
         closetGroup.add(nicheLight);
 
-        // Maletero superior con las otras 2 puertas giradas en horizontal (123 × 36 cm cada una)
-        addLiftUpCabinet(closetGroup, 0, HINGE_H, liftStartY, HINGE_W, -0.077);
-        addLiftUpCabinet(closetGroup, 0, HINGE_H, liftStartY + HINGE_W, HINGE_W, -0.077);
+        addBox(closetGroup, centerW - BOARD_T, BOARD_T, DEPTH - 0.10, 0, nicheTopY, -0.04, materials.wood);
+        addOpenShelves(closetGroup, 0, centerW - BOARD_T, nicheTopY, TOTAL_H - BOARD_T, 1, -0.077);
 
-        // Riel corrido completo (3.00 m) para las 2 naves de 88 cm sin traslape
+        // Riel corrido completo (2.48 m) para las 2 naves de 88 cm sin traslape
         addRails(closetGroup, 0, TOTAL_W - BOARD_T * 2);
-        const d1Base = -TOTAL_W / 2 + BOARD_T + DOOR_W / 2;
-        const d2Base = TOTAL_W / 2 - BOARD_T - DOOR_W / 2;
-        addSlidingMirrorDoor(closetGroup, d1Base, zFrontRail, 0.86);
-        addSlidingMirrorDoor(closetGroup, d2Base, zBackRail, -0.86);
+        const d1Base = -halfW + BOARD_T + DOOR_W / 2;
+        const d2Base = halfW - BOARD_T - DOOR_W / 2;
+        addSlidingMirrorDoor(closetGroup, d1Base, zFrontRail, 0.76);
+        addSlidingMirrorDoor(closetGroup, d2Base, zBackRail, -0.76);
 
-        dimMarkers.push({ pos: new THREE.Vector3(0, TOTAL_H + 0.16, 0), text: '3.00 m × 2.40 m · Prof. 45 cm' });
+        dimMarkers.push({ pos: new THREE.Vector3(0, TOTAL_H + 0.16, 0), text: '2.48 m × 2.40 m · Prof. 45 cm' });
         dimMarkers.push({ pos: new THREE.Vector3(leftX, 1.25, DEPTH / 2 + 0.08), text: 'Nave 88 cm' });
-        dimMarkers.push({ pos: new THREE.Vector3(0, 1.98, DEPTH / 2 + 0.08), text: '2 Abatibles 123×36' });
-        dimMarkers.push({ pos: new THREE.Vector3(0, 0.68, DEPTH / 2 + 0.08), text: '2 Vert. 72 cm (+26×2)' });
+        dimMarkers.push({ pos: new THREE.Vector3(0, 0.70, DEPTH / 2 + 0.08), text: 'Centro 72 cm (2 ptas)' });
         dimMarkers.push({ pos: new THREE.Vector3(rightX, 1.25, DEPTH / 2 + 0.08), text: 'Nave 88 cm' });
       } else if (id === 4) {
-        // PROPUESTA 4: Clóset Compacto Limpio de 2.48 m (52 cm libres a la izq.) · Alto 2.53 m
-        const freeW = 0.52;
-        const towerW = HINGE_W * 2; // 0.72 m
-        const mirrorZoneW = DOOR_W * 2; // 1.76 m (sin traslape!)
-        const xClosetStart = -TOTAL_W / 2 + freeW; // -0.98
-        const xMirrorStart = xClosetStart + towerW; // -0.26
+        // PROPUESTA 4: Asimétrico 140 + 108 = 2.48 m · Alto 2.40 m · 3 puertas juntas (108 cm) + LED
+        const blockW = HINGE_W * 3; // 1.08 m
+        const mirrorZoneW = TOTAL_W - blockW; // 1.40 m
+        const xSplit = -halfW + mirrorZoneW; // +0.16
+        const xPairEnd = xSplit + HINGE_W * 2; // +0.88
 
-        addOuterShell(closetGroup, {
-          xLeft: xClosetStart,
-          xRight: TOTAL_W / 2,
-          height: TALL_H,
-          plinthLeft: xClosetStart,
-          plinthRight: TOTAL_W / 2,
-          plinthH: LOW_PLINTH_H
-        });
+        addOuterShell(closetGroup, { height: TOTAL_H });
 
-        // Indicador sutil en el suelo del espacio libre de 52 cm
-        const freePad = new THREE.Mesh(
-          new THREE.PlaneGeometry(freeW - 0.04, DEPTH),
-          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.12 })
-        );
-        freePad.rotation.x = -Math.PI / 2;
-        freePad.position.set(-TOTAL_W / 2 + freeW / 2, 0.005, 0);
-        closetGroup.add(freePad);
+        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH, xSplit, (TOTAL_H + PLINTH_H) / 2, 0, materials.wood);
+        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH - 0.09, -halfW + mirrorZoneW / 2, (TOTAL_H + PLINTH_H) / 2, -0.035, materials.woodInner);
+        addBox(closetGroup, BOARD_T, HINGE_H, DEPTH - 0.04, xPairEnd, PLINTH_H + HINGE_H / 2, -0.015, materials.woodInner);
 
-        // Divisiones internas
-        addBox(closetGroup, BOARD_T, TALL_H - LOW_PLINTH_H, DEPTH, xMirrorStart, (TALL_H + LOW_PLINTH_H) / 2, 0, materials.wood);
-        addBox(closetGroup, BOARD_T, TOTAL_H - LOW_PLINTH_H, DEPTH - 0.09, xMirrorStart + DOOR_W, (TOTAL_H + LOW_PLINTH_H) / 2, -0.035, materials.woodInner);
+        // Naves espejo a la izquierda (140 cm en doble riel)
+        const hangW = mirrorZoneW / 2; // 0.70 m
+        addHangingZone(closetGroup, -halfW + hangW / 2, hangW, false);
+        addHangingZone(closetGroup, -halfW + hangW * 1.5, hangW, true);
 
-        // Torre 2×2 de 72 cm (reutiliza las 4 puertas: 2 abajo + 2 arriba)
-        const towerX = xClosetStart + towerW / 2;
-        const upperY = LOW_PLINTH_H + HINGE_H + BOARD_T;
-        addHingedCabinet(closetGroup, towerX, towerW - BOARD_T, LOW_PLINTH_H, HINGE_H, true, -0.015);
-        addHingedCabinet(closetGroup, towerX, towerW - BOARD_T, upperY, HINGE_H, true, -0.015);
-
-        // Zona de 2 naves espejo sin traslape (176 cm) + cenefa superior para alinear a 2.53 m
-        const d1X = xMirrorStart + DOOR_W / 2;
-        const d2X = xMirrorStart + DOOR_W * 1.5;
-        addHangingZone(closetGroup, d1X, DOOR_W, false, LOW_PLINTH_H);
-        addHangingZone(closetGroup, d2X, DOOR_W, true, LOW_PLINTH_H);
-
-        addRails(closetGroup, xMirrorStart + mirrorZoneW / 2, mirrorZoneW - BOARD_T, TOTAL_H);
-        const fasciaH = TALL_H - TOTAL_H;
-        addBox(closetGroup, mirrorZoneW - BOARD_T, fasciaH, 0.024, xMirrorStart + mirrorZoneW / 2, TOTAL_H + fasciaH / 2, DEPTH / 2 - 0.012, materials.wood);
-
-        const d1Base = xMirrorStart + BOARD_T / 2 + DOOR_W / 2 + 0.004;
-        const d2Base = TOTAL_W / 2 - BOARD_T - DOOR_W / 2 - 0.004;
+        addRails(closetGroup, -halfW + mirrorZoneW / 2, mirrorZoneW - BOARD_T);
+        const d1Base = -halfW + BOARD_T + DOOR_W / 2 + 0.004;
+        const d2Base = xSplit - BOARD_T / 2 - DOOR_W / 2 - 0.004;
         const travel = d2Base - d1Base;
         addSlidingMirrorDoor(closetGroup, d1Base, zFrontRail, travel);
         addSlidingMirrorDoor(closetGroup, d2Base, zBackRail, -travel);
 
-        dimMarkers.push({ pos: new THREE.Vector3((xClosetStart + TOTAL_W / 2) / 2, TALL_H + 0.16, 0), text: 'Clóset 2.48 m × 2.53 m · Prof. 45 cm' });
-        dimMarkers.push({ pos: new THREE.Vector3(-TOTAL_W / 2 + freeW / 2, 0.65, DEPTH / 2 + 0.06), text: 'Libre 52 cm' });
-        dimMarkers.push({ pos: new THREE.Vector3(towerX, 1.28, DEPTH / 2 + 0.08), text: 'Torre 72 cm (4 ptas 2×2)' });
-        dimMarkers.push({ pos: new THREE.Vector3(xMirrorStart + mirrorZoneW / 2, 1.82, DEPTH / 2 + 0.08), text: '2 Naves 176 cm' });
-      } else if (id === 5) {
-        // PROPUESTA 5: Tocador LED 72 cm + Torre 2×2 72 cm (4 puertas) + Espejos 156 cm = 3.00 m · Alto 2.53 m
-        const vanityW = 0.72;
-        const towerW = HINGE_W * 2; // 0.72 m
-        const mirrorZoneW = TOTAL_W - vanityW - towerW; // 1.56 m
+        // Bloque derecho de 108 cm: par de 72 cm + 1 puerta de 36 cm = 3 puertas
+        addHingedCabinet(closetGroup, xSplit + HINGE_W, HINGE_W * 2 - BOARD_T, PLINTH_H, HINGE_H, true, -0.015);
+        addHingedCabinet(closetGroup, xPairEnd + HINGE_W / 2, HINGE_W - BOARD_T, PLINTH_H, HINGE_H, false, -0.015);
 
-        const xVanityEnd = -TOTAL_W / 2 + vanityW; // -0.78
-        const xTowerEnd = xVanityEnd + towerW; // -0.06
+        // Nicho horizontal LED cálido + repisas superiores de 108 cm
+        const blockCenter = xSplit + blockW / 2;
+        const nicheTopY = 1.78;
+        addBox(closetGroup, blockW - BOARD_T * 2, 0.014, 0.025, blockCenter, nicheTopY - 0.02, -DEPTH / 2 + 0.06, materials.led, false);
+        const nicheLight = new THREE.PointLight(0xffb86c, 1.3, 2.2);
+        nicheLight.position.set(blockCenter, nicheTopY - 0.18, 0.10);
+        closetGroup.add(nicheLight);
+
+        addBox(closetGroup, blockW - BOARD_T * 2, BOARD_T, DEPTH - 0.05, blockCenter, nicheTopY, -0.015, materials.wood);
+        addOpenShelves(closetGroup, blockCenter, blockW - BOARD_T, nicheTopY, TOTAL_H - BOARD_T, 1, -0.015);
+
+        dimMarkers.push({ pos: new THREE.Vector3(0, TOTAL_H + 0.16, 0), text: '2.48 m × 2.40 m · Prof. 45 cm' });
+        dimMarkers.push({ pos: new THREE.Vector3(-halfW + mirrorZoneW / 2, 1.82, DEPTH / 2 + 0.08), text: '2 Naves 140 cm' });
+        dimMarkers.push({ pos: new THREE.Vector3(blockCenter, 0.70, DEPTH / 2 + 0.08), text: '3 Puertas 108 cm (3×36)' });
+      } else if (id === 5) {
+        // PROPUESTA 5: Tocador 72 + Columna 36 (2 ptas) + Espejos 140 = 2.48 m · Alto 2.53 m
+        const vanityW = 0.72;
+        const colW = HINGE_W; // 0.36 m
+        const mirrorZoneW = TOTAL_W - vanityW - colW; // 1.40 m
+
+        const xVanityEnd = -halfW + vanityW; // -0.52
+        const xColEnd = xVanityEnd + colW; // -0.16
 
         addOuterShell(closetGroup, {
           height: TALL_H,
           plinthLeft: xVanityEnd,
-          plinthRight: TOTAL_W / 2,
+          plinthRight: halfW,
           plinthH: LOW_PLINTH_H
         });
 
         addBox(closetGroup, BOARD_T, TALL_H, DEPTH, xVanityEnd, TALL_H / 2, 0, materials.wood);
-        addBox(closetGroup, BOARD_T, TALL_H - LOW_PLINTH_H, DEPTH, xTowerEnd, (TALL_H + LOW_PLINTH_H) / 2, 0, materials.wood);
-        addBox(closetGroup, BOARD_T, TOTAL_H - LOW_PLINTH_H, DEPTH - 0.09, xTowerEnd + mirrorZoneW / 2, (TOTAL_H + LOW_PLINTH_H) / 2, -0.035, materials.woodInner);
+        addBox(closetGroup, BOARD_T, TALL_H - LOW_PLINTH_H, DEPTH, xColEnd, (TALL_H + LOW_PLINTH_H) / 2, 0, materials.wood);
+        addBox(closetGroup, BOARD_T, TOTAL_H - LOW_PLINTH_H, DEPTH - 0.09, xColEnd + mirrorZoneW / 2, (TOTAL_H + LOW_PLINTH_H) / 2, -0.035, materials.woodInner);
 
         // Tocador izquierdo de 72 cm
-        addVanityModule(closetGroup, -TOTAL_W / 2, vanityW, TALL_H);
+        addVanityModule(closetGroup, -halfW, vanityW, TALL_H);
 
-        // Torre central 2×2 de 72 cm (4 puertas: 2 abajo + 2 arriba)
-        const towerX = xVanityEnd + towerW / 2;
+        // Columna central de 36 cm (2 puertas apiladas: 1 abajo + 1 arriba)
+        const colX = xVanityEnd + colW / 2; // -0.34
         const upperY = LOW_PLINTH_H + HINGE_H + BOARD_T;
-        addHingedCabinet(closetGroup, towerX, towerW - BOARD_T, LOW_PLINTH_H, HINGE_H, true, -0.015);
-        addHingedCabinet(closetGroup, towerX, towerW - BOARD_T, upperY, HINGE_H, true, -0.015);
+        addHingedCabinet(closetGroup, colX, colW - BOARD_T, LOW_PLINTH_H, HINGE_H, false, -0.015);
+        addHingedCabinet(closetGroup, colX, colW - BOARD_T, upperY, HINGE_H, false, -0.015);
 
-        // Zona derecha de espejos (156 cm en doble riel) + cenefa superior
-        const hangW = mirrorZoneW / 2; // 0.78 m
-        addHangingZone(closetGroup, xTowerEnd + hangW / 2, hangW, false, LOW_PLINTH_H);
-        addHangingZone(closetGroup, xTowerEnd + hangW * 1.5, hangW, true, LOW_PLINTH_H);
+        // Zona derecha de espejos (140 cm en doble riel) + cenefa superior
+        const hangW = mirrorZoneW / 2; // 0.70 m
+        addHangingZone(closetGroup, xColEnd + hangW / 2, hangW, false, LOW_PLINTH_H);
+        addHangingZone(closetGroup, xColEnd + hangW * 1.5, hangW, true, LOW_PLINTH_H);
 
-        addRails(closetGroup, xTowerEnd + mirrorZoneW / 2, mirrorZoneW - BOARD_T, TOTAL_H);
+        addRails(closetGroup, xColEnd + mirrorZoneW / 2, mirrorZoneW - BOARD_T, TOTAL_H);
         const fasciaH = TALL_H - TOTAL_H;
-        addBox(closetGroup, mirrorZoneW - BOARD_T, fasciaH, 0.024, xTowerEnd + mirrorZoneW / 2, TOTAL_H + fasciaH / 2, DEPTH / 2 - 0.012, materials.wood);
+        addBox(closetGroup, mirrorZoneW - BOARD_T, fasciaH, 0.024, xColEnd + mirrorZoneW / 2, TOTAL_H + fasciaH / 2, DEPTH / 2 - 0.012, materials.wood);
 
-        const d1Base = xTowerEnd + BOARD_T / 2 + DOOR_W / 2 + 0.004;
-        const d2Base = TOTAL_W / 2 - BOARD_T - DOOR_W / 2 - 0.004;
+        const d1Base = xColEnd + BOARD_T / 2 + DOOR_W / 2 + 0.004;
+        const d2Base = halfW - BOARD_T - DOOR_W / 2 - 0.004;
         const travel = d2Base - d1Base;
         addSlidingMirrorDoor(closetGroup, d1Base, zFrontRail, travel);
         addSlidingMirrorDoor(closetGroup, d2Base, zBackRail, -travel);
 
-        dimMarkers.push({ pos: new THREE.Vector3(0, TALL_H + 0.16, 0), text: '3.00 m × 2.53 m · Prof. 45 cm' });
-        dimMarkers.push({ pos: new THREE.Vector3(-TOTAL_W / 2 + vanityW / 2, 1.15, DEPTH / 2 + 0.08), text: 'Tocador 72 cm' });
-        dimMarkers.push({ pos: new THREE.Vector3(towerX, 1.28, DEPTH / 2 + 0.08), text: 'Torre 72 cm (4 ptas)' });
-        dimMarkers.push({ pos: new THREE.Vector3(xTowerEnd + mirrorZoneW / 2, 1.82, DEPTH / 2 + 0.08), text: 'Espejos 156 cm' });
+        dimMarkers.push({ pos: new THREE.Vector3(0, TALL_H + 0.16, 0), text: '2.48 m × 2.53 m · Prof. 45 cm' });
+        dimMarkers.push({ pos: new THREE.Vector3(-halfW + vanityW / 2, 1.15, DEPTH / 2 + 0.08), text: 'Tocador 72 cm' });
+        dimMarkers.push({ pos: new THREE.Vector3(colX, 1.28, DEPTH / 2 + 0.08), text: '36 cm (2 ptas)' });
+        dimMarkers.push({ pos: new THREE.Vector3(xColEnd + mirrorZoneW / 2, 1.82, DEPTH / 2 + 0.08), text: 'Espejos 140 cm' });
       }
 
       applyDoorTransforms();
@@ -1414,8 +1381,8 @@
         document.getElementById('header-title').textContent = p.title;
         document.getElementById('header-subtitle').textContent = p.specs;
       } else {
-        document.getElementById('header-title').textContent = 'Visor 3D — 3.00 m · Prof. 45 cm';
-        document.getElementById('header-subtitle').textContent = '2 naves espejo (88 × 235 cm) · 4 puertas (36 × 123 cm)';
+        document.getElementById('header-title').textContent = 'Visor 3D — 2.48 m · Prof. 45 cm';
+        document.getElementById('header-subtitle').textContent = '2 naves espejo (88 × 235 cm) · Puertas 36 × 123 cm';
       }
     }
 
