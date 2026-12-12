@@ -587,6 +587,77 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
 
+    /* --- BARRA FLOTANTE DE SELECCIÓN DE ELEMENTOS --- */
+    .selection-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      max-width: calc(100vw - 32px);
+      padding: 8px 12px;
+      background: rgba(16, 20, 28, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 999px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      z-index: 25;
+    }
+
+    .selection-bar.visible {
+      display: flex;
+    }
+
+    .sel-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e0f2fe;
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    .sel-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .sel-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .sel-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #e0f2fe;
+    }
+
+    .sel-btn.warn {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.16);
+      color: #fef3c7;
+    }
+
+    .sel-hint {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
     /* --- DISEÑO RESPONSIVE PARA MÓVILES (BOTTOM SHEET + TOP BAR) --- */
     @media (max-width: 768px) {
       .cam-bar {
@@ -677,6 +748,12 @@
         font-size: 10px;
         padding: 2px 6px;
       }
+
+      .selection-bar {
+        bottom: calc(76px + var(--safe-bottom));
+        border-radius: 14px;
+        padding: 8px 10px;
+      }
     }
   </style>
 
@@ -751,6 +828,9 @@
         <button class="toggle-btn active" id="btn-dims" type="button">Cotas 3D: ON</button>
         <button class="toggle-btn full-span" id="btn-open-d52" type="button">📐 Ver Corte Rieles Ducasse D-52</button>
       </div>
+      <p class="sel-hint">
+        💡 Haz clic en cualquier pieza 3D para ocultarla, ponerla en Rayos X o enfocarla (doble clic para acercarte).
+      </p>
     </div>
   </aside>
 
@@ -758,6 +838,16 @@
     <strong id="info-title"></strong>
     <div id="info-body"></div>
     <div class="specs" id="info-specs"></div>
+  </div>
+
+  <!-- BARRA FLOTANTE DE SELECCIÓN -->
+  <div class="selection-bar" id="selection-bar">
+    <span class="sel-name" id="sel-name"></span>
+    <button class="sel-btn" id="btn-sel-hide" type="button" title="Atajo: H">Ocultar</button>
+    <button class="sel-btn" id="btn-sel-xray" type="button" title="Atajo: X">Rayos X</button>
+    <button class="sel-btn" id="btn-sel-focus" type="button" title="Atajo: F">Enfocar</button>
+    <button class="sel-btn warn" id="btn-sel-restore" type="button" style="display:none;" title="Atajo: R">Mostrar todo</button>
+    <button class="sel-btn" id="btn-sel-clear" type="button" title="Deseleccionar (Esc)">✕</button>
   </div>
 
   <!-- MODAL CORTE TÉCNICO DUCASSE D-52 -->
@@ -913,7 +1003,7 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x14171f);
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 50);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.02, 50);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -928,9 +1018,12 @@
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.target.set(0, 1.2, 0);
-    controls.minDistance = 1.2;
+    controls.minDistance = 0.05;
     controls.maxDistance = 11.0;
-    controls.maxPolarAngle = Math.PI / 2 - 0.02;
+    controls.maxPolarAngle = Math.PI * 0.92;
+    controls.screenSpacePanning = true;
+    controls.zoomToCursor = true;
+    controls.zoomSpeed = 1.15;
 
     // Ajuste inteligente de distancia de cámara según relación de aspecto (vertical móvil vs horizontal)
     function getPortraitScale() {
@@ -1052,7 +1145,7 @@
     }
     buildRoom();
 
-    // --- GRUPOS DINÁMICOS DEL CLÓSET ---
+    // --- GRUPOS DINÁMICOS DEL CLÓSET Y SELECCIÓN ---
     const closetGroup = new THREE.Group();
     scene.add(closetGroup);
 
@@ -1060,7 +1153,31 @@
     let hingedPivots = [];
     let dimMarkers = [];
 
+    let selectedObj = null;
+    const hiddenObjects = new Set();
+    const xrayObjects = new Set();
+
+    const selectionHelper = new THREE.BoxHelper(new THREE.Object3D(), 0x38bdf8);
+    selectionHelper.visible = false;
+    scene.add(selectionHelper);
+
+    function tagSelectable(obj, name) {
+      obj.userData.selectableName = name;
+      return obj;
+    }
+
+    function clearSelectionAndOverrides() {
+      xrayObjects.forEach((obj) => setElementXray(obj, false, false));
+      xrayObjects.clear();
+      hiddenObjects.forEach((obj) => { obj.visible = true; });
+      hiddenObjects.clear();
+      selectedObj = null;
+      selectionHelper.visible = false;
+      updateSelectionBar();
+    }
+
     function clearCloset() {
+      clearSelectionAndOverrides();
       while (closetGroup.children.length > 0) {
         closetGroup.remove(closetGroup.children[0]);
       }
@@ -1069,11 +1186,12 @@
       dimMarkers = [];
     }
 
-    function addBox(parent, w, h, d, x, y, z, mat, cast = true) {
+    function addBox(parent, w, h, d, x, y, z, mat, cast = true, label = null) {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
       mesh.position.set(x, y, z);
       mesh.castShadow = cast;
       mesh.receiveShadow = true;
+      if (label) tagSelectable(mesh, label);
       parent.add(mesh);
       return mesh;
     }
@@ -1084,60 +1202,72 @@
       const topUnderY = railTopY - BOARD_T;
       const botBaseY = 0.012;
 
-      // Rieles superiores (desde borde frontal hacia adentro): E - 10 mm y (si doble) 2E + 6 mm
       const topFrontDist = D52_E - 0.010;
       const topRearDist = 2 * D52_E + 0.006;
-      const topDists = singleRail ? [topFrontDist] : [topFrontDist, topRearDist];
+      const topItems = singleRail
+        ? [{ dist: topFrontDist, name: 'Riel superior único D-52' }]
+        : [
+            { dist: topFrontDist, name: 'Riel superior delantero D-52' },
+            { dist: topRearDist, name: 'Riel superior trasero D-52' }
+          ];
       const topFlangeW = 0.017;
 
-      topDists.forEach((dist) => {
+      topItems.forEach(({ dist, name }) => {
+        const g = tagSelectable(new THREE.Group(), name);
         const zFlangeCenter = zEdge - dist - topFlangeW / 2;
         const zFin = zEdge - dist - topFlangeW + 0.0015;
-        addBox(parent, width, 0.003, topFlangeW, xCenter, topUnderY - 0.0015, zFlangeCenter, materials.aluRail, false);
-        addBox(parent, width, 0.020, 0.003, xCenter, topUnderY - 0.011, zFin, materials.aluRail, false);
+        addBox(g, width, 0.003, topFlangeW, xCenter, topUnderY - 0.0015, zFlangeCenter, materials.aluRail, false);
+        addBox(g, width, 0.020, 0.003, xCenter, topUnderY - 0.011, zFin, materials.aluRail, false);
+        parent.add(g);
       });
 
-      // Rieles inferiores (desde borde frontal hacia adentro): E - 6 mm y (si doble) 2E + 9 mm
       const botFrontDist = D52_E - 0.006;
       const botRearDist = 2 * D52_E + 0.009;
-      const botDists = singleRail ? [botFrontDist] : [botFrontDist, botRearDist];
+      const botItems = singleRail
+        ? [{ dist: botFrontDist, name: 'Riel inferior único D-52' }]
+        : [
+            { dist: botFrontDist, name: 'Riel inferior delantero D-52' },
+            { dist: botRearDist, name: 'Riel inferior trasero D-52' }
+          ];
       const botFlangeW = 0.014;
 
-      botDists.forEach((dist) => {
+      botItems.forEach(({ dist, name }) => {
+        const g = tagSelectable(new THREE.Group(), name);
         const zFlangeCenter = zEdge - dist - botFlangeW / 2;
         const zRidge = zEdge - dist - botFlangeW;
-        addBox(parent, width, 0.003, botFlangeW, xCenter, botBaseY, zFlangeCenter, materials.aluRail, false);
+        addBox(g, width, 0.003, botFlangeW, xCenter, botBaseY, zFlangeCenter, materials.aluRail, false);
         const ridge = new THREE.Mesh(
           new THREE.CylinderGeometry(0.0045, 0.0045, width, 10),
           materials.aluRail
         );
         ridge.rotation.z = Math.PI / 2;
         ridge.position.set(xCenter, botBaseY + 0.005, zRidge);
-        parent.add(ridge);
+        g.add(ridge);
+        parent.add(g);
       });
     }
 
     function addHangingZone(parent, xCenter, width, hasDoubleRod = false, singleRail = false) {
       const innerW = width - BOARD_T;
-      // Zona ocupada por rieles D-52: ~4.2 cm en 1 solo riel vs ~7.5 cm en doble riel
       const railReserve = singleRail ? 0.052 : 0.085;
       const shelfD = DEPTH - railReserve - 0.012;
       const shelfZ = -DEPTH / 2 + 0.014 + shelfD / 2;
-      addBox(parent, innerW, BOARD_T, shelfD, xCenter, 1.98, shelfZ, materials.woodInner);
-      addBox(parent, innerW, BOARD_T, shelfD + 0.01, xCenter, PLINTH_H + BOARD_T / 2, shelfZ + 0.005, materials.woodInner);
+      addBox(parent, innerW, BOARD_T, shelfD, xCenter, 1.98, shelfZ, materials.woodInner, true, 'Entrepaño maletero');
+      addBox(parent, innerW, BOARD_T, shelfD + 0.01, xCenter, PLINTH_H + BOARD_T / 2, shelfZ + 0.005, materials.woodInner, true, 'Base interior');
 
-      // En 60 cm caben ganchos reales de 43 cm; en 45 cm (1 riel) se representan prendas compactas/en diagonal (~35 cm)
       const garmentD = DEPTH >= 0.55 ? 0.43 : 0.35;
 
-      const addRodAndClothes = (yRod, count, colors) => {
+      const addRodAndClothes = (yRod, count, colors, zoneLabel) => {
         const rod = new THREE.Mesh(
           new THREE.CylinderGeometry(0.012, 0.012, innerW - 0.02, 14),
           materials.rod
         );
         rod.rotation.z = Math.PI / 2;
         rod.position.set(xCenter, yRod, shelfZ);
+        tagSelectable(rod, `Tubo colgadero (${zoneLabel})`);
         parent.add(rod);
 
+        const clothesGroup = tagSelectable(new THREE.Group(), `Ropa colgada (${zoneLabel})`);
         const step = (innerW - 0.12) / Math.max(count, 1);
         for (let i = 0; i < count; i++) {
           const cx = xCenter - (innerW - 0.12) / 2 + step * (i + 0.5);
@@ -1149,33 +1279,32 @@
           const g = new THREE.Mesh(new THREE.BoxGeometry(0.034, garmentH, garmentD), gMat);
           g.position.set(cx, yRod - garmentH / 2 - 0.04, shelfZ);
           g.castShadow = true;
-          parent.add(g);
+          clothesGroup.add(g);
         }
+        parent.add(clothesGroup);
       };
 
       const palette = [0x475569, 0x64748b, 0x334155, 0x94a3b8, 0x1e293b];
       if (hasDoubleRod) {
-        addRodAndClothes(1.88, 6, palette);
-        addBox(parent, innerW, BOARD_T, shelfD - 0.02, xCenter, 1.05, shelfZ - 0.01, materials.woodInner);
-        addRodAndClothes(0.96, 5, [0x1e3a5f, 0x475569, 0x3f3f46, 0x64748b]);
+        addRodAndClothes(1.88, 6, palette, 'superior');
+        addBox(parent, innerW, BOARD_T, shelfD - 0.02, xCenter, 1.05, shelfZ - 0.01, materials.woodInner, true, 'Entrepaño divisor');
+        addRodAndClothes(0.96, 5, [0x1e3a5f, 0x475569, 0x3f3f46, 0x64748b], 'inferior');
       } else {
-        addRodAndClothes(1.88, 7, palette);
-        addBox(parent, innerW - 0.04, BOARD_T, shelfD - 0.02, xCenter, 0.42, shelfZ - 0.01, materials.woodInner);
+        addRodAndClothes(1.88, 7, palette, 'largo');
+        addBox(parent, innerW - 0.04, BOARD_T, shelfD - 0.02, xCenter, 0.42, shelfZ - 0.01, materials.woodInner, true, 'Entrepaño inferior');
       }
     }
 
-    function addSlidingMirrorDoor(parent, baseX, zPos, travelX) {
-      const doorGroup = new THREE.Group();
+    function addSlidingMirrorDoor(parent, baseX, zPos, travelX, label = 'Nave Espejo') {
+      const doorGroup = tagSelectable(new THREE.Group(), label);
       doorGroup.position.set(baseX, 0.022 + DOOR_H / 2, zPos);
 
       const frameT = 0.022;
-      const woodD = 0.015; // Puerta de 15 mm
-      const mirrorD = 0.0025; // Espejo ~2 mm al frente
+      const woodD = 0.015;
+      const mirrorD = 0.0025;
 
-      // Tablero trasero de melamina (15 mm)
       addBox(doorGroup, DOOR_W, DOOR_H, woodD, 0, 0, -mirrorD / 2, materials.woodInner);
 
-      // Marco delgado perimetral y espejo frontal (~2 mm)
       addBox(doorGroup, DOOR_W, frameT, 0.004, 0, DOOR_H / 2 - frameT / 2, woodD / 2 + 0.001, materials.aluFrame, false);
       addBox(doorGroup, DOOR_W, frameT, 0.004, 0, -DOOR_H / 2 + frameT / 2, woodD / 2 + 0.001, materials.aluFrame, false);
       addBox(doorGroup, frameT, DOOR_H - frameT * 2, 0.004, -DOOR_W / 2 + frameT / 2, 0, woodD / 2 + 0.001, materials.aluFrame, false);
@@ -1188,13 +1317,9 @@
       mirror.position.z = woodD / 2 + 0.0005;
       doorGroup.add(mirror);
 
-      // Herrajes Ducasse D-52 en la cara trasera de la puerta:
-      // 1) 2 Ruedas naranjas inferiores (a 70 mm de cada borde lateral y chapa a 17 mm de la base)
       const backFaceZ = -(woodD / 2 + mirrorD / 2);
       [-DOOR_W / 2 + 0.070, DOOR_W / 2 - 0.070].forEach((wx) => {
-        // Chapita metálica (base a 17 mm desde borde inferior)
         addBox(doorGroup, 0.052, 0.056, 0.0025, wx, -DOOR_H / 2 + 0.017 + 0.028, backFaceZ - 0.0015, materials.aluRail, false);
-        // Rueda naranja cóncava
         const wheel = new THREE.Mesh(
           new THREE.CylinderGeometry(0.017, 0.017, 0.008, 16),
           materials.d52Orange
@@ -1204,7 +1329,6 @@
         doorGroup.add(wheel);
       });
 
-      // 2) 2 Soportes superiores grises (a 64 mm del borde lateral y 32 mm del borde superior)
       [-DOOR_W / 2 + 0.064, DOOR_W / 2 - 0.064].forEach((gx) => {
         addBox(doorGroup, 0.044, 0.036, 0.011, gx, DOOR_H / 2 - 0.032 + 0.016, backFaceZ - 0.0055, materials.d52Guide, false);
       });
@@ -1222,23 +1346,23 @@
       const shelfCount = height >= 1.1 ? 3 : 1;
       for (let i = 1; i <= shelfCount; i++) {
         const sy = yBottom + (height / (shelfCount + 1)) * i;
-        addBox(parent, innerW, BOARD_T, shelfD, xCenter, sy, shelfZ, materials.woodInner);
+        addBox(parent, innerW, BOARD_T, shelfD, xCenter, sy, shelfZ, materials.woodInner, true, `Entrepaño interior ${i}`);
       }
-      addBox(parent, innerW, BOARD_T, shelfD + 0.02, xCenter, yBottom + height, shelfZ + 0.01, materials.wood);
+      addBox(parent, innerW, BOARD_T, shelfD + 0.02, xCenter, yBottom + height, shelfZ + 0.01, materials.wood, true, 'Tapa de módulo');
 
       const gap = 0.004;
 
       if (doubleDoor) {
         const leafW = (width - gap * 3) / 2;
 
-        const leftPivot = new THREE.Group();
+        const leftPivot = tagSelectable(new THREE.Group(), 'Puerta batiente izquierda');
         leftPivot.position.set(xCenter - width / 2 + gap, yBottom + height / 2, zHinge);
         addBox(leftPivot, leafW, height - 0.006, 0.018, leafW / 2, 0, 0, materials.doorPanel);
         addBox(leftPivot, 0.016, 0.14, 0.006, leafW - 0.03, 0.14, 0.01, materials.aluFrame, false);
         parent.add(leftPivot);
         hingedPivots.push({ pivot: leftPivot, dir: -1, axis: 'y' });
 
-        const rightPivot = new THREE.Group();
+        const rightPivot = tagSelectable(new THREE.Group(), 'Puerta batiente derecha');
         rightPivot.position.set(xCenter + width / 2 - gap, yBottom + height / 2, zHinge);
         addBox(rightPivot, leafW, height - 0.006, 0.018, -leafW / 2, 0, 0, materials.doorPanel);
         addBox(rightPivot, 0.016, 0.14, 0.006, -leafW + 0.03, 0.14, 0.01, materials.aluFrame, false);
@@ -1246,7 +1370,7 @@
         hingedPivots.push({ pivot: rightPivot, dir: 1, axis: 'y' });
       } else {
         const leafW = width - gap * 2;
-        const pivot = new THREE.Group();
+        const pivot = tagSelectable(new THREE.Group(), 'Puerta batiente');
         const openRight = xCenter > 0;
         pivot.position.set(
           openRight ? xCenter + width / 2 - gap : xCenter - width / 2 + gap,
@@ -1267,7 +1391,7 @@
       const shelfZ = -DEPTH / 2 + 0.018 + shelfD / 2;
       for (let i = 1; i <= count; i++) {
         const sy = yStart + ((yEnd - yStart) / (count + 1)) * i;
-        addBox(parent, innerW, BOARD_T, shelfD, xCenter, sy, shelfZ, materials.wood);
+        addBox(parent, innerW, BOARD_T, shelfD, xCenter, sy, shelfZ, materials.wood, true, 'Repisa superior');
       }
     }
 
@@ -1284,14 +1408,14 @@
       const w = xRight - xLeft;
       const cx = (xLeft + xRight) / 2;
 
-      addBox(parent, w, height, 0.012, cx, height / 2, -DEPTH / 2 + 0.006, materials.woodInner, false);
-      addBox(parent, w, BOARD_T, DEPTH, cx, height - BOARD_T / 2, 0, materials.wood);
-      addBox(parent, BOARD_T, height, DEPTH, xLeft + BOARD_T / 2, height / 2, 0, materials.wood);
-      addBox(parent, BOARD_T, height, DEPTH, xRight - BOARD_T / 2, height / 2, 0, materials.wood);
+      addBox(parent, w, height, 0.012, cx, height / 2, -DEPTH / 2 + 0.006, materials.woodInner, false, 'Respaldo trasero');
+      addBox(parent, w, BOARD_T, DEPTH, cx, height - BOARD_T / 2, 0, materials.wood, true, 'Tapa superior');
+      addBox(parent, BOARD_T, height, DEPTH, xLeft + BOARD_T / 2, height / 2, 0, materials.wood, true, 'Lateral izquierdo');
+      addBox(parent, BOARD_T, height, DEPTH, xRight - BOARD_T / 2, height / 2, 0, materials.wood, true, 'Lateral derecho');
 
       const pw = plinthRight - plinthLeft;
       if (pw > 0.05) {
-        addBox(parent, pw, plinthH, DEPTH - 0.06, (plinthLeft + plinthRight) / 2, plinthH / 2, -0.01, materials.wood);
+        addBox(parent, pw, plinthH, DEPTH - 0.06, (plinthLeft + plinthRight) / 2, plinthH / 2, -0.01, materials.wood, true, 'Zócalo inferior');
       }
     }
 
@@ -1300,32 +1424,30 @@
       const xCenter = xLeft + width / 2;
       const backZ = -DEPTH / 2;
 
-      // Panel vertical de respaldo con listones decorativos
-      addBox(parent, width - 0.06, 2.12, 0.016, xCenter, 1.16, backZ + 0.010, materials.woodInner, false);
+      const panelGroup = tagSelectable(new THREE.Group(), 'Perchero (panel y ganchos)');
+      addBox(panelGroup, width - 0.06, 2.12, 0.016, xCenter, 1.16, backZ + 0.010, materials.woodInner, false);
       const slatCount = 5;
       const span = width - 0.12;
       for (let i = 0; i < slatCount; i++) {
         const sx = xCenter - span / 2 + (span / (slatCount - 1)) * i;
-        addBox(parent, 0.026, 2.10, 0.014, sx, 1.16, backZ + 0.024, materials.wood);
+        addBox(panelGroup, 0.026, 2.10, 0.014, sx, 1.16, backZ + 0.024, materials.wood);
       }
 
-      // Repisa superior para sombreros o cajas organizadoras
-      addBox(parent, width - 0.05, 0.022, 0.24, xCenter, 2.02, backZ + 0.13, materials.wood);
-      addBox(parent, 0.26, 0.14, 0.18, xCenter, 2.10, backZ + 0.13, materials.fabric);
+      addBox(panelGroup, width - 0.05, 0.022, 0.24, xCenter, 2.02, backZ + 0.13, materials.wood);
+      addBox(panelGroup, 0.26, 0.14, 0.18, xCenter, 2.10, backZ + 0.13, materials.fabric);
 
-      // Fila superior de perchas (3 ganchos) + fila media (2 ganchos)
       const addHookBar = (yBar, hookXs) => {
-        addBox(parent, width - 0.08, 0.036, 0.016, xCenter, yBar, backZ + 0.036, materials.aluFrame, false);
+        addBox(panelGroup, width - 0.08, 0.036, 0.016, xCenter, yBar, backZ + 0.036, materials.aluFrame, false);
         hookXs.forEach((hx) => {
           const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.009, 0.07, 12), materials.aluFrame);
           peg.rotation.x = Math.PI / 2;
           peg.position.set(hx, yBar, backZ + 0.075);
           peg.castShadow = true;
-          parent.add(peg);
+          panelGroup.add(peg);
 
           const tip = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 10), materials.rod);
           tip.position.set(hx, yBar, backZ + 0.112);
-          parent.add(tip);
+          panelGroup.add(tip);
         });
       };
 
@@ -1333,35 +1455,37 @@
       const lowerXs = [xCenter - 0.09, xCenter + 0.09];
       addHookBar(1.68, upperXs);
       addHookBar(1.22, lowerXs);
+      parent.add(panelGroup);
 
-      // Bolsos y prenda colgando como referencia visual
+      // Bolsos y prenda colgando
+      const bagsGroup = tagSelectable(new THREE.Group(), 'Bolsos y chaqueta');
       const toteMat = new THREE.MeshStandardMaterial({ color: 0x9a6b49, roughness: 0.78 });
       const bagDarkMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72 });
       const coatMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.88 });
 
-      // Bolso tote en gancho superior izquierdo
       const strap1 = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.006, 8, 20), toteMat);
       strap1.position.set(upperXs[0], 1.60, backZ + 0.095);
-      parent.add(strap1);
-      addBox(parent, 0.17, 0.21, 0.075, upperXs[0], 1.44, backZ + 0.095, toteMat);
+      bagsGroup.add(strap1);
+      addBox(bagsGroup, 0.17, 0.21, 0.075, upperXs[0], 1.44, backZ + 0.095, toteMat);
 
-      // Chaqueta/prenda ligera en gancho superior derecho
-      addBox(parent, 0.14, 0.50, 0.065, upperXs[2], 1.40, backZ + 0.095, coatMat);
+      addBox(bagsGroup, 0.14, 0.50, 0.065, upperXs[2], 1.40, backZ + 0.095, coatMat);
 
-      // Bolso bandolera en gancho medio izquierdo
       const strap2 = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.005, 8, 18), bagDarkMat);
       strap2.position.set(lowerXs[0], 1.14, backZ + 0.095);
-      parent.add(strap2);
-      addBox(parent, 0.15, 0.13, 0.06, lowerXs[0], 1.02, backZ + 0.095, bagDarkMat);
+      bagsGroup.add(strap2);
+      addBox(bagsGroup, 0.15, 0.13, 0.06, lowerXs[0], 1.02, backZ + 0.095, bagDarkMat);
+      parent.add(bagsGroup);
 
-      // Banco / zapatera inferior para dejar bolsos o calzado
+      // Banco / zapatera inferior
+      const benchGroup = tagSelectable(new THREE.Group(), 'Banco / zapatera');
       const benchW = width - 0.05;
       const benchD = 0.34;
       const benchZ = backZ + benchD / 2 + 0.02;
-      addBox(parent, benchW, 0.028, benchD, xCenter, 0.42, benchZ, materials.wood);
-      addBox(parent, benchW - 0.04, 0.018, benchD - 0.04, xCenter, 0.14, benchZ, materials.woodInner);
-      addBox(parent, 0.022, 0.41, benchD - 0.02, xCenter - benchW / 2 + 0.014, 0.205, benchZ, materials.aluFrame);
-      addBox(parent, 0.022, 0.41, benchD - 0.02, xCenter + benchW / 2 - 0.014, 0.205, benchZ, materials.aluFrame);
+      addBox(benchGroup, benchW, 0.028, benchD, xCenter, 0.42, benchZ, materials.wood);
+      addBox(benchGroup, benchW - 0.04, 0.018, benchD - 0.04, xCenter, 0.14, benchZ, materials.woodInner);
+      addBox(benchGroup, 0.022, 0.41, benchD - 0.02, xCenter - benchW / 2 + 0.014, 0.205, benchZ, materials.aluFrame);
+      addBox(benchGroup, 0.022, 0.41, benchD - 0.02, xCenter + benchW / 2 - 0.014, 0.205, benchZ, materials.aluFrame);
+      parent.add(benchGroup);
     }
 
     // --- CONSTRUCTORES DE LAS 3 PROPUESTAS FINALES ---
@@ -1399,8 +1523,8 @@
 
         addOuterShell(closetGroup, { xLeft, xRight: xClosetRight, height: TOTAL_H });
 
-        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH, xSplit, (TOTAL_H + PLINTH_H) / 2, 0, materials.wood);
-        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH - 0.095, xLeft + DOOR_W, (TOTAL_H + PLINTH_H) / 2, -0.042, materials.woodInner);
+        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH, xSplit, (TOTAL_H + PLINTH_H) / 2, 0, materials.wood, true, 'Divisor principal');
+        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH - 0.095, xLeft + DOOR_W, (TOTAL_H + PLINTH_H) / 2, -0.042, materials.woodInner, true, 'Divisor interior');
 
         addHangingZone(closetGroup, xLeft + DOOR_W / 2, DOOR_W, false, false);
         addHangingZone(closetGroup, xLeft + DOOR_W * 1.5, DOOR_W, true, false);
@@ -1409,19 +1533,19 @@
         const d1Base = xLeft + BOARD_T + DOOR_W / 2 + 0.004;
         const d2Base = xSplit - BOARD_T / 2 - DOOR_W / 2 - 0.004;
         const travel = d2Base - d1Base;
-        addSlidingMirrorDoor(closetGroup, d1Base, zFrontRail, travel);
-        addSlidingMirrorDoor(closetGroup, d2Base, zBackRail, -travel);
+        addSlidingMirrorDoor(closetGroup, d1Base, zFrontRail, travel, 'Nave Espejo 1 (Izq.)');
+        addSlidingMirrorDoor(closetGroup, d2Base, zBackRail, -travel, 'Nave Espejo 2 (Der.)');
 
         const towerX = xSplit + towerW / 2;
         addHingedCabinet(closetGroup, towerX, towerW - BOARD_T, PLINTH_H, HINGE_H, true, -0.015);
 
         const nicheTopY = 1.78;
-        addBox(closetGroup, towerW - BOARD_T * 2, 0.014, 0.025, towerX, nicheTopY - 0.02, -DEPTH / 2 + 0.06, materials.led, false);
+        addBox(closetGroup, towerW - BOARD_T * 2, 0.014, 0.025, towerX, nicheTopY - 0.02, -DEPTH / 2 + 0.06, materials.led, false, 'Tira LED nicho');
         const nicheLight = new THREE.PointLight(0xffb86c, 1.35, 2.2);
         nicheLight.position.set(towerX, nicheTopY - 0.18, 0.14);
         closetGroup.add(nicheLight);
 
-        addBox(closetGroup, towerW - BOARD_T, BOARD_T, DEPTH - 0.05, towerX, nicheTopY, -0.015, materials.wood);
+        addBox(closetGroup, towerW - BOARD_T, BOARD_T, DEPTH - 0.05, towerX, nicheTopY, -0.015, materials.wood, true, 'Techo nicho LED');
         addOpenShelves(closetGroup, towerX, towerW - BOARD_T, nicheTopY, TOTAL_H - BOARD_T, 1, -0.015);
 
         dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, TOTAL_H + 0.16, 0), text: 'Clóset 2.48 × 2.40 m · Prof. 60 cm (Doble riel)' });
@@ -1443,8 +1567,8 @@
 
         addOuterShell(closetGroup, { xLeft, xRight: xClosetRight, height: TOTAL_H });
 
-        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, divDepth, xDivL, (TOTAL_H + PLINTH_H) / 2, divZ, materials.wood);
-        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, divDepth, xDivR, (TOTAL_H + PLINTH_H) / 2, divZ, materials.wood);
+        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, divDepth, xDivL, (TOTAL_H + PLINTH_H) / 2, divZ, materials.wood, true, 'Divisor central izquierdo');
+        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, divDepth, xDivR, (TOTAL_H + PLINTH_H) / 2, divZ, materials.wood, true, 'Divisor central derecho');
 
         addHangingZone(closetGroup, leftX, DOOR_W, false, isSingle);
         addHangingZone(closetGroup, rightX, DOOR_W, true, isSingle);
@@ -1453,12 +1577,12 @@
         addHingedCabinet(closetGroup, closetCenterX, centerW - BOARD_T, PLINTH_H, HINGE_H, true, centerRecess);
 
         const nicheTopY = 1.78;
-        addBox(closetGroup, centerW - BOARD_T * 2, 0.014, 0.025, closetCenterX, nicheTopY - 0.02, -DEPTH / 2 + 0.06, materials.led, false);
+        addBox(closetGroup, centerW - BOARD_T * 2, 0.014, 0.025, closetCenterX, nicheTopY - 0.02, -DEPTH / 2 + 0.06, materials.led, false, 'Tira LED nicho');
         const nicheLight = new THREE.PointLight(0xffb86c, 1.35, 2.2);
         nicheLight.position.set(closetCenterX, nicheTopY - 0.18, 0.10);
         closetGroup.add(nicheLight);
 
-        addBox(closetGroup, centerW - BOARD_T, BOARD_T, divDepth, closetCenterX, nicheTopY, divZ, materials.wood);
+        addBox(closetGroup, centerW - BOARD_T, BOARD_T, divDepth, closetCenterX, nicheTopY, divZ, materials.wood, true, 'Techo nicho LED');
         addOpenShelves(closetGroup, closetCenterX, centerW - BOARD_T, nicheTopY, TOTAL_H - BOARD_T, 1, centerRecess);
 
         // Rieles corridos (2.48 m): 2 pistas en Diseño 2 vs 1 sola pista en Diseño 3
@@ -1467,8 +1591,8 @@
         const d2Base = xClosetRight - BOARD_T - DOOR_W / 2;
         // En 1 solo riel el recorrido máximo libre entre ambas puertas es ~67 cm (para nunca chocar entre sí)
         const travel = isSingle ? 0.67 : 0.76;
-        addSlidingMirrorDoor(closetGroup, d1Base, zFrontRail, travel);
-        addSlidingMirrorDoor(closetGroup, d2Base, isSingle ? zFrontRail : zBackRail, -travel);
+        addSlidingMirrorDoor(closetGroup, d1Base, zFrontRail, travel, 'Nave Espejo 1 (Izq.)');
+        addSlidingMirrorDoor(closetGroup, d2Base, isSingle ? zFrontRail : zBackRail, -travel, 'Nave Espejo 2 (Der.)');
 
         const topLabel = isSingle
           ? 'Clóset 2.48 × 2.40 m · Prof. 45 cm (1 Solo Riel)'
@@ -1511,10 +1635,199 @@
       materials.wood.color.setHex(f.color);
       materials.doorPanel.color.setHex(f.color);
       materials.woodInner.color.setHex(f.inner);
+      // Actualiza también colores de clones en Rayos X por elemento
+      xrayObjects.forEach((obj) => {
+        obj.traverse((child) => {
+          if (!child.isMesh || !child.userData.origMaterial) return;
+          const orig = child.userData.origMaterial;
+          if (orig === materials.wood || orig === materials.doorPanel) {
+            child.material.color.setHex(f.color);
+          } else if (orig === materials.woodInner) {
+            child.material.color.setHex(f.inner);
+          }
+        });
+      });
       document.querySelectorAll('.swatch').forEach((el) => {
         el.classList.toggle('active', el.dataset.id === finishId);
       });
     }
+
+    // --- SELECCIÓN POR CLIC, OCULTAR, RAYOS X POR ELEMENTO Y ENFOQUE ---
+    const selectionBarEl = document.getElementById('selection-bar');
+    const selNameEl = document.getElementById('sel-name');
+    const btnSelHide = document.getElementById('btn-sel-hide');
+    const btnSelXray = document.getElementById('btn-sel-xray');
+    const btnSelFocus = document.getElementById('btn-sel-focus');
+    const btnSelRestore = document.getElementById('btn-sel-restore');
+    const btnSelClear = document.getElementById('btn-sel-clear');
+
+    function setElementXray(obj, enabled, updateUI = true) {
+      if (!obj) return;
+      if (enabled) {
+        obj.traverse((child) => {
+          if (!child.isMesh) return;
+          if (!child.userData.origMaterial) {
+            child.userData.origMaterial = child.material;
+          }
+          const cloned = child.userData.origMaterial.clone();
+          cloned.transparent = true;
+          cloned.opacity = 0.20;
+          cloned.depthWrite = false;
+          child.material = cloned;
+        });
+        xrayObjects.add(obj);
+      } else {
+        obj.traverse((child) => {
+          if (!child.isMesh || !child.userData.origMaterial) return;
+          if (child.material !== child.userData.origMaterial) {
+            child.material.dispose();
+          }
+          child.material = child.userData.origMaterial;
+          delete child.userData.origMaterial;
+        });
+        xrayObjects.delete(obj);
+      }
+      if (updateUI) updateSelectionBar();
+    }
+
+    function updateSelectionBar() {
+      const modifiedCount = new Set([...hiddenObjects, ...xrayObjects]).size;
+      const hasSel = Boolean(selectedObj);
+
+      selectionBarEl.classList.toggle('visible', hasSel || modifiedCount > 0);
+
+      if (hasSel) {
+        selNameEl.textContent = selectedObj.userData.selectableName || 'Elemento';
+        btnSelHide.style.display = 'inline-block';
+        btnSelXray.style.display = 'inline-block';
+        btnSelFocus.style.display = 'inline-block';
+        btnSelClear.style.display = 'inline-block';
+        const isX = xrayObjects.has(selectedObj);
+        btnSelXray.classList.toggle('active', isX);
+        btnSelXray.textContent = isX ? 'Rayos X: ON' : 'Rayos X';
+      } else {
+        selNameEl.textContent = `${modifiedCount} elemento${modifiedCount === 1 ? '' : 's'} oculto/s o en Rayos X`;
+        btnSelHide.style.display = 'none';
+        btnSelXray.style.display = 'none';
+        btnSelFocus.style.display = 'none';
+        btnSelClear.style.display = 'none';
+      }
+
+      if (modifiedCount > 0) {
+        btnSelRestore.style.display = 'inline-block';
+        btnSelRestore.textContent = `Mostrar todo (${modifiedCount})`;
+      } else {
+        btnSelRestore.style.display = 'none';
+      }
+    }
+
+    function selectObject(obj) {
+      selectedObj = obj;
+      if (selectedObj) {
+        selectionHelper.setFromObject(selectedObj);
+        selectionHelper.visible = true;
+      } else {
+        selectionHelper.visible = false;
+      }
+      updateSelectionBar();
+    }
+
+    function focusObject(obj) {
+      if (!obj) return;
+      const box = new THREE.Box3().setFromObject(obj);
+      const center = box.getCenter(new THREE.Vector3());
+      const sphere = box.getBoundingSphere(new THREE.Sphere());
+      const dist = Math.max(0.45, Math.min(2.6, sphere.radius * 2.2));
+
+      const viewDir = camera.position.clone().sub(controls.target);
+      if (viewDir.lengthSq() < 0.001) viewDir.set(0.3, 0.2, 1);
+      viewDir.normalize();
+      // Mantiene siempre un ligero ángulo frontal para no quedar detrás de la pared
+      if (viewDir.z < 0.25) viewDir.z = 0.65;
+      viewDir.normalize();
+
+      camAnim = {
+        startPos: camera.position.clone(),
+        endPos: center.clone().addScaledVector(viewDir, dist),
+        startTarget: controls.target.clone(),
+        endTarget: center,
+        t: 0
+      };
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    function pickSelectableAt(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+
+      const hits = raycaster.intersectObjects(closetGroup.children, true);
+      for (const hit of hits) {
+        let cur = hit.object;
+        let isHidden = false;
+        let found = null;
+        while (cur && cur !== closetGroup) {
+          if (!cur.visible) {
+            isHidden = true;
+            break;
+          }
+          if (!found && cur.userData && cur.userData.selectableName) {
+            found = cur;
+          }
+          cur = cur.parent;
+        }
+        if (!isHidden && found) return found;
+      }
+      return null;
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      if (dist > 6) return; // Fue arrastre de órbita/paneo, no clic
+      const picked = pickSelectableAt(e.clientX, e.clientY);
+      selectObject(picked);
+    });
+
+    renderer.domElement.addEventListener('dblclick', (e) => {
+      const picked = pickSelectableAt(e.clientX, e.clientY);
+      if (picked) {
+        selectObject(picked);
+        focusObject(picked);
+      }
+    });
+
+    btnSelHide.addEventListener('click', () => {
+      if (!selectedObj) return;
+      selectedObj.visible = false;
+      hiddenObjects.add(selectedObj);
+      selectObject(null);
+    });
+
+    btnSelXray.addEventListener('click', () => {
+      if (!selectedObj) return;
+      setElementXray(selectedObj, !xrayObjects.has(selectedObj));
+    });
+
+    btnSelFocus.addEventListener('click', () => {
+      if (selectedObj) focusObject(selectedObj);
+    });
+
+    btnSelRestore.addEventListener('click', () => {
+      clearSelectionAndOverrides();
+    });
+
+    btnSelClear.addEventListener('click', () => {
+      selectObject(null);
+    });
 
     function applyXray() {
       materials.mirror.transparent = state.xray;
@@ -1992,7 +2305,27 @@
       if (e.target === d52Modal) closeD52Modal();
     });
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && d52Modal.classList.contains('open')) closeD52Modal();
+      if (e.key === 'Escape') {
+        if (d52Modal.classList.contains('open')) {
+          closeD52Modal();
+        } else if (selectedObj) {
+          selectObject(null);
+        }
+        return;
+      }
+      if (d52Modal.classList.contains('open')) return;
+      const k = e.key.toLowerCase();
+      if (k === 'h' && selectedObj) {
+        selectedObj.visible = false;
+        hiddenObjects.add(selectedObj);
+        selectObject(null);
+      } else if (k === 'x' && selectedObj) {
+        setElementXray(selectedObj, !xrayObjects.has(selectedObj));
+      } else if (k === 'f' && selectedObj) {
+        focusObject(selectedObj);
+      } else if (k === 'r' && (hiddenObjects.size > 0 || xrayObjects.size > 0)) {
+        clearSelectionAndOverrides();
+      }
     });
 
     document.getElementById('btn-d52-3d').addEventListener('click', () => {
@@ -2074,6 +2407,9 @@
         camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
         controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
         if (camAnim.t >= 1) camAnim = null;
+      }
+      if (selectedObj && selectedObj.visible) {
+        selectionHelper.setFromObject(selectedObj);
       }
       controls.update();
       updateDimLabels();
