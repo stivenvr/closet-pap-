@@ -872,8 +872,8 @@
               <strong id="d52-val-mode">Doble Riel (2 pistas)</strong>
             </div>
             <div class="d52-chips" id="d52-mode-chips">
-              <button class="d52-chip active" data-mode="double" type="button">Doble Riel (Diseños 1 y 2)</button>
-              <button class="d52-chip" data-mode="single" type="button">1 Solo Riel (Diseño 3 · 45 cm)</button>
+              <button class="d52-chip active" data-mode="double" type="button">Doble Riel a ras (Diseños 1 y 2)</button>
+              <button class="d52-chip" data-mode="single" type="button">1 Riel "Por Fuera" al borde (Diseño 3 · 45 cm)</button>
             </div>
           </div>
 
@@ -977,10 +977,11 @@
         id: 3,
         depth: 0.45,
         singleRail: true,
-        title: '3. Simétrico + Nicho — 1 Riel (45 cm)',
-        short: 'Prof. 45 cm · 1 solo riel · Gana +3.3 cm (40.3 cm útiles)',
-        desc: 'Reutiliza tablas de 45 cm montando ambas puertas espejo sobre EL MISMO RIEL (1 arriba + 1 abajo, abres una a la vez hacia el centro de 72 cm). Recupera 3.3 cm frente al doble riel y deja 40.3 cm útiles (para gancho de 43 cm conviene colgar ligeramente en diagonal o usar gancho 38–40 cm / extraíble).',
-        specs: 'Prof: 45 cm · 1 Solo Riel (40.3 cm útiles) | 88 + 72 LED + 88 | +52 cm perchero'
+        outsideMount: true,
+        title: '3. Simétrico + Nicho — 1 Riel Por Fuera (45 cm)',
+        short: 'Prof. 45 cm · Riel al borde (puertas por fuera) · ~42.7 cm útiles',
+        desc: 'Reutiliza tus tablas de 45 cm montando ambas puertas espejo sobre EL MISMO RIEL al borde frontal (aleta superior invertida hacia adentro en 0 mm y riel inferior directo al piso). Las puertas quedan "por fuera" (+2.2 cm) y liberan ~42.7 cm útiles dentro del mueble (43.2 cm sin respaldo grueso).',
+        specs: 'Prof: 45 cm · 1 Riel al borde (~42.7 cm útiles) | 88 + 72 LED + 88 | +52 cm perchero'
       }
     ];
 
@@ -1196,11 +1197,30 @@
       return mesh;
     }
 
-    // Rieles Ducasse D-52: doble pista (2 arriba + 2 abajo) o 1 solo riel (1 arriba + 1 abajo)
-    function addRails(parent, xCenter, width, railTopY = TOTAL_H, singleRail = false) {
+    // Rieles Ducasse D-52: doble pista a ras O 1 solo riel al borde ("por fuera") directo al piso (sin tabla abajo)
+    function addRails(parent, xCenter, width, railTopY = TOTAL_H, singleRail = false, outsideMount = false) {
       const zEdge = DEPTH / 2;
       const topUnderY = railTopY - BOARD_T;
-      const botBaseY = 0.012;
+      const botBaseY = 0.002; // Directo sobre el piso de la habitación (sin tabla inferior)
+      const topFlangeW = 0.017;
+      const botFlangeW = 0.014;
+
+      if (singleRail && outsideMount) {
+        // Montaje "por fuera" al borde (0 mm): aleta atornillada HACIA ADENTRO y chapita/lomo a 2 mm del borde frontal
+        const gTop = tagSelectable(new THREE.Group(), 'Riel superior al borde (invertido)');
+        addBox(gTop, width, 0.003, topFlangeW, xCenter, topUnderY - 0.0015, zEdge - topFlangeW / 2 - 0.001, materials.aluRail, false);
+        addBox(gTop, width, 0.020, 0.003, xCenter, topUnderY - 0.011, zEdge - 0.002, materials.aluRail, false);
+        parent.add(gTop);
+
+        const gBot = tagSelectable(new THREE.Group(), 'Riel inferior al borde (en piso)');
+        addBox(gBot, width, 0.003, botFlangeW, xCenter, botBaseY, zEdge - botFlangeW / 2 - 0.002, materials.aluRail, false);
+        const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, width, 10), materials.aluRail);
+        ridge.rotation.z = Math.PI / 2;
+        ridge.position.set(xCenter, botBaseY + 0.005, zEdge - 0.002);
+        gBot.add(ridge);
+        parent.add(gBot);
+        return;
+      }
 
       const topFrontDist = D52_E - 0.010;
       const topRearDist = 2 * D52_E + 0.006;
@@ -1210,7 +1230,6 @@
             { dist: topFrontDist, name: 'Riel superior delantero D-52' },
             { dist: topRearDist, name: 'Riel superior trasero D-52' }
           ];
-      const topFlangeW = 0.017;
 
       topItems.forEach(({ dist, name }) => {
         const g = tagSelectable(new THREE.Group(), name);
@@ -1224,12 +1243,11 @@
       const botFrontDist = D52_E - 0.006;
       const botRearDist = 2 * D52_E + 0.009;
       const botItems = singleRail
-        ? [{ dist: botFrontDist, name: 'Riel inferior único D-52' }]
+        ? [{ dist: botFrontDist, name: 'Riel inferior único (en piso)' }]
         : [
-            { dist: botFrontDist, name: 'Riel inferior delantero D-52' },
-            { dist: botRearDist, name: 'Riel inferior trasero D-52' }
+            { dist: botFrontDist, name: 'Riel inferior delantero (en piso)' },
+            { dist: botRearDist, name: 'Riel inferior trasero (en piso)' }
           ];
-      const botFlangeW = 0.014;
 
       botItems.forEach(({ dist, name }) => {
         const g = tagSelectable(new THREE.Group(), name);
@@ -1247,15 +1265,17 @@
       });
     }
 
-    function addHangingZone(parent, xCenter, width, hasDoubleRod = false, singleRail = false) {
+    function addHangingZone(parent, xCenter, width, hasDoubleRod = false, singleRail = false, outsideMount = false) {
       const innerW = width - BOARD_T;
-      const railReserve = singleRail ? 0.052 : 0.085;
-      const shelfD = DEPTH - railReserve - 0.012;
-      const shelfZ = -DEPTH / 2 + 0.014 + shelfD / 2;
+      // Sin tabla inferior bajo las puertas corredizas (el riel apoya directo en el piso)
+      // Reserva frontal: ~1.8 cm en montaje "por fuera", ~5.2 cm en 1 riel a ras, ~8.5 cm en doble riel
+      const railReserve = outsideMount ? 0.020 : (singleRail ? 0.052 : 0.085);
+      const shelfD = DEPTH - railReserve - 0.010;
+      const shelfZ = -DEPTH / 2 + 0.012 + shelfD / 2;
       addBox(parent, innerW, BOARD_T, shelfD, xCenter, 1.98, shelfZ, materials.woodInner, true, 'Entrepaño maletero');
-      addBox(parent, innerW, BOARD_T, shelfD + 0.01, xCenter, PLINTH_H + BOARD_T / 2, shelfZ + 0.005, materials.woodInner, true, 'Base interior');
 
-      const garmentD = DEPTH >= 0.55 ? 0.43 : 0.35;
+      // En 60 cm (doble riel) o 45 cm "por fuera" (~42.7 cm útiles) cabe el gancho real de 43 cm (~42–43 cm)
+      const garmentD = (DEPTH >= 0.55 || outsideMount) ? 0.42 : 0.35;
 
       const addRodAndClothes = (yRod, count, colors, zoneLabel) => {
         const rod = new THREE.Mesh(
@@ -1297,7 +1317,8 @@
 
     function addSlidingMirrorDoor(parent, baseX, zPos, travelX, label = 'Nave Espejo') {
       const doorGroup = tagSelectable(new THREE.Group(), label);
-      doorGroup.position.set(baseX, 0.022 + DOOR_H / 2, zPos);
+      // Ruedas apoyadas directo sobre el riel de piso (y = 0.012 + DOOR_H/2)
+      doorGroup.position.set(baseX, 0.012 + DOOR_H / 2, zPos);
 
       const frameT = 0.022;
       const woodD = 0.015;
@@ -1415,7 +1436,9 @@
 
       const pw = plinthRight - plinthLeft;
       if (pw > 0.05) {
-        addBox(parent, pw, plinthH, DEPTH - 0.06, (plinthLeft + plinthRight) / 2, plinthH / 2, -0.01, materials.wood, true, 'Zócalo inferior');
+        const plinthD = opts.plinthDepth || (DEPTH - 0.06);
+        const plinthZ = opts.plinthZ !== undefined ? opts.plinthZ : -0.01;
+        addBox(parent, pw, plinthH, plinthD, (plinthLeft + plinthRight) / 2, plinthH / 2, plinthZ, materials.wood, true, 'Zócalo inferior');
       }
     }
 
@@ -1516,20 +1539,27 @@
       dimMarkers.push({ pos: new THREE.Vector3(xClosetRight + rackW / 2, 1.38, DEPTH / 2 + 0.04), text: 'Perchero 52 cm' });
 
       if (id === 1) {
-        // DISEÑO 1: Espejos Izq. (176 cm) + Torre 72 LED Der. · Prof. recomendada 60 cm · Doble riel D-52
+        // DISEÑO 1: Espejos Izq. (176 cm, riel directo al piso) + Torre 72 LED Der. · Prof. recomendada 60 cm
         const mirrorZoneW = DOOR_W * 2; // 1.76 m
         const towerW = HINGE_W * 2; // 0.72 m
         const xSplit = xLeft + mirrorZoneW; // +0.26
 
-        addOuterShell(closetGroup, { xLeft, xRight: xClosetRight, height: TOTAL_H });
+        // Zócalo SOLO bajo la torre de madera derecha; los espejos ruedan directo sobre el piso
+        addOuterShell(closetGroup, {
+          xLeft,
+          xRight: xClosetRight,
+          height: TOTAL_H,
+          plinthLeft: xSplit,
+          plinthRight: xClosetRight
+        });
 
-        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH, xSplit, (TOTAL_H + PLINTH_H) / 2, 0, materials.wood, true, 'Divisor principal');
-        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH - 0.095, xLeft + DOOR_W, (TOTAL_H + PLINTH_H) / 2, -0.042, materials.woodInner, true, 'Divisor interior');
+        addBox(closetGroup, BOARD_T, TOTAL_H, DEPTH, xSplit, TOTAL_H / 2, 0, materials.wood, true, 'Divisor principal');
+        addBox(closetGroup, BOARD_T, TOTAL_H - BOARD_T, DEPTH - 0.095, xLeft + DOOR_W, (TOTAL_H - BOARD_T) / 2, -0.042, materials.woodInner, true, 'Divisor interior');
 
-        addHangingZone(closetGroup, xLeft + DOOR_W / 2, DOOR_W, false, false);
-        addHangingZone(closetGroup, xLeft + DOOR_W * 1.5, DOOR_W, true, false);
+        addHangingZone(closetGroup, xLeft + DOOR_W / 2, DOOR_W, false, false, false);
+        addHangingZone(closetGroup, xLeft + DOOR_W * 1.5, DOOR_W, true, false, false);
 
-        addRails(closetGroup, xLeft + mirrorZoneW / 2, mirrorZoneW - BOARD_T, TOTAL_H, false);
+        addRails(closetGroup, xLeft + mirrorZoneW / 2, mirrorZoneW - BOARD_T, TOTAL_H, false, false);
         const d1Base = xLeft + BOARD_T + DOOR_W / 2 + 0.004;
         const d2Base = xSplit - BOARD_T / 2 - DOOR_W / 2 - 0.004;
         const travel = d2Base - d1Base;
@@ -1548,30 +1578,41 @@
         addBox(closetGroup, towerW - BOARD_T, BOARD_T, DEPTH - 0.05, towerX, nicheTopY, -0.015, materials.wood, true, 'Techo nicho LED');
         addOpenShelves(closetGroup, towerX, towerW - BOARD_T, nicheTopY, TOTAL_H - BOARD_T, 1, -0.015);
 
-        dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, TOTAL_H + 0.16, 0), text: 'Clóset 2.48 × 2.40 m · Prof. 60 cm (Doble riel)' });
+        dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, TOTAL_H + 0.16, 0), text: 'Clóset 2.48 × 2.40 m · Prof. 60 cm (Doble riel en piso)' });
         dimMarkers.push({ pos: new THREE.Vector3(xLeft + mirrorZoneW / 2, 1.82, DEPTH / 2 + 0.08), text: '2 Naves 176 cm (52 cm útiles)' });
         dimMarkers.push({ pos: new THREE.Vector3(towerX, 0.70, DEPTH / 2 + 0.08), text: 'Torre 72 cm (2 ptas + LED)' });
       } else if (id === 2 || id === 3) {
-        // DISEÑO 2 (60 cm · Doble riel) y DISEÑO 3 (45 cm · 1 Solo riel): Simétrico 88 + 72 (LED) + 88 cm
+        // DISEÑO 2 (60 cm · Doble riel en piso) y DISEÑO 3 (45 cm · 1 Solo riel "por fuera" al borde)
         const isSingle = prop.singleRail;
+        const isOutside = Boolean(prop.outsideMount);
         const centerW = HINGE_W * 2; // 0.72 m
         const leftX = xLeft + DOOR_W / 2; // -1.06
         const rightX = xClosetRight - DOOR_W / 2; // +0.54
         const xDivL = closetCenterX - centerW / 2; // -0.62
         const xDivR = closetCenterX + centerW / 2; // +0.10
 
-        // En 1 solo riel (Diseño 3) el módulo central avanza +3.3 cm hacia el frente al no existir 2do riel
-        const centerRecess = isSingle ? -0.044 : -0.077;
-        const divDepth = DEPTH - (isSingle ? 0.058 : 0.095);
+        // En Diseño 3 ("por fuera"): el riel está a 2 mm del borde frontal, la puerta queda +22 mm por fuera
+        // y el interior/centro solo retrocede ~20 mm!
+        const centerRecess = isOutside ? -0.022 : -0.077;
+        const divDepth = DEPTH - (isOutside ? 0.024 : 0.095);
         const divZ = -DEPTH / 2 + 0.012 + divDepth / 2;
 
-        addOuterShell(closetGroup, { xLeft, xRight: xClosetRight, height: TOTAL_H });
+        // Zócalo SOLO bajo el módulo central de madera (retranqueado detrás de los rieles de piso)
+        addOuterShell(closetGroup, {
+          xLeft,
+          xRight: xClosetRight,
+          height: TOTAL_H,
+          plinthLeft: xDivL,
+          plinthRight: xDivR,
+          plinthDepth: divDepth - 0.02,
+          plinthZ: divZ - 0.01
+        });
 
-        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, divDepth, xDivL, (TOTAL_H + PLINTH_H) / 2, divZ, materials.wood, true, 'Divisor central izquierdo');
-        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, divDepth, xDivR, (TOTAL_H + PLINTH_H) / 2, divZ, materials.wood, true, 'Divisor central derecho');
+        addBox(closetGroup, BOARD_T, TOTAL_H - BOARD_T, divDepth, xDivL, (TOTAL_H - BOARD_T) / 2, divZ, materials.wood, true, 'Divisor central izquierdo');
+        addBox(closetGroup, BOARD_T, TOTAL_H - BOARD_T, divDepth, xDivR, (TOTAL_H - BOARD_T) / 2, divZ, materials.wood, true, 'Divisor central derecho');
 
-        addHangingZone(closetGroup, leftX, DOOR_W, false, isSingle);
-        addHangingZone(closetGroup, rightX, DOOR_W, true, isSingle);
+        addHangingZone(closetGroup, leftX, DOOR_W, false, isSingle, isOutside);
+        addHangingZone(closetGroup, rightX, DOOR_W, true, isSingle, isOutside);
 
         // Módulo central 72 cm: 2 puertas abajo + nicho LED cálido + repisa superior
         addHingedCabinet(closetGroup, closetCenterX, centerW - BOARD_T, PLINTH_H, HINGE_H, true, centerRecess);
@@ -1585,22 +1626,27 @@
         addBox(closetGroup, centerW - BOARD_T, BOARD_T, divDepth, closetCenterX, nicheTopY, divZ, materials.wood, true, 'Techo nicho LED');
         addOpenShelves(closetGroup, closetCenterX, centerW - BOARD_T, nicheTopY, TOTAL_H - BOARD_T, 1, centerRecess);
 
-        // Rieles corridos (2.48 m): 2 pistas en Diseño 2 vs 1 sola pista en Diseño 3
-        addRails(closetGroup, closetCenterX, TOTAL_W - BOARD_T * 2, TOTAL_H, isSingle);
-        const d1Base = xLeft + BOARD_T + DOOR_W / 2;
-        const d2Base = xClosetRight - BOARD_T - DOOR_W / 2;
-        // En 1 solo riel el recorrido máximo libre entre ambas puertas es ~67 cm (para nunca chocar entre sí)
-        const travel = isSingle ? 0.67 : 0.76;
-        addSlidingMirrorDoor(closetGroup, d1Base, zFrontRail, travel, 'Nave Espejo 1 (Izq.)');
-        addSlidingMirrorDoor(closetGroup, d2Base, isSingle ? zFrontRail : zBackRail, -travel, 'Nave Espejo 2 (Der.)');
+        // Rieles corridos directos al piso
+        addRails(closetGroup, closetCenterX, TOTAL_W - BOARD_T * 2, TOTAL_H, isSingle, isOutside);
 
-        const topLabel = isSingle
-          ? 'Clóset 2.48 × 2.40 m · Prof. 45 cm (1 Solo Riel)'
-          : 'Clóset 2.48 × 2.40 m · Prof. 60 cm (Doble riel)';
+        // En Diseño 3 ("por fuera"): la puerta va sobrepuesta (+5 mm cara trasera, +22 mm espejo frente al mueble)
+        const zDoorOutside = DEPTH / 2 + 0.005 + D52_E / 2;
+        const zDoor1 = isOutside ? zDoorOutside : zFrontRail;
+        const zDoor2 = isOutside ? zDoorOutside : (isSingle ? zFrontRail : zBackRail);
+
+        const d1Base = isOutside ? (xLeft + DOOR_W / 2) : (xLeft + BOARD_T + DOOR_W / 2);
+        const d2Base = isOutside ? (xClosetRight - DOOR_W / 2) : (xClosetRight - BOARD_T - DOOR_W / 2);
+        const travel = isSingle ? 0.68 : 0.76;
+        addSlidingMirrorDoor(closetGroup, d1Base, zDoor1, travel, 'Nave Espejo 1 (Izq.)');
+        addSlidingMirrorDoor(closetGroup, d2Base, zDoor2, -travel, 'Nave Espejo 2 (Der.)');
+
+        const topLabel = isOutside
+          ? 'Clóset 2.48 × 2.40 m · Prof. 45 cm (1 Riel Por Fuera · ~42.7 cm útiles)'
+          : 'Clóset 2.48 × 2.40 m · Prof. 60 cm (Doble riel en piso)';
         dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, TOTAL_H + 0.16, 0), text: topLabel });
-        dimMarkers.push({ pos: new THREE.Vector3(leftX, 1.25, DEPTH / 2 + 0.08), text: isSingle ? 'Nave 88 cm (mismo riel)' : 'Nave 88 cm' });
+        dimMarkers.push({ pos: new THREE.Vector3(leftX, 1.25, DEPTH / 2 + 0.08), text: isOutside ? 'Nave 88 cm (por fuera)' : 'Nave 88 cm' });
         dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, 0.70, DEPTH / 2 + 0.08), text: 'Centro 72 cm (LED)' });
-        dimMarkers.push({ pos: new THREE.Vector3(rightX, 1.25, DEPTH / 2 + 0.08), text: isSingle ? 'Nave 88 cm (mismo riel)' : 'Nave 88 cm' });
+        dimMarkers.push({ pos: new THREE.Vector3(rightX, 1.25, DEPTH / 2 + 0.08), text: isOutside ? 'Nave 88 cm (por fuera)' : 'Nave 88 cm' });
       }
 
       applyDoorTransforms();
@@ -2052,7 +2098,7 @@
     }
 
     function renderD52View() {
-      const isSingle = d52State.mode === 'single';
+      const isSingle = d52State.mode === 'single'; // En Diseño 3: 1 solo riel al borde ("por fuera")
       const E = d52State.e;
       const D = d52State.depth;
 
@@ -2063,39 +2109,45 @@
       const sepTop = topRear - topFront;
       const sepBot = botRear - botFront;
 
-      const frontDoorStart = 2;
-      const frontDoorEnd = frontDoorStart + E;
-      const frontHwEnd = frontDoorEnd + 13; // Fin físico en 1 solo riel (~32 mm para E=17)
-      const rearDoorStart = frontDoorStart + E + 16;
+      // En montaje "por fuera" (Diseño 3): la chapita/lomo queda a 2 mm del borde frontal (0 mm),
+      // la puerta sobresale hacia afuera (+5 mm cara trasera a +(5+E) mm espejo) y solo 8 mm de herraje entran al mueble!
+      const frontDoorStart = isSingle ? -(5 + E) : 2;
+      const frontDoorEnd = frontDoorStart + E; // -5 mm en por fuera; 2+E en a ras
+      const frontHwEnd = isSingle ? 8 : (frontDoorEnd + 13);
+      const rearDoorStart = 2 + E + 16;
       const rearDoorEnd = rearDoorStart + E;
-      const rearHwEnd = rearDoorEnd + 13;   // Fin físico en doble riel (~65 mm para E=17)
+      const rearHwEnd = rearDoorEnd + 13;
 
-      const physicalRailZone = isSingle ? frontHwEnd : rearHwEnd;
+      const physicalRailZone = isSingle ? frontHwEnd : rearHwEnd; // 8 mm (por fuera) vs ~65 mm (doble riel)
       const safetyGap = 10;
-      const d52TotalZone = physicalRailZone + safetyGap;
+      const d52TotalZone = physicalRailZone + safetyGap; // 18 mm (por fuera) vs ~75 mm (doble riel)
       const backBoard = 5;
       const usableBehindMirrors = D - d52TotalZone - backBoard;
       const slideBehind = getBestSlideCm(usableBehindMirrors);
       const hangerMm = 430;
-      const hangerFits = usableBehindMirrors >= hangerMm + 30;
+      const hangerFits = usableBehindMirrors >= hangerMm - 5; // 425+ mm permite gancho 43 cm (y +30 mm es holgado)
+      const hangerComfort = usableBehindMirrors >= hangerMm + 30;
       const hangerDiff = usableBehindMirrors - hangerMm;
 
       const usableNoRails = D - 18 - 10 - backBoard;
       const slideNoRails = getBestSlideCm(usableNoRails);
 
-      document.getElementById('d52-val-mode').textContent = isSingle ? '1 Solo Riel (misma pista)' : 'Doble Riel (2 pistas)';
+      document.getElementById('d52-val-mode').textContent = isSingle ? '1 Riel "Por Fuera" al borde' : 'Doble Riel a ras (2 pistas)';
       document.getElementById('d52-val-e').textContent = `${E} mm`;
       document.getElementById('d52-val-depth').textContent = `${D / 10} cm (${D} mm)`;
       document.getElementById('d52-section-title').textContent = isSingle
-        ? 'Corte Lateral (Perfil) — Montaje en 1 SOLO RIEL (1 arriba + 1 abajo, ambas puertas en la misma pista)'
-        : 'Corte Lateral (Perfil) — Montaje en DOBLE RIEL D-52 (2 arriba + 2 abajo, puertas en paralelo)';
-      document.getElementById('d52-slide-badge').textContent = hangerFits
+        ? 'Corte Lateral (Perfil) — 1 Riel al borde (aleta invertida hacia adentro, puerta "por fuera" y riel directo al piso)'
+        : 'Corte Lateral (Perfil) — Doble Riel D-52 a ras (riel inferior directo al piso, sin tabla abajo)';
+      document.getElementById('d52-slide-badge').textContent = hangerComfort
         ? `✅ ${usableBehindMirrors} mm útiles (Gancho 43 cm sobra +${hangerDiff} mm)`
-        : `⚠️ ${usableBehindMirrors} mm útiles (Gancho 43 cm: ${hangerDiff} mm · usar diagonal/38–40 cm)`;
+        : (hangerFits
+          ? `✅ ${usableBehindMirrors} mm útiles (Gancho 43 cm entra justo; ${usableBehindMirrors + 5} mm sin respaldo)`
+          : `⚠️ ${usableBehindMirrors} mm útiles (Gancho 43 cm: ${hangerDiff} mm)`);
 
       // --- SVG 1: CORTE LATERAL ARRIBA Y ABAJO ---
-      const scale = 5.4;
-      const rightX = 680;
+      // Dejamos espacio extra a la derecha de 0 mm para dibujar la puerta sobresaliendo "por fuera"
+      const scale = 4.9;
+      const rightX = isSingle ? 560 : 675;
       const mmToX = (mm) => rightX - mm * scale;
 
       const xD1Front = mmToX(frontDoorStart);
@@ -2114,28 +2166,57 @@
       const mirrorPx = Math.max(2 * scale, 8);
       const woodPx = Math.max((E - 2) * scale, 20);
 
+      const frontTrackTopSvg = isSingle
+        ? `
+          <!-- Riel Superior INVERTIDO (aleta hacia adentro 0..17 mm, chapita a 2 mm del borde) -->
+          <path d="M ${mmToX(18)} 56 L ${mmToX(1)} 56 L ${mmToX(1)} 88 L ${mmToX(2.5)} 88 L ${mmToX(2.5)} 62 L ${mmToX(18)} 62 Z" fill="#cbd5e1" stroke="#64748b" />
+          <line x1="${mmToX(18)}" y1="18" x2="${rightX}" y2="18" stroke="#fbbf24" stroke-width="1.4" />
+          <text x="${(mmToX(18) + rightX) / 2}" y="13" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="middle">Aleta invertida (0–18 mm)</text>
+          <text x="${(rightX + xD1Front) / 2}" y="52" fill="#7dd3fc" font-size="10.5" font-weight="700" text-anchor="middle">+${5 + E} mm por fuera</text>
+        `
+        : `
+          <!-- Riel Sup 1 (a ras) -->
+          <path d="M ${xTopR1} 56 L ${xTopR1 - railTopW} 56 L ${xTopR1 - railTopW} 88 L ${xTopR1 - railTopW + 5} 88 L ${xTopR1 - railTopW + 5} 62 L ${xTopR1} 62 Z" fill="#cbd5e1" stroke="#64748b" />
+          <line x1="${xTopR1}" y1="18" x2="${rightX}" y2="18" stroke="#fbbf24" stroke-width="1.4" />
+          <line x1="${xTopR1}" y1="14" x2="${xTopR1}" y2="54" stroke="#fbbf24" stroke-dasharray="2 2" />
+          <text x="${(xTopR1 + rightX) / 2}" y="13" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="middle">E-10 = ${topFront} mm</text>
+        `;
+
+      const xFin1 = isSingle ? mmToX(2) : (xTopR1 - railTopW);
+      const xRidge1 = isSingle ? mmToX(2) : (xBotR1 - railBotW);
+
+      const frontTrackBotSvg = isSingle
+        ? `
+          <!-- Riel Inferior INVERTIDO directo al piso (lomo a 2 mm del borde, aleta hacia adentro) -->
+          <rect x="${mmToX(16)}" y="336" width="${railBotW}" height="8" fill="#cbd5e1" stroke="#64748b" />
+          <circle cx="${xRidge1}" cy="335" r="5" fill="#e2e8f0" stroke="#64748b" />
+          <text x="${mmToX(9)}" y="395" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="middle">Lomo a 2 mm del borde (a plomo)</text>
+        `
+        : `
+          <rect x="${xBotR1 - railBotW}" y="336" width="${railBotW}" height="8" fill="#cbd5e1" stroke="#64748b" />
+          <circle cx="${xRidge1}" cy="335" r="5" fill="#e2e8f0" stroke="#64748b" />
+          <line x1="${xBotR1}" y1="382" x2="${rightX}" y2="382" stroke="#fbbf24" stroke-width="1.4" />
+          <line x1="${xBotR1}" y1="344" x2="${xBotR1}" y2="386" stroke="#fbbf24" stroke-dasharray="2 2" />
+          <text x="${(xBotR1 + rightX) / 2}" y="397" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="middle">E-6 = ${botFront} mm</text>
+        `;
+
       const rearTrackSvg = isSingle ? '' : `
-        <!-- Riel Sup 2 -->
         <path d="M ${xTopR2} 56 L ${xTopR2 - railTopW} 56 L ${xTopR2 - railTopW} 88 L ${xTopR2 - railTopW + 5} 88 L ${xTopR2 - railTopW + 5} 62 L ${xTopR2} 62 Z" fill="#cbd5e1" stroke="#64748b" />
         <line x1="${xTopR2}" y1="39" x2="${rightX}" y2="39" stroke="#38bdf8" stroke-width="1.4" />
         <line x1="${xTopR2}" y1="35" x2="${xTopR2}" y2="54" stroke="#38bdf8" stroke-dasharray="2 2" />
         <rect x="${(xTopR2 + rightX) / 2 - 48}" y="29" width="96" height="16" rx="3" fill="#0f172a" />
         <text x="${(xTopR2 + rightX) / 2}" y="41" fill="#7dd3fc" font-size="10.5" font-weight="700" text-anchor="middle">2E+6 = ${topRear} mm</text>
 
-        <!-- PUERTA TRASERA -->
         <rect x="${xD2Back}" y="68" width="${woodPx}" height="252" fill="#b38756" stroke="#7c5630" />
         <rect x="${xD2Front - mirrorPx}" y="68" width="${mirrorPx}" height="252" fill="#93c5fd" stroke="#38bdf8" />
         <text x="${(xD2Back + xD2Front) / 2}" y="196" fill="#0f172a" font-size="11" font-weight="700" text-anchor="middle" transform="rotate(-90 ${(xD2Back + xD2Front) / 2} 196)">PUERTA 2 (${E} mm)</text>
 
-        <!-- SOPORTE SUPERIOR PUERTA 2 -->
         <rect x="${xD2Back - 44}" y="76" width="44" height="30" rx="3" fill="#475569" stroke="#94a3b8" />
         <rect x="${xTopR2 - railTopW - 1}" y="76" width="8" height="14" fill="#0d1017" />
-        <!-- RUEDA NARANJA PUERTA 2 -->
         <rect x="${xD2Back - 9}" y="272" width="9" height="40" fill="#94a3b8" />
         <circle cx="${xBotR2 - railBotW}" cy="316" r="14" fill="#f97316" stroke="#fed7aa" stroke-width="2" />
         <circle cx="${xBotR2 - railBotW}" cy="316" r="4" fill="#1e293b" />
 
-        <!-- RIEL INFERIOR 2 -->
         <rect x="${xBotR2 - railBotW}" y="336" width="${railBotW}" height="8" fill="#cbd5e1" stroke="#64748b" />
         <circle cx="${xBotR2 - railBotW}" cy="335" r="5" fill="#e2e8f0" stroke="#64748b" />
         <line x1="${xBotR2}" y1="358" x2="${rightX}" y2="358" stroke="#38bdf8" stroke-width="1.4" />
@@ -2144,7 +2225,7 @@
         <text x="${(xBotR2 + rightX) / 2}" y="360" fill="#7dd3fc" font-size="10.5" font-weight="700" text-anchor="middle">2E+9 = ${botRear} mm</text>
       `;
 
-      const labelRefX = isSingle ? xD1Back - 50 : xD2Back - 50;
+      const labelRefX = isSingle ? xHwEnd - 12 : xD2Back - 50;
 
       const svgSection = `
         <svg viewBox="0 0 760 405" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif">
@@ -2152,61 +2233,50 @@
           <rect x="24" y="56" width="${Math.max(40, xSafeLine - 24)}" height="288" rx="6" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.4)" stroke-dasharray="6 4" />
           <text x="${24 + Math.max(40, xSafeLine - 24) / 2}" y="176" fill="#7dd3fc" font-size="13" font-weight="700" text-anchor="middle">ESPACIO ÚTIL INTERIOR</text>
           <text x="${24 + Math.max(40, xSafeLine - 24) / 2}" y="198" fill="#38bdf8" font-size="18" font-weight="700" text-anchor="middle">${usableBehindMirrors} mm (${(usableBehindMirrors / 10).toFixed(1)} cm)</text>
-          <text x="${24 + Math.max(40, xSafeLine - 24) / 2}" y="218" fill="${hangerFits ? '#4ade80' : '#fbbf24'}" font-size="11.5" font-weight="600" text-anchor="middle">${hangerFits ? '✅ Gancho 43 cm cabe holgado' : '⚠️ Gancho 43 cm va en diagonal / 38–40 cm'}</text>
+          <text x="${24 + Math.max(40, xSafeLine - 24) / 2}" y="218" fill="${hangerFits ? '#4ade80' : '#fbbf24'}" font-size="11.5" font-weight="600" text-anchor="middle">${hangerComfort ? '✅ Gancho 43 cm cabe holgado' : (hangerFits ? '✅ Gancho 43 cm entra casi exacto' : '⚠️ Gancho 43 cm en diagonal / 38–40 cm')}</text>
           <text x="${24 + Math.max(40, xSafeLine - 24) / 2}" y="236" fill="#94a3b8" font-size="10.5" text-anchor="middle">Corredera cajón: ${slideBehind} cm</text>
 
-          <!-- BORDE FRONTAL (0 mm) -->
-          <line x1="${rightX}" y1="12" x2="${rightX}" y2="394" stroke="#64748b" stroke-dasharray="4 4" />
-          <text x="${rightX + 6}" y="24" fill="#94a3b8" font-size="11" font-weight="600">0 mm</text>
-          <text x="${rightX + 6}" y="37" fill="#64748b" font-size="10">Frente</text>
+          <!-- BORDE FRONTAL DEL MUEBLE (0 mm) -->
+          <line x1="${rightX}" y1="12" x2="${rightX}" y2="394" stroke="#94a3b8" stroke-dasharray="4 4" />
+          <text x="${rightX + 6}" y="24" fill="#cbd5e1" font-size="11" font-weight="700">0 mm</text>
+          <text x="${rightX + 6}" y="37" fill="#64748b" font-size="10">Borde mueble</text>
 
           <!-- TAPA SUPERIOR -->
           <rect x="24" y="28" width="${rightX - 24}" height="28" fill="#5c4632" stroke="#9c7a56" stroke-width="1.2" />
           <text x="36" y="46" fill="#e2e8f0" font-size="11" font-weight="600">TAPA SUPERIOR (Techo del clóset)</text>
 
-          <!-- RIEL SUPERIOR 1 -->
-          <path d="M ${xTopR1} 56 L ${xTopR1 - railTopW} 56 L ${xTopR1 - railTopW} 88 L ${xTopR1 - railTopW + 5} 88 L ${xTopR1 - railTopW + 5} 62 L ${xTopR1} 62 Z" fill="#cbd5e1" stroke="#64748b" />
-          <line x1="${xTopR1}" y1="18" x2="${rightX}" y2="18" stroke="#fbbf24" stroke-width="1.4" />
-          <line x1="${xTopR1}" y1="14" x2="${xTopR1}" y2="54" stroke="#fbbf24" stroke-dasharray="2 2" />
-          <text x="${(xTopR1 + rightX) / 2}" y="13" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="middle">E-10 = ${topFront} mm</text>
+          ${frontTrackTopSvg}
 
-          <!-- PUERTA 1 (o ambas puertas en 1 solo riel) -->
+          <!-- PUERTA 1 (o ambas puertas por fuera en 1 solo riel) -->
           <rect x="${xD1Back}" y="68" width="${woodPx}" height="252" fill="#c89d6c" stroke="#8c6239" />
           <rect x="${xD1Front - mirrorPx}" y="68" width="${mirrorPx}" height="252" fill="#93c5fd" stroke="#38bdf8" />
-          <text x="${(xD1Back + xD1Front) / 2}" y="196" fill="#0f172a" font-size="10.5" font-weight="700" text-anchor="middle" transform="rotate(-90 ${(xD1Back + xD1Front) / 2} 196)">${isSingle ? `AMBAS PUERTAS (${E} mm)` : `PUERTA 1 (${E} mm)`}</text>
+          <text x="${(xD1Back + xD1Front) / 2}" y="196" fill="#0f172a" font-size="10.5" font-weight="700" text-anchor="middle" transform="rotate(-90 ${(xD1Back + xD1Front) / 2} 196)">${isSingle ? `PUERTA POR FUERA (${E} mm)` : `PUERTA 1 (${E} mm)`}</text>
 
-          <!-- SOPORTE SUPERIOR PUERTA 1 -->
+          <!-- SOPORTE SUPERIOR -->
           <rect x="${xD1Back - 44}" y="76" width="44" height="30" rx="3" fill="#475569" stroke="#94a3b8" />
-          <rect x="${xTopR1 - railTopW - 1}" y="76" width="8" height="14" fill="#0d1017" />
-          <!-- RUEDA NARANJA PUERTA 1 -->
+          <rect x="${xFin1 - 4}" y="76" width="8" height="14" fill="#0d1017" />
+          <!-- RUEDA NARANJA -->
           <rect x="${xD1Back - 9}" y="272" width="9" height="40" fill="#94a3b8" />
-          <circle cx="${xBotR1 - railBotW}" cy="316" r="14" fill="#f97316" stroke="#fed7aa" stroke-width="2" />
-          <circle cx="${xBotR1 - railBotW}" cy="316" r="4" fill="#1e293b" />
+          <line x1="${xRidge1}" y1="316" x2="${xD1Back - 5}" y2="296" stroke="#94a3b8" stroke-width="3" />
+          <circle cx="${xRidge1}" cy="316" r="14" fill="#f97316" stroke="#fed7aa" stroke-width="2" />
+          <circle cx="${xRidge1}" cy="316" r="4" fill="#1e293b" />
 
-          <!-- RIEL INFERIOR 1 -->
-          <rect x="${xBotR1 - railBotW}" y="336" width="${railBotW}" height="8" fill="#cbd5e1" stroke="#64748b" />
-          <circle cx="${xBotR1 - railBotW}" cy="335" r="5" fill="#e2e8f0" stroke="#64748b" />
-
+          ${frontTrackBotSvg}
           ${rearTrackSvg}
 
           <!-- ETIQUETAS DE HERRAJES -->
           <text x="${labelRefX}" y="95" fill="#cbd5e1" font-size="10" text-anchor="end">Guía sup. (32 mm)</text>
           <text x="${labelRefX}" y="314" fill="#fdba74" font-size="10" font-weight="600" text-anchor="end">Rueda naranja (17 mm)</text>
 
-          <!-- BASE INFERIOR -->
-          <rect x="24" y="344" width="${rightX - 24}" height="28" fill="#5c4632" stroke="#9c7a56" stroke-width="1.2" />
-          <text x="36" y="362" fill="#e2e8f0" font-size="11" font-weight="600">BASE INFERIOR (Piso del clóset)</text>
+          <!-- PISO DE LA HABITACIÓN (SIN TABLA INFERIOR) -->
+          <rect x="24" y="344" width="${736 - 24}" height="28" fill="#272e3a" stroke="#475569" stroke-width="1.2" />
+          <text x="36" y="362" fill="#cbd5e1" font-size="11" font-weight="600">PISO DE LA HABITACIÓN (riel fijado directo al piso, sin tabla)</text>
 
-          <!-- COTA RIEL INFERIOR 1 -->
-          <line x1="${xBotR1}" y1="382" x2="${rightX}" y2="382" stroke="#fbbf24" stroke-width="1.4" />
-          <line x1="${xBotR1}" y1="344" x2="${xBotR1}" y2="386" stroke="#fbbf24" stroke-dasharray="2 2" />
-          <text x="${(xBotR1 + rightX) / 2}" y="397" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="middle">E-6 = ${botFront} mm</text>
-
-          <!-- COTA ZONA TOTAL RIEL -->
+          <!-- COTA ZONA CONSUMIDA DENTRO DEL MUEBLE -->
           <line x1="${xSafeLine}" y1="255" x2="${rightX}" y2="255" stroke="#f97316" stroke-width="1.8" />
           <line x1="${xHwEnd}" y1="115" x2="${xHwEnd}" y2="265" stroke="#f97316" stroke-dasharray="3 3" />
-          <rect x="${Math.min(rightX - 188, Math.max(30, (xSafeLine + rightX) / 2 - 96))}" y="242" width="192" height="22" rx="5" fill="#1e1b18" stroke="#f97316" />
-          <text x="${Math.min(rightX - 92, Math.max(126, (xSafeLine + rightX) / 2))}" y="257" fill="#fdba74" font-size="11" font-weight="700" text-anchor="middle">${isSingle ? '1 Riel' : '2 Rieles'} + luz = ${d52TotalZone} mm</text>
+          <rect x="${Math.min(rightX - 196, Math.max(30, (xSafeLine + rightX) / 2 - 98))}" y="242" width="196" height="22" rx="5" fill="#1e1b18" stroke="#f97316" />
+          <text x="${Math.min(rightX - 98, Math.max(128, (xSafeLine + rightX) / 2))}" y="257" fill="#fdba74" font-size="11" font-weight="700" text-anchor="middle">${isSingle ? 'Dentro del mueble' : '2 Rieles + luz'} = ${d52TotalZone} mm</text>
         </svg>
       `;
 
@@ -2226,23 +2296,20 @@
 
       const svgDepth = `
         <svg viewBox="0 0 760 184" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif">
-          <!-- BARRA 1: DETRÁS DE ESPEJOS -->
-          <text x="${barX}" y="18" fill="#e2e8f0" font-size="11.5" font-weight="700">1. Detrás de puertas espejo (${isSingle ? '1 Solo Riel' : 'Doble Riel'} D-52) — Total: ${D} mm</text>
+          <text x="${barX}" y="18" fill="#e2e8f0" font-size="11.5" font-weight="700">1. Espacio interior detrás de puertas (${isSingle ? '1 Riel Por Fuera · solo 8 mm adentro' : 'Doble Riel a ras'}) — Tabla: ${D} mm</text>
           <rect x="${barX}" y="26" width="${wBack}" height="34" fill="#64748b" />
           <rect x="${barX + wBack}" y="26" width="${wUsable}" height="34" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="1.5" />
           <rect x="${barX + wBack + wUsable}" y="26" width="${wSafe}" height="34" fill="rgba(250,204,21,0.25)" stroke="#eab308" />
           <rect x="${barX + wBack + wUsable + wSafe}" y="26" width="${wD52}" height="34" fill="rgba(249,115,22,0.32)" stroke="#f97316" stroke-width="1.5" />
 
           <text x="${barX + wBack + wUsable / 2}" y="47" fill="#e0f2fe" font-size="12.5" font-weight="700" text-anchor="middle">${usableBehindMirrors} mm útiles (${(usableBehindMirrors / 10).toFixed(1)} cm)</text>
-          <text x="${barX + wBack + wUsable + wSafe + wD52 / 2}" y="47" fill="#fed7aa" font-size="10.5" font-weight="700" text-anchor="middle">${physicalRailZone} mm</text>
+          <text x="${barX + wBack + wUsable + wSafe + wD52 / 2}" y="47" fill="#fed7aa" font-size="10" font-weight="700" text-anchor="middle">${physicalRailZone} mm</text>
 
-          <!-- REFERENCIA VISUAL DEL GANCHO DE 43 cm (430 mm) -->
           <rect x="${barX + wBack}" y="68" width="${wHanger}" height="18" rx="4" fill="${hangerFits ? 'rgba(34,197,94,0.28)' : 'rgba(239,68,68,0.28)'}" stroke="${hangerFits ? '#22c55e' : '#ef4444'}" stroke-width="1.4" />
-          <text x="${barX + wBack + wHanger / 2}" y="81" fill="${hangerFits ? '#dcfce7' : '#fecaca'}" font-size="10.5" font-weight="700" text-anchor="middle">Gancho estándar: 430 mm (${hangerFits ? 'cabe recto con margen' : `excede en ${Math.abs(hangerDiff)} mm`})</text>
+          <text x="${barX + wBack + wHanger / 2}" y="81" fill="${hangerFits ? '#dcfce7' : '#fecaca'}" font-size="10.5" font-weight="700" text-anchor="middle">Gancho estándar: 430 mm (${hangerComfort ? `sobran +${hangerDiff} mm` : (hangerFits ? `entra casi exacto (${usableBehindMirrors + 5} mm sin respaldo)` : `excede ${Math.abs(hangerDiff)} mm`)})</text>
           <line x1="${barX + wBack + wUsable}" y1="60" x2="${barX + wBack + wUsable}" y2="90" stroke="#38bdf8" stroke-dasharray="3 2" />
 
-          <!-- BARRA 2: MÓDULO DE MADERA SIN RIEL DELANTE -->
-          <text x="${barX}" y="122" fill="#e2e8f0" font-size="11.5" font-weight="700">2. Torre de madera / cajones SIN riel delante (Diseño 1) — Total: ${D} mm</text>
+          <text x="${barX}" y="122" fill="#e2e8f0" font-size="11.5" font-weight="700">2. Módulo de madera SIN riel delante (Diseño 1) — Total: ${D} mm</text>
           <rect x="${barX}" y="130" width="${wBack}" height="32" fill="#64748b" />
           <rect x="${barX + wBack}" y="130" width="${wUsableNoRail}" height="32" fill="rgba(34,197,94,0.24)" stroke="#22c55e" stroke-width="1.5" />
           <rect x="${barX + wBack + wUsableNoRail}" y="130" width="${wFrontNoRail}" height="32" fill="rgba(200,157,108,0.35)" stroke="#c89d6c" />
@@ -2257,32 +2324,34 @@
 
       document.getElementById('d52-stats-grid').innerHTML = `
         <div class="d52-stat">
-          <div class="k">${isSingle ? 'Riel Superior Único' : 'Rieles Superiores (2)'}</div>
-          <div class="v warm">${isSingle ? `${topFront} mm` : `${topFront} mm · ${topRear} mm`}</div>
-          <div class="s">${isSingle ? '1 pista (E−10) para ambas puertas' : `Delantero: E−10 · Trasero: 2E+6<br>Separación: <strong>${sepTop} mm</strong>`}</div>
+          <div class="k">${isSingle ? 'Riel Superior (Invertido)' : 'Rieles Superiores (2)'}</div>
+          <div class="v warm">${isSingle ? '0 mm (aleta adentro)' : `${topFront} mm · ${topRear} mm`}</div>
+          <div class="s">${isSingle ? 'Chapita a <strong>2 mm</strong> del borde; tornillos a ~10 mm adentro (sólido).' : `Delantero: E−10 · Trasero: 2E+6<br>Separación: <strong>${sepTop} mm</strong>`}</div>
         </div>
         <div class="d52-stat">
-          <div class="k">${isSingle ? 'Riel Inferior Único' : 'Rieles Inferiores (2)'}</div>
-          <div class="v warm">${isSingle ? `${botFront} mm` : `${botFront} mm · ${botRear} mm`}</div>
-          <div class="s">${isSingle ? '1 pista (E−6) · ahorra 33 mm de fondo' : `Delantero: E−6 · Trasero: 2E+9<br>Separación: <strong>${sepBot} mm</strong>`}</div>
+          <div class="k">${isSingle ? 'Riel Inferior (En Piso)' : 'Rieles Inferiores (En Piso)'}</div>
+          <div class="v warm">${isSingle ? 'Lomo a 2 mm del borde' : `${botFront} mm · ${botRear} mm`}</div>
+          <div class="s">${isSingle ? 'Directo al piso (sin tabla), a plomo exacto con la chapita superior.' : `Directo al piso: E−6 y 2E+9<br>Separación: <strong>${sepBot} mm</strong>`}</div>
         </div>
         <div class="d52-stat">
           <div class="k">Herrajes en cara trasera</div>
           <div class="v">Rueda: 17 / 70 mm</div>
-          <div class="s">Chapa a <strong>17 mm</strong> de la base y <strong>70 mm</strong> del borde. Guía sup.: <strong>32 mm</strong> arriba · <strong>64 mm</strong> del borde.</div>
+          <div class="s">Chapa a <strong>17 mm</strong> de base y <strong>70 mm</strong> del borde. Guía sup.: <strong>32 mm</strong> arriba · <strong>64 mm</strong> del borde.</div>
         </div>
         <div class="d52-stat">
-          <div class="k">Colgadero (Gancho 43 cm)</div>
+          <div class="k">Espacio útil (${D / 10} cm)</div>
           <div class="v accent">${usableBehindMirrors} mm útiles</div>
-          <div class="s">${hangerFits
-            ? `Sobran <strong>+${hangerDiff} mm</strong> para hombros y mangas sin rozar el espejo.`
-            : `Faltan <strong>${Math.abs(hangerDiff)} mm</strong> para gancho recto de 43 cm (usar gancho 38–40 cm, diagonal o extraíble).`}</div>
+          <div class="s">${isSingle
+            ? `La puerta sobresale <strong>+${5 + E} mm</strong> por fuera y deja <strong>${usableBehindMirrors} mm</strong> (${usableBehindMirrors + 5} mm sin respaldo) adentro.`
+            : `Sobran <strong>${hangerDiff >= 0 ? `+${hangerDiff}` : hangerDiff} mm</strong> respecto al gancho de 43 cm.`}</div>
         </div>
       `;
 
       document.getElementById('d52-note-box').innerHTML = isSingle
-        ? `<strong>Montaje en 1 Solo Riel (Diseño 3 · Prof. ${D / 10} cm):</strong> Al ir las dos puertas de 88 cm en extremos opuestos (simétrico con nicho central de 72 cm), ambas comparten una sola pista y se abre una a la vez hacia el centro. Ahorras <strong>33 mm</strong> de profundidad frente al doble riel, pasando de 37.0 cm a <strong>${(usableBehindMirrors / 10).toFixed(1)} cm útiles</strong> (en 45 cm el gancho de 43 cm roza ligeramente recto, por lo que funciona mejor con ganchos de 38–40 cm, colgado en leve diagonal o perchero extraíble frontal).`
-        : `<strong>Montaje en Doble Riel D-52 (Diseños 1 y 2 · Prof. ${D / 10} cm):</strong> Los 2 planos + herrajes ocupan <strong>${physicalRailZone} mm</strong> físicos (+${safetyGap} mm luz + ${backBoard} mm respaldo = <strong>${d52TotalZone + backBoard} mm</strong>). Con la profundidad recomendada de <strong>60 cm</strong> te quedan <strong>${(usableBehindMirrors / 10).toFixed(1)} cm útiles</strong> para ganchos de 43 cm y chaquetas sin ningún roce.`;
+        ? `<strong>¿Por qué funciona el montaje "por fuera" en el Diseño 3?</strong><br>
+           La fórmula <code>E − 10 mm</code> (y <code>E − 6 mm</code> abajo) del video solo sirve para que la puerta quede <strong>a ras</strong> con el borde del mueble manteniendo el plomo de 4 mm entre riel superior e inferior. Al <strong>invertir el riel superior</strong> (aleta atornillada hacia adentro, chapita en el borde a 2 mm) y poner el riel inferior directo al piso en la misma plomada, los tornillos agarran en madera firme (~10 mm adentro) y la puerta queda sobrepuesta <strong>+${5 + E} mm por fuera</strong>, consumiendo solo <strong>8 mm</strong> dentro de tus tablas de 45 cm y dejándote <strong>${usableBehindMirrors} mm útiles</strong> (<strong>${usableBehindMirrors + 5} mm</strong> si va directo contra la pared sin respaldo)!`
+        : `<strong>¿Qué significa <code>E − 10 mm</code> y <code>E − 6 mm</code>?</strong><br>
+           Es una fórmula de <strong>alineación estética a ras</strong> (no de seguridad): como la aleta superior mide ~17 mm y la inferior ~13 mm, esos 4 mm de diferencia mantienen la chapita superior y el lomo inferior en la <em>misma plomada vertical</em> para que la puerta quede 100% derecha y al ras del frente (0 mm). Con riel directo al piso y profundidad recomendada de <strong>60 cm</strong> te quedan <strong>${(usableBehindMirrors / 10).toFixed(1)} cm útiles</strong> para ganchos de 43 cm.`;
     }
 
     function openD52Modal() {
