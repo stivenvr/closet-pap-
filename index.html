@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visor 3D de Clóset (3.00 m) — 5 Propuestas</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: rgba(20, 23, 30, 0.88);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.18);
+      --warm: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    /* Panel izquierdo de controles */
+    .sidebar {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      width: 320px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      z-index: 10;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .sidebar::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 3px;
+    }
+
+    h1 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin: 14px 0 8px;
+      font-weight: 600;
+    }
+
+    .proposal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .proposal-btn {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .proposal-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .proposal-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .proposal-btn .p-title {
+      font-size: 13px;
+      font-weight: 600;
+      display: block;
+    }
+
+    .proposal-btn .p-desc {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .control-group {
+      margin-bottom: 11px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .control-header span:last-child {
+      color: var(--accent);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .swatch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 4px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .swatch.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .swatch-color {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .toggles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .toggle-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
+    /* Accesos rápidos de cámara arriba a la derecha */
+    .cam-bar {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      z-index: 10;
+    }
+
+    .cam-btn {
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cam-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Tarjeta de resumen abajo a la derecha */
+    .info-card {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      max-width: 340px;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12px;
+      line-height: 1.45;
+      z-index: 10;
+    }
+
+    .info-card strong {
+      color: var(--accent);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    .info-card .specs {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 11px;
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+    }
+
+    /* Etiquetas 3D proyectadas */
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .dim-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 17, 21, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 260px;
+        max-height: 55vh;
+      }
+      .info-card {
+        display: none;
+      }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="labels-layer"></div>
+
+  <aside class="sidebar">
+    <h1>Visor 3D de Clóset — 3.00 m</h1>
+    <p class="subtitle">
+      Pared de 300 cm · 2 naves corredizas con espejo (88.5 × 235 cm) · 123 cm sobrantes con puertas batientes de 1.20 m.
+    </p>
+
+    <div class="section-title">Propuestas de Diseño</div>
+    <div class="proposal-list" id="proposal-list"></div>
+
+    <div class="section-title">Movimiento de Puertas</div>
+    <div class="control-group">
+      <div class="control-header">
+        <span>Nave Espejo 1 (Izq.)</span>
+        <span id="val-door1">0%</span>
+      </div>
+      <input type="range" id="slider-door1" min="0" max="100" value="0" />
+    </div>
+
+    <div class="control-group">
+      <div class="control-header">
+        <span>Nave Espejo 2 (Der.)</span>
+        <span id="val-door2">0%</span>
+      </div>
+      <input type="range" id="slider-door2" min="0" max="100" value="0" />
+    </div>
+
+    <div class="control-group">
+      <div class="control-header">
+        <span>Puertas Batientes (1.20 m)</span>
+        <span id="val-hinge">0°</span>
+      </div>
+      <input type="range" id="slider-hinge" min="0" max="105" value="0" />
+    </div>
+
+    <div class="section-title">Acabado de Madera</div>
+    <div class="swatches" id="swatch-list"></div>
+
+    <div class="section-title">Visualización</div>
+    <div class="toggles">
+      <button class="toggle-btn" id="btn-xray">Rayos X: OFF</button>
+      <button class="toggle-btn active" id="btn-dims">Cotas 3D: ON</button>
+    </div>
+  </aside>
+
+  <div class="cam-bar">
+    <button class="cam-btn" data-cam="front">Frontal</button>
+    <button class="cam-btn" data-cam="persp">Perspectiva</button>
+    <button class="cam-btn" data-cam="vanity">Detalle Tocador</button>
+    <button class="cam-btn" data-cam="top">Superior</button>
+  </div>
+
+  <div class="info-card" id="info-card">
+    <strong id="info-title"></strong>
+    <div id="info-body"></div>
+    <div class="specs" id="info-specs"></div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // --- CONSTANTES ARQUITECTÓNICAS (en metros) ---
+    const TOTAL_W = 3.00;
+    const TOTAL_H = 2.40; // Estructura total (naves de 2.35 m + riel superior/inferior)
+    const DEPTH = 0.60;
+    const DOOR_W = 0.885;
+    const DOOR_H = 2.35;
+    const HINGE_H = 1.20;
+    const BOARD_T = 0.018;
+    const PLINTH_H = 0.07;
+
+    // --- ACABADOS DE MADERA ---
+    const FINISHES = [
+      { id: 'oak', name: 'Roble', color: 0xc89d6c, inner: 0xd9b890 },
+      { id: 'walnut', name: 'Nogal', color: 0x5c3d2e, inner: 0x734f3d },
+      { id: 'white', name: 'Blanco', color: 0xebeef2, inner: 0xf6f7f9 },
+      { id: 'graphite', name: 'Grafito', color: 0x3b4048, inner: 0x525862 },
+    ];
+
+    // --- PROPUESTAS ---
+    const PROPOSALS = [
+      {
+        id: 1,
+        title: '1. Tu Idea (Simétrico)',
+        short: '88.5 + 123 + 88.5 cm · Batientes 1.20 m + abierto',
+        desc: 'Naves con espejo en ambos extremos y el espacio central de 123 cm con dos puertas batientes de 1.20 m abajo y organizador abierto arriba.',
+        specs: 'Izq: 88.5 cm | Centro: 123 cm (puertas 1.20 m) | Der: 88.5 cm'
+      },
+      {
+        id: 2,
+        title: '2. Centro Mixto + Nicho LED',
+        short: '88.5 + 123 + 88.5 cm · Nicho cálido + maletero',
+        desc: 'Misma distribución simétrica con puertas batientes de 1.20 m abajo, nicho central iluminado con luz LED cálida y maletero superior cerrado.',
+        specs: 'Izq: 88.5 cm | Centro: 123 cm (1.20 m + LED + maletero) | Der: 88.5 cm'
+      },
+      {
+        id: 3,
+        title: '3. Asimétrico Práctico',
+        short: '177 + 123 cm · Naves a la izq., torre a la der.',
+        desc: 'Agrupa las dos naves espejo a la izquierda en doble riel (177 cm). Así la torre derecha de 123 cm con puertas batientes de 1.20 m nunca queda bloqueada.',
+        specs: 'Izq/Centro: 177 cm (doble riel) | Der: 123 cm libre'
+      },
+      {
+        id: 4,
+        title: '4. Espejos al Centro + 2 Torres',
+        short: '61.5 + 177 + 61.5 cm · Dos torres simétricas',
+        desc: 'Las dos naves con espejo se ubican al centro en doble riel (177 cm) y se flanquean con dos torres laterales de 61.5 cm con puerta batiente de 1.20 m cada una.',
+        specs: 'Izq: 61.5 cm | Centro: 177 cm espejos | Der: 61.5 cm'
+      },
+      {
+        id: 5,
+        title: '5. Asimétrico + Tocador Izquierdo',
+        short: '75 + 48 + 177 cm · Tocador LED + columna + naves',
+        desc: 'Divide los 123 cm a la izquierda en un tocador empotrado de 75 cm (espejo con halo LED, escritorio flotante, banqueta y maletero) y una columna de 48 cm con puerta batiente de 1.20 m. Las naves espejo (177 cm) quedan a la derecha sin bloquear nunca el tocador.',
+        specs: 'Tocador: 75 cm | Columna: 48 cm (puerta 1.20 m) | Naves: 177 cm'
+      }
+    ];
+
+    // --- ESTADO ---
+    const state = {
+      proposal: 5,
+      finish: 'oak',
+      door1: 0,
+      door2: 0,
+      hingeAngle: 0,
+      xray: false,
+      showDims: true
+    };
+
+    // --- ESCENA THREE.JS ---
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x14171f);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 50);
+    camera.position.set(1.4, 1.85, 4.1);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0, 1.2, 0);
+    controls.minDistance = 1.2;
+    controls.maxDistance = 8.5;
+    controls.maxPolarAngle = Math.PI / 2 - 0.02;
+
+    // --- ILUMINACIÓN ---
+    const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.9);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfff7ed, 1.35);
+    dirLight.position.set(2.5, 4.2, 3.8);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(2048, 2048);
+    dirLight.shadow.camera.near = 0.5;
+    dirLight.shadow.camera.far = 14;
+    dirLight.shadow.camera.left = -3.2;
+    dirLight.shadow.camera.right = 3.2;
+    dirLight.shadow.camera.top = 3.2;
+    dirLight.shadow.camera.bottom = -1.0;
+    dirLight.shadow.bias = -0.0005;
+    scene.add(dirLight);
+
+    const fillLight = new THREE.DirectionalLight(0xbae6fd, 0.45);
+    fillLight.position.set(-3.0, 2.2, 2.5);
+    scene.add(fillLight);
+
+    // --- MATERIALES ---
+    const materials = {
+      wood: new THREE.MeshStandardMaterial({ color: 0xc89d6c, roughness: 0.62, metalness: 0.05 }),
+      woodInner: new THREE.MeshStandardMaterial({ color: 0xd9b890, roughness: 0.72, metalness: 0.02 }),
+      doorPanel: new THREE.MeshStandardMaterial({ color: 0xc89d6c, roughness: 0.55, metalness: 0.05 }),
+      mirror: new THREE.MeshStandardMaterial({
+        color: 0xdbeafe,
+        roughness: 0.06,
+        metalness: 0.92
+      }),
+      aluFrame: new THREE.MeshStandardMaterial({ color: 0x1e222a, roughness: 0.35, metalness: 0.78 }),
+      rod: new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.25, metalness: 0.9 }),
+      led: new THREE.MeshStandardMaterial({
+        color: 0xffedd5,
+        emissive: 0xffb347,
+        emissiveIntensity: 2.2,
+        roughness: 0.2
+      }),
+      fabric: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85, metalness: 0.02 }),
+      wall: new THREE.MeshStandardMaterial({ color: 0x262b36, roughness: 0.92 }),
+      floor: new THREE.MeshStandardMaterial({ color: 0x1c2029, roughness: 0.85 })
+    };
+
+    // --- HABITACIÓN DE REFERENCIA (PARED DE 3.00 m DE MURO A MURO) ---
+    function buildRoom() {
+      const roomGroup = new THREE.Group();
+
+      // Piso
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 6.5), materials.floor);
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      roomGroup.add(floor);
+
+      // Pared de fondo (3.00 m exactos + extensiones tenues)
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(TOTAL_W + 0.24, 2.75, 0.12), materials.wall);
+      backWall.position.set(0, 1.375, -DEPTH / 2 - 0.06);
+      backWall.receiveShadow = true;
+      roomGroup.add(backWall);
+
+      // Paredes laterales enmarcando exactamente los 3.00 m
+      const sideGeo = new THREE.BoxGeometry(0.12, 2.75, DEPTH + 0.45);
+      const leftWall = new THREE.Mesh(sideGeo, materials.wall);
+      leftWall.position.set(-TOTAL_W / 2 - 0.06, 1.375, 0.16);
+      leftWall.receiveShadow = true;
+      roomGroup.add(leftWall);
+
+      const rightWall = new THREE.Mesh(sideGeo, materials.wall);
+      rightWall.position.set(TOTAL_W / 2 + 0.06, 1.375, 0.16);
+      rightWall.receiveShadow = true;
+      roomGroup.add(rightWall);
+
+      // Grilla sutil en el piso
+      const grid = new THREE.GridHelper(6.5, 26, 0x334155, 0x1e2430);
+      grid.position.y = 0.002;
+      roomGroup.add(grid);
+
+      scene.add(roomGroup);
+    }
+    buildRoom();
+
+    // --- GRUPOS DINÁMICOS DEL CLÓSET ---
+    const closetGroup = new THREE.Group();
+    scene.add(closetGroup);
+
+    let slidingDoors = []; // { mesh, baseX, travelX }
+    let hingedPivots = []; // { pivot, dir } (+1 abre izq, -1 abre der)
+    let dimMarkers = [];   // { pos: THREE.Vector3, text: string }
+
+    function clearCloset() {
+      while (closetGroup.children.length > 0) {
+        const obj = closetGroup.children[0];
+        closetGroup.remove(obj);
+      }
+      slidingDoors = [];
+      hingedPivots = [];
+      dimMarkers = [];
+    }
+
+    // Helper para cajas
+    function addBox(parent, w, h, d, x, y, z, mat, cast = true) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = cast;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    // Helper para rieles de puertas corredizas
+    function addRails(parent, xCenter, width) {
+      const railZ = DEPTH / 2 - 0.035;
+      addBox(parent, width, 0.028, 0.075, xCenter, TOTAL_H - 0.014, railZ, materials.aluFrame, false);
+      addBox(parent, width, 0.018, 0.075, xCenter, 0.009, railZ, materials.aluFrame, false);
+    }
+
+    // Helper para interior de zona de colgado (barra + maletero + ropa estilizada)
+    function addHangingZone(parent, xCenter, width, hasDoubleRod = false) {
+      const innerW = width - BOARD_T;
+      // Repisa maletero superior
+      addBox(parent, innerW, BOARD_T, DEPTH - 0.08, xCenter, 1.98, -0.02, materials.woodInner);
+      // Repisa inferior sobre zócalo
+      addBox(parent, innerW, BOARD_T, DEPTH - 0.06, xCenter, PLINTH_H + BOARD_T / 2, -0.01, materials.woodInner);
+
+      const addRodAndClothes = (yRod, count, colors) => {
+        const rod = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.013, 0.013, innerW - 0.02, 14),
+          materials.rod
+        );
+        rod.rotation.z = Math.PI / 2;
+        rod.position.set(xCenter, yRod, -0.02);
+        parent.add(rod);
+
+        const step = (innerW - 0.14) / Math.max(count, 1);
+        for (let i = 0; i < count; i++) {
+          const cx = xCenter - (innerW - 0.14) / 2 + step * (i + 0.5);
+          const garmentH = hasDoubleRod ? 0.58 : 0.92;
+          const gMat = new THREE.MeshStandardMaterial({
+            color: colors[i % colors.length],
+            roughness: 0.85
+          });
+          const g = new THREE.Mesh(new THREE.BoxGeometry(0.038, garmentH, 0.36), gMat);
+          g.position.set(cx, yRod - garmentH / 2 - 0.04, -0.02);
+          g.castShadow = true;
+          parent.add(g);
+        }
+      };
+
+      const palette = [0x475569, 0x64748b, 0x334155, 0x94a3b8, 0x1e293b];
+      if (hasDoubleRod) {
+        addRodAndClothes(1.88, 7, palette);
+        addBox(parent, innerW, BOARD_T, DEPTH - 0.1, xCenter, 1.05, -0.03, materials.woodInner);
+        addRodAndClothes(0.96, 6, [0x1e3a5f, 0x475569, 0x3f3f46, 0x64748b]);
+      } else {
+        addRodAndClothes(1.88, 8, palette);
+        // Zapatera / cajas abajo
+        addBox(parent, innerW - 0.04, BOARD_T, DEPTH - 0.12, xCenter, 0.42, -0.03, materials.woodInner);
+      }
+    }
+
+    // Helper para una nave corrediza con espejo (88.5 × 235 cm)
+    function addSlidingMirrorDoor(parent, baseX, zPos, travelX) {
+      const doorGroup = new THREE.Group();
+      doorGroup.position.set(baseX, PLINTH_H / 2 + DOOR_H / 2 + 0.005, zPos);
+
+      const frameT = 0.028;
+      const doorD = 0.022;
+
+      // Marco de aluminio anodizado oscuro
+      addBox(doorGroup, DOOR_W, frameT, doorD, 0, DOOR_H / 2 - frameT / 2, 0, materials.aluFrame);
+      addBox(doorGroup, DOOR_W, frameT, doorD, 0, -DOOR_H / 2 + frameT / 2, 0, materials.aluFrame);
+      addBox(doorGroup, frameT, DOOR_H - frameT * 2, doorD, -DOOR_W / 2 + frameT / 2, 0, 0, materials.aluFrame);
+      addBox(doorGroup, frameT, DOOR_H - frameT * 2, doorD, DOOR_W / 2 - frameT / 2, 0, 0, materials.aluFrame);
+
+      // Espejo central
+      const mirror = new THREE.Mesh(
+        new THREE.BoxGeometry(DOOR_W - frameT * 2, DOOR_H - frameT * 2, 0.008),
+        materials.mirror
+      );
+      mirror.position.z = 0.004;
+      doorGroup.add(mirror);
+
+      // Respaldo del espejo
+      const backing = new THREE.Mesh(
+        new THREE.BoxGeometry(DOOR_W - frameT * 2, DOOR_H - frameT * 2, 0.008),
+        materials.woodInner
+      );
+      backing.position.z = -0.005;
+      doorGroup.add(backing);
+
+      parent.add(doorGroup);
+      slidingDoors.push({ mesh: doorGroup, baseX, travelX });
+    }
+
+    // Helper para módulo con puertas batientes (1.20 m) + repisas internas
+    function addHingedCabinet(parent, xCenter, width, yBottom, height, doubleDoor = true, zFrontOffset = -0.055) {
+      const innerW = width - BOARD_T;
+      // Repisas internas para ropa doblada y zapatos
+      const shelfCount = height >= 1.1 ? 3 : 1;
+      for (let i = 1; i <= shelfCount; i++) {
+        const sy = yBottom + (height / (shelfCount + 1)) * i;
+        addBox(parent, innerW, BOARD_T, DEPTH - 0.12, xCenter, sy, -0.04, materials.woodInner);
+      }
+      // Tapa superior del módulo
+      addBox(parent, innerW, BOARD_T, DEPTH - 0.08, xCenter, yBottom + height, -0.02, materials.wood);
+
+      const zHinge = DEPTH / 2 + zFrontOffset;
+      const gap = 0.004;
+
+      if (doubleDoor) {
+        const leafW = (width - gap * 3) / 2;
+
+        // Puerta izquierda
+        const leftPivot = new THREE.Group();
+        leftPivot.position.set(xCenter - width / 2 + gap, yBottom + height / 2, zHinge);
+        addBox(leftPivot, leafW, height - 0.006, 0.018, leafW / 2, 0, 0, materials.doorPanel);
+        // Tirador embutido
+        addBox(leftPivot, 0.018, 0.14, 0.006, leafW - 0.032, 0.15, 0.01, materials.aluFrame, false);
+        parent.add(leftPivot);
+        hingedPivots.push({ pivot: leftPivot, dir: -1 });
+
+        // Puerta derecha
+        const rightPivot = new THREE.Group();
+        rightPivot.position.set(xCenter + width / 2 - gap, yBottom + height / 2, zHinge);
+        addBox(rightPivot, leafW, height - 0.006, 0.018, -leafW / 2, 0, 0, materials.doorPanel);
+        addBox(rightPivot, 0.018, 0.14, 0.006, -leafW + 0.032, 0.15, 0.01, materials.aluFrame, false);
+        parent.add(rightPivot);
+        hingedPivots.push({ pivot: rightPivot, dir: 1 });
+      } else {
+        const leafW = width - gap * 2;
+        const pivot = new THREE.Group();
+        const openRight = xCenter > 0;
+        pivot.position.set(
+          openRight ? xCenter + width / 2 - gap : xCenter - width / 2 + gap,
+          yBottom + height / 2,
+          zHinge
+        );
+        const sign = openRight ? -1 : 1;
+        addBox(pivot, leafW, height - 0.006, 0.018, sign * (leafW / 2), 0, 0, materials.doorPanel);
+        addBox(pivot, 0.018, 0.14, 0.006, sign * (leafW - 0.032), 0.15, 0.01, materials.aluFrame, false);
+        parent.add(pivot);
+        hingedPivots.push({ pivot, dir: openRight ? 1 : -1 });
+      }
+    }
+
+    // Helper para repisas abiertas superiores
+    function addOpenShelves(parent, xCenter, width, yStart, yEnd, count = 3) {
+      const innerW = width - BOARD_T;
+      for (let i = 1; i <= count; i++) {
+        const sy = yStart + ((yEnd - yStart) / (count + 1)) * i;
+        addBox(parent, innerW, BOARD_T, DEPTH - 0.10, xCenter, sy, -0.03, materials.wood);
+      }
+    }
+
+    // Helper para estructura base (costados exteriores, techo, fondo y zócalo)
+    function addOuterShell(parent, plinthLeft = -TOTAL_W / 2, plinthRight = TOTAL_W / 2) {
+      // Fondo
+      addBox(parent, TOTAL_W, TOTAL_H, 0.012, 0, TOTAL_H / 2, -DEPTH / 2 + 0.006, materials.woodInner, false);
+      // Techo
+      addBox(parent, TOTAL_W, BOARD_T, DEPTH, 0, TOTAL_H - BOARD_T / 2, 0, materials.wood);
+      // Costado izquierdo y derecho
+      addBox(parent, BOARD_T, TOTAL_H, DEPTH, -TOTAL_W / 2 + BOARD_T / 2, TOTAL_H / 2, 0, materials.wood);
+      addBox(parent, BOARD_T, TOTAL_H, DEPTH, TOTAL_W / 2 - BOARD_T / 2, TOTAL_H / 2, 0, materials.wood);
+      // Zócalo (puede omitirse en zona de tocador para dejar espacio libre a las piernas)
+      const pw = plinthRight - plinthLeft;
+      if (pw > 0.05) {
+        addBox(parent, pw, PLINTH_H, DEPTH - 0.06, (plinthLeft + plinthRight) / 2, PLINTH_H / 2, -0.01, materials.wood);
+      }
+    }
+
+    // Helper para tocador empotrado (Propuesta 5)
+    function addVanityModule(parent, xLeft, width) {
+      const xCenter = xLeft + width / 2;
+      const innerW = width - BOARD_T;
+
+      // Escritorio flotante a 75 cm de altura con cajón delgado (12 cm alto)
+      const deskY = 0.75;
+      addBox(parent, innerW, 0.12, DEPTH - 0.08, xCenter, deskY - 0.06, -0.02, materials.wood);
+      // Frente del cajón + tirador discreto
+      addBox(parent, innerW - 0.02, 0.10, 0.016, xCenter, deskY - 0.06, DEPTH / 2 - 0.055, materials.doorPanel);
+      addBox(parent, 0.12, 0.014, 0.012, xCenter, deskY - 0.06, DEPTH / 2 - 0.042, materials.aluFrame, false);
+
+      // Repisa pequeña para accesorios sobre el escritorio
+      addBox(parent, innerW - 0.04, 0.016, 0.16, xCenter, 0.94, -DEPTH / 2 + 0.09, materials.woodInner);
+
+      // Espejo de tocador con halo LED cálido
+      const mirrorY = 1.38;
+      const mRadius = 0.27;
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(mRadius + 0.012, 0.012, 16, 48), materials.led);
+      halo.position.set(xCenter, mirrorY, -DEPTH / 2 + 0.028);
+      parent.add(halo);
+
+      const mirrorDisc = new THREE.Mesh(new THREE.CylinderGeometry(mRadius, mRadius, 0.012, 40), materials.mirror);
+      mirrorDisc.rotation.x = Math.PI / 2;
+      mirrorDisc.position.set(xCenter, mirrorY, -DEPTH / 2 + 0.03);
+      parent.add(mirrorDisc);
+
+      // Luz puntual cálida del tocador
+      const vanityLight = new THREE.PointLight(0xffb86c, 1.2, 2.2);
+      vanityLight.position.set(xCenter, mirrorY, 0.15);
+      parent.add(vanityLight);
+
+      // Maletero superior con 2 puertas batientes (de 1.85 m a 2.38 m)
+      addHingedCabinet(parent, xCenter, width - 0.01, 1.85, 0.52, true, -0.02);
+
+      // Banqueta tapizada redonda debajo del tocador
+      const stool = new THREE.Group();
+      stool.position.set(xCenter, 0, 0.12);
+      const cushion = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.09, 28), materials.fabric);
+      cushion.position.y = 0.43;
+      cushion.castShadow = true;
+      stool.add(cushion);
+
+      for (let i = 0; i < 4; i++) {
+        const ang = (i * Math.PI) / 2 + Math.PI / 4;
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.011, 0.40, 12), materials.aluFrame);
+        leg.position.set(Math.cos(ang) * 0.12, 0.20, Math.sin(ang) * 0.12);
+        leg.rotation.z = -Math.cos(ang) * 0.08;
+        leg.rotation.x = Math.sin(ang) * 0.08;
+        leg.castShadow = true;
+        stool.add(leg);
+      }
+      parent.add(stool);
+    }
+
+    // --- CONSTRUCTORES DE LAS 5 PROPUESTAS ---
+    function buildProposal(id) {
+      clearCloset();
+
+      const zFrontRail = DEPTH / 2 - 0.02;
+      const zBackRail = DEPTH / 2 - 0.05;
+
+      // Cota general superior
+      dimMarkers.push({ pos: new THREE.Vector3(0, TOTAL_H + 0.14, 0), text: 'Ancho total: 3.00 m · Alto: 2.40 m' });
+
+      if (id === 1 || id === 2) {
+        // 88.5 + 123 + 88.5 cm
+        const centerW = 1.23;
+        addOuterShell(closetGroup);
+
+        // Divisiones verticales
+        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH - 0.06, -centerW / 2, (TOTAL_H + PLINTH_H) / 2, -0.02, materials.wood);
+        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH - 0.06, centerW / 2, (TOTAL_H + PLINTH_H) / 2, -0.02, materials.wood);
+
+        // Interiores de colgado en los extremos
+        addHangingZone(closetGroup, -TOTAL_W / 2 + DOOR_W / 2, DOOR_W, false);
+        addHangingZone(closetGroup, TOTAL_W / 2 - DOOR_W / 2, DOOR_W, true);
+
+        // Módulo central 123 cm: puertas batientes 1.20 m abajo
+        addHingedCabinet(closetGroup, 0, centerW - BOARD_T, PLINTH_H, HINGE_H, true, -0.075);
+
+        if (id === 1) {
+          // Organizador abierto arriba
+          addOpenShelves(closetGroup, 0, centerW - BOARD_T, PLINTH_H + HINGE_H, TOTAL_H - BOARD_T, 3);
+        } else {
+          // Propuesta 2: Nicho iluminado LED cálido + Maletero con puertas arriba
+          const nicheTop = 1.86;
+          addBox(closetGroup, centerW - BOARD_T, 0.015, 0.03, 0, nicheTop - 0.02, -DEPTH / 2 + 0.08, materials.led, false);
+          const nicheLight = new THREE.PointLight(0xffb86c, 1.35, 2.2);
+          nicheLight.position.set(0, nicheTop - 0.18, 0.10);
+          closetGroup.add(nicheLight);
+
+          // Maletero superior cerrado con 2 puertas batientes
+          addHingedCabinet(closetGroup, 0, centerW - BOARD_T, nicheTop, TOTAL_H - nicheTop - BOARD_T, true, -0.075);
+        }
+
+        // Rieles a todo lo ancho para permitir deslizar hacia el centro
+        addRails(closetGroup, 0, TOTAL_W - BOARD_T * 2);
+
+        // Naves corredizas en los extremos
+        const leftX = -TOTAL_W / 2 + DOOR_W / 2;
+        const rightX = TOTAL_W / 2 - DOOR_W / 2;
+        addSlidingMirrorDoor(closetGroup, leftX, zFrontRail, 0.86);
+        addSlidingMirrorDoor(closetGroup, rightX, zBackRail, -0.86);
+
+        dimMarkers.push({ pos: new THREE.Vector3(leftX, 1.2, DEPTH / 2 + 0.08), text: 'Nave 88.5 × 235 cm' });
+        dimMarkers.push({ pos: new THREE.Vector3(0, 0.7, DEPTH / 2 + 0.08), text: 'Centro 123 cm · Puertas 1.20 m' });
+        dimMarkers.push({ pos: new THREE.Vector3(rightX, 1.2, DEPTH / 2 + 0.08), text: 'Nave 88.5 × 235 cm' });
+      } else if (id === 3) {
+        // Asimétrico Práctico: 177 cm naves a la izquierda + 123 cm torre derecha libre
+        const doorsZoneW = DOOR_W * 2; // 1.77 m
+        const towerW = TOTAL_W - doorsZoneW; // 1.23 m
+        const splitX = -TOTAL_W / 2 + doorsZoneW; // +0.27 m
+
+        addOuterShell(closetGroup);
+
+        // División entre zona corrediza y torre derecha + división interna de colgado
+        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH, splitX, (TOTAL_H + PLINTH_H) / 2, 0, materials.wood);
+        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH - 0.08, -TOTAL_W / 2 + DOOR_W, (TOTAL_H + PLINTH_H) / 2, -0.03, materials.woodInner);
+
+        // Interiores de colgado (177 cm)
+        addHangingZone(closetGroup, -TOTAL_W / 2 + DOOR_W / 2, DOOR_W, false);
+        addHangingZone(closetGroup, -TOTAL_W / 2 + DOOR_W * 1.5, DOOR_W, true);
+
+        // Torre derecha (123 cm) libre de rieles
+        const towerX = splitX + towerW / 2;
+        addHingedCabinet(closetGroup, towerX, towerW - BOARD_T, PLINTH_H, HINGE_H, true, -0.02);
+        addOpenShelves(closetGroup, towerX, towerW - BOARD_T, PLINTH_H + HINGE_H, TOTAL_H - BOARD_T, 3);
+
+        // Doble riel exclusivo en la zona de 177 cm
+        addRails(closetGroup, -TOTAL_W / 2 + doorsZoneW / 2, doorsZoneW - BOARD_T);
+
+        const d1X = -TOTAL_W / 2 + DOOR_W / 2;
+        const d2X = -TOTAL_W / 2 + DOOR_W * 1.5;
+        addSlidingMirrorDoor(closetGroup, d1X, zFrontRail, DOOR_W - 0.04);
+        addSlidingMirrorDoor(closetGroup, d2X, zBackRail, -(DOOR_W - 0.04));
+
+        dimMarkers.push({ pos: new THREE.Vector3(-TOTAL_W / 2 + doorsZoneW / 2, 1.9, DEPTH / 2 + 0.08), text: '2 Naves en Doble Riel: 177 cm' });
+        dimMarkers.push({ pos: new THREE.Vector3(towerX, 0.7, DEPTH / 2 + 0.08), text: 'Torre Libre 123 cm · Puertas 1.20 m' });
+      } else if (id === 4) {
+        // Espejos al centro (177 cm) + 2 torres laterales simétricas (61.5 cm c/u)
+        const towerW = 0.615;
+        const centerW = DOOR_W * 2; // 1.77 m
+        addOuterShell(closetGroup);
+
+        const leftSplit = -centerW / 2;
+        const rightSplit = centerW / 2;
+
+        // Divisiones principales
+        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH, leftSplit, (TOTAL_H + PLINTH_H) / 2, 0, materials.wood);
+        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH, rightSplit, (TOTAL_H + PLINTH_H) / 2, 0, materials.wood);
+        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH - 0.08, 0, (TOTAL_H + PLINTH_H) / 2, -0.03, materials.woodInner);
+
+        // Torres laterales
+        const leftTowerX = -TOTAL_W / 2 + towerW / 2;
+        const rightTowerX = TOTAL_W / 2 - towerW / 2;
+        addHingedCabinet(closetGroup, leftTowerX, towerW - BOARD_T, PLINTH_H, HINGE_H, false, -0.02);
+        addOpenShelves(closetGroup, leftTowerX, towerW - BOARD_T, PLINTH_H + HINGE_H, TOTAL_H - BOARD_T, 3);
+
+        addHingedCabinet(closetGroup, rightTowerX, towerW - BOARD_T, PLINTH_H, HINGE_H, false, -0.02);
+        addOpenShelves(closetGroup, rightTowerX, towerW - BOARD_T, PLINTH_H + HINGE_H, TOTAL_H - BOARD_T, 3);
+
+        // Zona central de colgado
+        addHangingZone(closetGroup, -DOOR_W / 2, DOOR_W, false);
+        addHangingZone(closetGroup, DOOR_W / 2, DOOR_W, true);
+
+        // Doble riel central
+        addRails(closetGroup, 0, centerW - BOARD_T);
+        addSlidingMirrorDoor(closetGroup, -DOOR_W / 2, zFrontRail, DOOR_W - 0.04);
+        addSlidingMirrorDoor(closetGroup, DOOR_W / 2, zBackRail, -(DOOR_W - 0.04));
+
+        dimMarkers.push({ pos: new THREE.Vector3(leftTowerX, 0.7, DEPTH / 2 + 0.08), text: 'Torre 61.5 cm' });
+        dimMarkers.push({ pos: new THREE.Vector3(0, 1.9, DEPTH / 2 + 0.08), text: 'Espejos Centro: 177 cm' });
+        dimMarkers.push({ pos: new THREE.Vector3(rightTowerX, 0.7, DEPTH / 2 + 0.08), text: 'Torre 61.5 cm' });
+      } else if (id === 5) {
+        // Propuesta 5: Tocador 75 cm + Columna 48 cm + 2 Naves Derecha 177 cm
+        const vanityW = 0.75;
+        const colW = 0.48;
+        const doorsZoneW = DOOR_W * 2; // 1.77 m
+
+        const xVanityEnd = -TOTAL_W / 2 + vanityW; // -0.75 m
+        const xColEnd = xVanityEnd + colW;         // -0.27 m
+
+        // Estructura exterior (sin zócalo bajo el tocador para espacio libre de piernas)
+        addOuterShell(closetGroup, xVanityEnd, TOTAL_W / 2);
+
+        // Divisiones verticales
+        addBox(closetGroup, BOARD_T, TOTAL_H, DEPTH, xVanityEnd, TOTAL_H / 2, 0, materials.wood);
+        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH, xColEnd, (TOTAL_H + PLINTH_H) / 2, 0, materials.wood);
+        addBox(closetGroup, BOARD_T, TOTAL_H - PLINTH_H, DEPTH - 0.08, xColEnd + DOOR_W, (TOTAL_H + PLINTH_H) / 2, -0.03, materials.woodInner);
+
+        // 1) Tocador izquierdo (75 cm)
+        addVanityModule(closetGroup, -TOTAL_W / 2, vanityW);
+
+        // 2) Columna organizadora (48 cm) con puerta batiente de 1.20 m + repisas abiertas arriba
+        const colX = xVanityEnd + colW / 2;
+        addHingedCabinet(closetGroup, colX, colW - BOARD_T, PLINTH_H, HINGE_H, false, -0.02);
+        addOpenShelves(closetGroup, colX, colW - BOARD_T, PLINTH_H + HINGE_H, TOTAL_H - BOARD_T, 3);
+
+        // 3) Zona de 2 naves corredizas a la derecha (177 cm)
+        const d1X = xColEnd + DOOR_W / 2;
+        const d2X = xColEnd + DOOR_W * 1.5;
+        addHangingZone(closetGroup, d1X, DOOR_W, false);
+        addHangingZone(closetGroup, d2X, DOOR_W, true);
+
+        addRails(closetGroup, xColEnd + doorsZoneW / 2, doorsZoneW - BOARD_T);
+        addSlidingMirrorDoor(closetGroup, d1X, zFrontRail, DOOR_W - 0.04);
+        addSlidingMirrorDoor(closetGroup, d2X, zBackRail, -(DOOR_W - 0.04));
+
+        dimMarkers.push({ pos: new THREE.Vector3(-TOTAL_W / 2 + vanityW / 2, 1.15, DEPTH / 2 + 0.08), text: 'Tocador LED: 75 cm' });
+        dimMarkers.push({ pos: new THREE.Vector3(colX, 0.7, DEPTH / 2 + 0.08), text: 'Columna 48 cm (1.20 m)' });
+        dimMarkers.push({ pos: new THREE.Vector3(xColEnd + doorsZoneW / 2, 1.9, DEPTH / 2 + 0.08), text: '2 Naves Espejo: 177 cm' });
+      }
+
+      applyDoorTransforms();
+      applyXray();
+      updateInfoCard();
+      rebuildDimLabels();
+    }
+
+    // --- TRANSFORMACIONES INTERACTIVAS ---
+    function applyDoorTransforms() {
+      if (slidingDoors[0]) {
+        slidingDoors[0].mesh.position.x = slidingDoors[0].baseX + slidingDoors[0].travelX * (state.door1 / 100);
+      }
+      if (slidingDoors[1]) {
+        slidingDoors[1].mesh.position.x = slidingDoors[1].baseX + slidingDoors[1].travelX * (state.door2 / 100);
+      }
+      const rad = THREE.MathUtils.degToRad(state.hingeAngle);
+      hingedPivots.forEach(({ pivot, dir }) => {
+        pivot.rotation.y = dir * rad;
+      });
+    }
+
+    function applyFinish(finishId) {
+      state.finish = finishId;
+      const f = FINISHES.find((item) => item.id === finishId);
+      if (!f) return;
+      materials.wood.color.setHex(f.color);
+      materials.doorPanel.color.setHex(f.color);
+      materials.woodInner.color.setHex(f.inner);
+      document.querySelectorAll('.swatch').forEach((el) => {
+        el.classList.toggle('active', el.dataset.id === finishId);
+      });
+    }
+
+    function applyXray() {
+      materials.mirror.transparent = state.xray;
+      materials.mirror.opacity = state.xray ? 0.22 : 1.0;
+      materials.doorPanel.transparent = state.xray;
+      materials.doorPanel.opacity = state.xray ? 0.28 : 1.0;
+      materials.mirror.needsUpdate = true;
+      materials.doorPanel.needsUpdate = true;
+    }
+
+    // --- ETIQUETAS 3D PROYECTADAS ---
+    const labelsLayer = document.getElementById('labels-layer');
+    let labelEls = [];
+
+    function rebuildDimLabels() {
+      labelsLayer.innerHTML = '';
+      labelEls = dimMarkers.map((m) => {
+        const div = document.createElement('div');
+        div.className = 'dim-label';
+        div.textContent = m.text;
+        labelsLayer.appendChild(div);
+        return { el: div, pos: m.pos };
+      });
+    }
+
+    function updateDimLabels() {
+      labelsLayer.style.display = state.showDims ? 'block' : 'none';
+      if (!state.showDims) return;
+
+      const widthHalf = window.innerWidth / 2;
+      const heightHalf = window.innerHeight / 2;
+
+      labelEls.forEach(({ el, pos }) => {
+        const v = pos.clone().project(camera);
+        if (v.z > 1) {
+          el.style.display = 'none';
+        } else {
+          el.style.display = 'block';
+          el.style.left = `${v.x * widthHalf + widthHalf}px`;
+          el.style.top = `${-v.y * heightHalf + heightHalf}px`;
+        }
+      });
+    }
+
+    // --- CÁMARAS PREDEFINIDAS ---
+    let camAnim = null;
+    function setCameraPreset(preset) {
+      const presets = {
+        front: { pos: new THREE.Vector3(0, 1.3, 4.2), target: new THREE.Vector3(0, 1.2, 0) },
+        persp: { pos: new THREE.Vector3(1.55, 1.85, 4.05), target: new THREE.Vector3(0, 1.2, 0) },
+        vanity: { pos: new THREE.Vector3(-1.05, 1.35, 2.05), target: new THREE.Vector3(-1.12, 1.15, -0.05) },
+        top: { pos: new THREE.Vector3(0, 4.6, 1.4), target: new THREE.Vector3(0, 0.8, 0) }
+      };
+      const p = presets[preset];
+      if (!p) return;
+      camAnim = {
+        startPos: camera.position.clone(),
+        endPos: p.pos,
+        startTarget: controls.target.clone(),
+        endTarget: p.target,
+        t: 0
+      };
+    }
+
+    // --- UI ---
+    const proposalList = document.getElementById('proposal-list');
+    PROPOSALS.forEach((p) => {
+      const btn = document.createElement('button');
+      btn.className = 'proposal-btn' + (p.id === state.proposal ? ' active' : '');
+      btn.dataset.id = p.id;
+      btn.innerHTML = `<span class="p-title">${p.title}</span><span class="p-desc">${p.short}</span>`;
+      btn.addEventListener('click', () => {
+        state.proposal = p.id;
+        document.querySelectorAll('.proposal-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.id) === p.id));
+        buildProposal(p.id);
+      });
+      proposalList.appendChild(btn);
+    });
+
+    const swatchList = document.getElementById('swatch-list');
+    FINISHES.forEach((f) => {
+      const btn = document.createElement('button');
+      btn.className = 'swatch' + (f.id === state.finish ? ' active' : '');
+      btn.dataset.id = f.id;
+      btn.innerHTML = `<span class="swatch-color" style="background:#${f.color.toString(16).padStart(6, '0')}"></span><span>${f.name}</span>`;
+      btn.addEventListener('click', () => applyFinish(f.id));
+      swatchList.appendChild(btn);
+    });
+
+    function updateInfoCard() {
+      const p = PROPOSALS.find((x) => x.id === state.proposal);
+      document.getElementById('info-title').textContent = p.title;
+      document.getElementById('info-body').textContent = p.desc;
+      document.getElementById('info-specs').textContent = p.specs;
+    }
+
+    document.getElementById('slider-door1').addEventListener('input', (e) => {
+      state.door1 = Number(e.target.value);
+      document.getElementById('val-door1').textContent = `${state.door1}%`;
+      applyDoorTransforms();
+    });
+
+    document.getElementById('slider-door2').addEventListener('input', (e) => {
+      state.door2 = Number(e.target.value);
+      document.getElementById('val-door2').textContent = `${state.door2}%`;
+      applyDoorTransforms();
+    });
+
+    document.getElementById('slider-hinge').addEventListener('input', (e) => {
+      state.hingeAngle = Number(e.target.value);
+      document.getElementById('val-hinge').textContent = `${state.hingeAngle}°`;
+      applyDoorTransforms();
+    });
+
+    document.getElementById('btn-xray').addEventListener('click', (e) => {
+      state.xray = !state.xray;
+      e.target.classList.toggle('active', state.xray);
+      e.target.textContent = `Rayos X: ${state.xray ? 'ON' : 'OFF'}`;
+      applyXray();
+    });
+
+    document.getElementById('btn-dims').addEventListener('click', (e) => {
+      state.showDims = !state.showDims;
+      e.target.classList.toggle('active', state.showDims);
+      e.target.textContent = `Cotas 3D: ${state.showDims ? 'ON' : 'OFF'}`;
+      updateDimLabels();
+    });
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // --- INICIO Y BUCLE DE ANIMACIÓN ---
+    buildProposal(state.proposal);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (camAnim) {
+        camAnim.t = Math.min(1, camAnim.t + 0.06);
+        const ease = 1 - Math.pow(1 - camAnim.t, 3);
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+        controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+        if (camAnim.t >= 1) camAnim = null;
+      }
+      controls.update();
+      updateDimLabels();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
