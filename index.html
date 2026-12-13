@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Visor 3D de Clóset (2.48 m + Perchero 52 cm) — 3 Propuestas</title>
+  <title>Visor 3D de Clóset (2.48 m + Perchero 52 cm) — Diseños 3 y 4</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -454,6 +454,155 @@
       border-color: #facc15;
       background: rgba(250, 204, 21, 0.22);
       color: #fef9c3;
+    }
+
+    .cam-btn.paint-highlight {
+      border-color: rgba(168, 85, 247, 0.7);
+      background: rgba(168, 85, 247, 0.18);
+      color: #f3e8ff;
+    }
+
+    .cam-btn.paint-highlight.active {
+      border-color: #c084fc;
+      background: rgba(168, 85, 247, 0.34);
+    }
+
+    /* --- PANEL FLOTANTE DE FAMILIAS DE TABLAS (DISEÑO 4) --- */
+    .family-panel {
+      position: fixed;
+      top: calc(58px + var(--safe-top));
+      right: 16px;
+      width: 296px;
+      max-height: calc(100dvh - 195px);
+      display: none;
+      flex-direction: column;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      z-index: 21;
+      overflow: hidden;
+    }
+
+    .family-panel.open {
+      display: flex;
+    }
+
+    .family-head {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .family-head strong {
+      font-size: 12.5px;
+      color: #f3e8ff;
+    }
+
+    .family-actions {
+      display: flex;
+      gap: 5px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .family-actions button {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .family-actions button:hover {
+      border-color: #c084fc;
+      background: rgba(168, 85, 247, 0.22);
+    }
+
+    .family-list {
+      padding: 8px 10px 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .family-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      text-align: left;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .family-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .family-item.painted {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: var(--fam-color, var(--accent));
+      box-shadow: inset 3px 0 0 var(--fam-color, var(--accent));
+    }
+
+    .family-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 2px;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .family-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .family-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .family-count {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .family-where {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    body.dock-bottom .family-panel {
+      max-height: calc(60dvh - 60px);
     }
 
     .toggle-btn.full-span {
@@ -987,6 +1136,14 @@
         border-radius: 14px;
         padding: 8px 10px;
       }
+
+      .family-panel {
+        left: 10px;
+        right: 10px;
+        width: auto;
+        top: calc(52px + var(--safe-top));
+        max-height: 52dvh;
+      }
     }
   </style>
 
@@ -1010,6 +1167,7 @@
     <button class="cam-btn" data-cam="rack">Perchero</button>
     <button class="cam-btn" data-cam="top">Superior</button>
     <button class="cam-btn" id="btn-measure-top" type="button" title="Medir distancias entre 2 clics (M)">📏 Medir</button>
+    <button class="cam-btn paint-highlight" id="btn-family-panel-top" type="button" title="Pintar familias de tablas reutilizadas">🎨 Tablas</button>
     <button class="cam-btn d52-highlight" id="btn-open-d52-top" type="button">Corte D-52</button>
   </div>
 
@@ -1107,6 +1265,19 @@
     <button class="sel-btn active" id="btn-measure-snap" type="button" title="Imanta a esquinas, bordes y piso">🧲 Imán: ON</button>
     <button class="sel-btn warn" id="btn-measure-clear" type="button">Borrar</button>
     <button class="sel-btn" id="btn-measure-exit" type="button" title="Salir de medición (Esc / M)">Salir ✕</button>
+  </div>
+
+  <!-- PANEL FLOTANTE DE PINTADO POR FAMILIA DE TABLAS (DISEÑO 4) -->
+  <div class="family-panel" id="family-panel">
+    <div class="family-head">
+      <strong>🎨 Pintar Familias de Tablas</strong>
+      <button class="sel-btn" id="btn-close-family-panel" type="button" title="Cerrar panel">✕</button>
+    </div>
+    <div class="family-actions">
+      <button id="btn-paint-all" type="button">Pintar todas</button>
+      <button id="btn-paint-none" type="button">Madera normal</button>
+    </div>
+    <div class="family-list" id="family-list"></div>
   </div>
 
   <!-- MODAL CORTE TÉCNICO DUCASSE D-52 -->
@@ -1212,10 +1383,26 @@
       { id: 'graphite', name: 'Grafito', color: 0x3b4048, inner: 0x525862 },
     ];
 
-    // --- 3 PROPUESTAS FINALES (2.48 m A LA IZQ. SIN RESPALDO NI LATERAL IZQ. + 52 cm PERCHERO) ---
+    // --- FAMILIAS DE TABLAS REUTILIZADAS PARA EL DISEÑO 4 (MAPA DE COLORES) ---
+    const BOARD_FAMILIES = [
+      { id: 'laterales', name: 'Laterales 45×212 (c/hueco)', used: '2/2', paintColor: 0x3b82f6, baseRole: 'wood', where: 'Paredes laterales de la torre central (sobre patas de 7 cm)' },
+      { id: 'patas', name: 'Patas de elefante 7 cm', used: '4/4', paintColor: 0xa855f7, baseRole: 'alu', where: '4 apoyos bajo el esqueleto central (y = 0 a 7 cm)' },
+      { id: 'techo', name: 'Techo 45.2×147 cm', used: '2/2', paintColor: 0x22c55e, baseRole: 'wood', where: 'Tapa corrida a 2.19 m (294 cm sin cortes; porta riel sup.)' },
+      { id: 'piso', name: 'Piso 71×45 cm', used: '8/8', paintColor: 0xeab308, baseRole: 'woodInner', where: '5 en torre centro + 2 en baúl izq. + 1 base lateral der.' },
+      { id: 'cobijero', name: 'Cobijero 45×151 cm', used: '1/1', paintColor: 0xf97316, baseRole: 'wood', where: 'Tramo superior del lateral derecho (151 + 68 = 219 cm)' },
+      { id: 'tapaCobijero', name: 'Tapa cobijero 76×43 cm', used: '2/2', paintColor: 0xec4899, baseRole: 'wood', where: 'Panel trasero vertical del perchero 52 cm (152×43 cm)' },
+      { id: 'puertas123', name: 'Puertas 36×123 cm', used: '2/4', paintColor: 0xef4444, baseRole: 'door', where: '2 puertas inferiores de torre centro (2 quedan de repuesto)' },
+      { id: 'puertas49', name: 'Puertas 36.5×49 cm', used: '4/4', paintColor: 0x14b8a6, baseRole: 'door', where: '2 maletero sup. centro (49 cm) + 2 columna interna der. (98 cm)' },
+      { id: 'puerticas', name: 'Puerticas 41.5×36.5 cm', used: '2/2', paintColor: 0x06b6d4, baseRole: 'door', where: 'Cierran el zapatero/baúl bajo (71×41.5 cm) a la izquierda' },
+      { id: 'interna99', name: 'Interna 45×99 cm', used: '1/1', paintColor: 0xd97706, baseRole: 'woodInner', where: 'Divisor vertical de 99 cm creando columna de 35 cm a la der.' },
+      { id: 'laminas35', name: 'Láminas internas 45×35 cm', used: '4/4', paintColor: 0x84cc16, baseRole: 'woodInner', where: '4 repisas exactas (sin cortes) dentro de la columna de 35 cm' }
+    ];
+
+    // --- PROPUESTAS (1 y 2 ocultas temporalmente con hidden: true para recuperarlas fácil luego) ---
     const PROPOSALS = [
       {
         id: 1,
+        hidden: true,
         depth: 0.60,
         singleRail: false,
         title: '1. Espejos Izq. + Torre 72 LED (60 cm)',
@@ -1225,6 +1412,7 @@
       },
       {
         id: 2,
+        hidden: true,
         depth: 0.60,
         singleRail: false,
         title: '2. Simétrico + Nicho LED (60 cm)',
@@ -1234,6 +1422,7 @@
       },
       {
         id: 3,
+        hidden: false,
         depth: 0.45,
         singleRail: true,
         outsideMount: true,
@@ -1241,6 +1430,18 @@
         short: 'Prof. 45 cm · Riel al borde · 43.2 cm útiles (gancho 43 cm cabe!)',
         desc: 'Reutiliza tablas de 45 cm directo contra las paredes (sin tabla trasera ni lateral izquierdo). Ambas puertas espejo van en 1 SOLO RIEL al borde frontal (puertas por fuera +2.2 cm y riel directo al piso): al no llevar respaldo trasero, te quedan 43.2 cm útiles donde el gancho de 43 cm entra recto.',
         specs: 'Prof: 45 cm · 1 Riel al borde (43.2 cm útiles) | 88 + 72 LED + 88 | +52 cm perchero'
+      },
+      {
+        id: 4,
+        hidden: false,
+        depth: 0.45,
+        singleRail: true,
+        outsideMount: true,
+        hasBoardFamilies: true,
+        title: '4. Reutilización Total (Esqueleto 2.19 m + Espejos 2.35 m)',
+        short: 'Prof. 45 cm · 11 familias optimizadas · Espejos sobresalen +15 cm arriba',
+        desc: 'Parte del Diseño 3 pero optimizado al 100% con tus tablas actuales: esqueleto sobre 4 patas de 7 cm + laterales de 2.12 m (techo a 2.19 m con riel superior allí; los espejos de 2.35 m suben desde el piso y sobresalen +15 cm arriba). Usa el panel 🎨 Tablas para pintar cada familia.',
+        specs: 'Esqueleto: 2.19 m (7 + 212) | Espejos: 2.35 m desde piso | 31/33 piezas aprovechadas'
       }
     ];
 
@@ -1255,7 +1456,7 @@
     } catch {}
 
     const state = {
-      proposal: 1,
+      proposal: 4,
       finish: 'oak',
       door1: 0,
       door2: 0,
@@ -1264,6 +1465,7 @@
       showDims: true,
       measuring: false,
       measureSnap: true,
+      familyPanelOpen: !isMobileViewport(),
       dockMode: savedDockMode, // 'side' (lateral desplegable) o 'bottom' (barra inferior)
       drawerCollapsed: isMobileViewport() || isTabletViewport()
     };
@@ -1381,6 +1583,50 @@
       wall: new THREE.MeshStandardMaterial({ color: 0x262b36, roughness: 0.92 }),
       floor: new THREE.MeshStandardMaterial({ color: 0x1c2029, roughness: 0.85 })
     };
+
+    // Materiales dedicados por familia de tablas (Diseño 4) para pintar/despintar al instante
+    const familyMaterials = {};
+    const paintedFamilies = new Set();
+    BOARD_FAMILIES.forEach((fam) => {
+      const isAlu = fam.baseRole === 'alu';
+      familyMaterials[fam.id] = new THREE.MeshStandardMaterial({
+        color: isAlu ? 0x1e222a : (fam.baseRole === 'woodInner' ? 0xd9b890 : 0xc89d6c),
+        roughness: isAlu ? 0.35 : (fam.baseRole === 'door' ? 0.55 : 0.65),
+        metalness: isAlu ? 0.72 : 0.04
+      });
+    });
+
+    function syncFamilyMaterialColors() {
+      const f = FINISHES.find((item) => item.id === state.finish) || FINISHES[0];
+      BOARD_FAMILIES.forEach((fam) => {
+        const mat = familyMaterials[fam.id];
+        const isPainted = paintedFamilies.has(fam.id);
+        if (isPainted) {
+          mat.color.setHex(fam.paintColor);
+          mat.emissive.setHex(fam.paintColor);
+          mat.emissiveIntensity = 0.24;
+        } else {
+          const baseHex = fam.baseRole === 'alu'
+            ? 0x1e222a
+            : (fam.baseRole === 'woodInner' ? f.inner : f.color);
+          mat.color.setHex(baseHex);
+          mat.emissive.setHex(0x000000);
+          mat.emissiveIntensity = 0;
+        }
+        mat.needsUpdate = true;
+      });
+      // Sincronizar clones en Rayos X por elemento
+      xrayObjects.forEach((obj) => {
+        obj.traverse((child) => {
+          if (!child.isMesh || !child.userData.origMaterial) return;
+          const orig = child.userData.origMaterial;
+          const famEntry = Object.values(familyMaterials).find((m) => m === orig);
+          if (famEntry) {
+            child.material.color.copy(famEntry.color);
+          }
+        });
+      });
+    }
 
     // --- HABITACIÓN DE REFERENCIA (PARED DE 3.00 m DE MURO A MURO) ---
     const roomMeshes = [];
@@ -1592,7 +1838,7 @@
       }
     }
 
-    function addSlidingMirrorDoor(parent, baseX, zPos, travelX, label = 'Nave Espejo') {
+    function addSlidingMirrorDoor(parent, baseX, zPos, travelX, label = 'Nave Espejo', guideFromTop = 0.032) {
       const doorGroup = tagSelectable(new THREE.Group(), label);
       // Ruedas apoyadas directo sobre el riel de piso (y = 0.012 + DOOR_H/2)
       doorGroup.position.set(baseX, 0.012 + DOOR_H / 2, zPos);
@@ -1627,8 +1873,9 @@
         doorGroup.add(wheel);
       });
 
+      // Soportes superiores D-52 (a 32 mm del tope en 2.40 m, o a ~175 mm cuando la tapa queda a 2.19 m y sobra espejo arriba)
       [-DOOR_W / 2 + 0.064, DOOR_W / 2 - 0.064].forEach((gx) => {
-        addBox(doorGroup, 0.044, 0.036, 0.011, gx, DOOR_H / 2 - 0.032 + 0.016, backFaceZ - 0.0055, materials.d52Guide, false);
+        addBox(doorGroup, 0.044, 0.036, 0.011, gx, DOOR_H / 2 - guideFromTop + 0.016, backFaceZ - 0.0055, materials.d52Guide, false);
       });
 
       parent.add(doorGroup);
@@ -1812,9 +2059,11 @@
       const rackW = ROOM_W - TOTAL_W; // 0.52 m a la derecha
       const closetCenterX = xLeft + TOTAL_W / 2; // -0.26
 
-      // Perchero de 52 cm en el espacio libre derecho para las 3 propuestas
-      addCoatRackZone(closetGroup, xClosetRight, rackW);
-      dimMarkers.push({ pos: new THREE.Vector3(xClosetRight + rackW / 2, 1.38, DEPTH / 2 + 0.04), text: 'Perchero 52 cm' });
+      // Perchero de 52 cm en el espacio libre derecho (en Diseño 4 usa tus 2 Tapa cobijero 76×43 cm)
+      if (id !== 4) {
+        addCoatRackZone(closetGroup, xClosetRight, rackW);
+        dimMarkers.push({ pos: new THREE.Vector3(xClosetRight + rackW / 2, 1.38, DEPTH / 2 + 0.04), text: 'Perchero 52 cm' });
+      }
 
       if (id === 1) {
         // DISEÑO 1: Espejos Izq. (176 cm, riel directo al piso) + Torre 72 LED Der. · Prof. recomendada 60 cm
@@ -1926,8 +2175,233 @@
         dimMarkers.push({ pos: new THREE.Vector3(leftX, 1.25, DEPTH / 2 + 0.08), text: isOutside ? 'Nave 88 cm (por fuera)' : 'Nave 88 cm' });
         dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, 0.70, DEPTH / 2 + 0.08), text: 'Centro 72 cm (LED)' });
         dimMarkers.push({ pos: new THREE.Vector3(rightX, 1.25, DEPTH / 2 + 0.08), text: isOutside ? 'Nave 88 cm (por fuera)' : 'Nave 88 cm' });
+      } else if (id === 4) {
+        // DISEÑO 4: REUTILIZACIÓN TOTAL DE TUS 11 FAMILIAS DE TABLAS (Prof. 45 cm · Esqueleto 2.19 m + Espejos 2.35 m)
+        const skelBaseY = 0.07;          // 4 patas de elefante de 7 cm
+        const latH = 2.12;               // 2 Laterales de 45×212 cm
+        const skelTopY = skelBaseY + latH; // 2.19 m
+        const roofTopY = skelTopY + BOARD_T; // 2.208 m (tapa superior Techo 45.2×147)
+        const centerInnerW = 0.71;       // Exacto para Piso 71×45 cm!
+        const xDivL = closetCenterX - centerInnerW / 2 - BOARD_T / 2; // -0.624
+        const xDivR = closetCenterX + centerInnerW / 2 + BOARD_T / 2; // +0.104
+
+        // Helper para puertas batientes con material de familia específico
+        const addFamDoorLeaf = (xPivot, yBottom, w, h, dir, mat, label) => {
+          const piv = tagSelectable(new THREE.Group(), label);
+          piv.position.set(xPivot, yBottom + h / 2, DEPTH / 2 - 0.010);
+          const sign = dir === -1 ? 1 : -1;
+          addBox(piv, w, h - 0.005, 0.018, sign * (w / 2), 0, 0, mat);
+          addBox(piv, 0.015, Math.min(0.13, h * 0.35), 0.006, sign * (w - 0.03), 0, 0.01, materials.aluFrame, false);
+          closetGroup.add(piv);
+          hingedPivots.push({ pivot: piv, dir, axis: 'y' });
+        };
+
+        // 1) PATAS DE ELEFANTE 7 cm × 4 (bajo el esqueleto central)
+        const pataGeo = new THREE.CylinderGeometry(0.026, 0.032, skelBaseY, 16);
+        [
+          [xDivL + 0.02, -DEPTH / 2 + 0.07],
+          [xDivL + 0.02, DEPTH / 2 - 0.09],
+          [xDivR - 0.02, -DEPTH / 2 + 0.07],
+          [xDivR - 0.02, DEPTH / 2 - 0.09]
+        ].forEach(([px, pz], idx) => {
+          const pata = new THREE.Mesh(pataGeo, familyMaterials.patas);
+          pata.position.set(px, skelBaseY / 2, pz);
+          pata.castShadow = true;
+          pata.receiveShadow = true;
+          tagSelectable(pata, `Pata de elefante 7 cm (#${idx + 1})`);
+          closetGroup.add(pata);
+        });
+
+        // 2) LATERALES 45×212 cm × 2 (con hueco de mesa modelado a altura 0.72–0.84 m)
+        const addLateral212 = (xPos, sideName) => {
+          const g = tagSelectable(new THREE.Group(), `Lateral 45×212 cm (${sideName}, c/hueco)`);
+          const dFull = DEPTH - 0.014;
+          const zFull = -DEPTH / 2 + dFull / 2;
+          // Tramo inferior (0.07 a 0.72 m)
+          addBox(g, BOARD_T, 0.65, dFull, xPos, skelBaseY + 0.325, zFull, familyMaterials.laterales);
+          // Puente trasero junto al hueco de mesa (0.72 a 0.84 m)
+          addBox(g, BOARD_T, 0.12, dFull * 0.45, xPos, skelBaseY + 0.71, -DEPTH / 2 + (dFull * 0.45) / 2, familyMaterials.laterales);
+          // Tramo superior (0.84 a 2.19 m)
+          addBox(g, BOARD_T, 1.35, dFull, xPos, skelBaseY + 0.77 + 0.675, zFull, familyMaterials.laterales);
+          closetGroup.add(g);
+        };
+        addLateral212(xDivL, 'Izq. torre');
+        addLateral212(xDivR, 'Der. torre');
+
+        // 3) TECHO 45.2×147 cm × 2 (corrido a y = 2.19 m: 147 + 147 = 294 cm sin cortes!)
+        addBox(closetGroup, 1.47, BOARD_T, DEPTH, xLeft + 1.47 / 2, skelTopY + BOARD_T / 2, 0, familyMaterials.techo, true, 'Techo 45.2×147 cm (#1 Izq.)');
+        addBox(closetGroup, 1.47, BOARD_T, DEPTH, xLeft + 1.47 + 1.47 / 2, skelTopY + BOARD_T / 2, 0, familyMaterials.techo, true, 'Techo 45.2×147 cm (#2 Der. + Perchero)');
+
+        // 4) PISO 71×45 cm × 8:
+        //    - 5 uds en la torre central (base, 2 entrepaños internos, piso nicho LED, techo nicho LED)
+        const towerShelfD = DEPTH - 0.022;
+        const towerShelfZ = -DEPTH / 2 + towerShelfD / 2;
+        [
+          { y: skelBaseY + BOARD_T / 2, label: 'Piso 71×45 (#1 Base torre)' },
+          { y: 0.48, label: 'Piso 71×45 (#2 Entrepaño torre)' },
+          { y: 0.90, label: 'Piso 71×45 (#3 Entrepaño torre)' },
+          { y: 1.309, label: 'Piso 71×45 (#4 Base nicho LED)' },
+          { y: 1.70, label: 'Piso 71×45 (#5 Techo nicho / maletero)' }
+        ].forEach(({ y, label }) => {
+          addBox(closetGroup, centerInnerW, BOARD_T, towerShelfD, closetCenterX, y, towerShelfZ, familyMaterials.piso, true, label);
+        });
+
+        // Tira LED cálida en el nicho central (y = 1.31 a 1.70 m)
+        addBox(closetGroup, centerInnerW - 0.04, 0.014, 0.025, closetCenterX, 1.68, -DEPTH / 2 + 0.03, materials.led, false, 'Tira LED nicho');
+        const nicheLight = new THREE.PointLight(0xffb86c, 1.35, 2.2);
+        nicheLight.position.set(closetCenterX, 1.52, 0.10);
+        closetGroup.add(nicheLight);
+
+        // 5) PUERTAS 36×123 cm (2 de 4 uds) — Puertas inferiores torre central (y = 0.07 a 1.30 m)
+        addFamDoorLeaf(closetCenterX - 0.362, skelBaseY, 0.358, 1.23, -1, familyMaterials.puertas123, 'Puerta 36×123 cm (#1 Izq.)');
+        addFamDoorLeaf(closetCenterX + 0.362, skelBaseY, 0.358, 1.23, 1, familyMaterials.puertas123, 'Puerta 36×123 cm (#2 Der.)');
+
+        // 6) PUERTAS 36.5×49 cm (2 de 4 uds) — Maletero superior torre central (y = 1.70 a 2.19 m = 49 cm exactos!)
+        addFamDoorLeaf(closetCenterX - 0.367, 1.70, 0.363, 0.49, -1, familyMaterials.puertas49, 'Puerta 36.5×49 cm (#1 Maletero izq.)');
+        addFamDoorLeaf(closetCenterX + 0.367, 1.70, 0.363, 0.49, 1, familyMaterials.puertas49, 'Puerta 36.5×49 cm (#2 Maletero der.)');
+
+        // 7) LATERAL DERECHO (x = +0.98, altura 2.19 m):
+        //    - Tramo inferior (68 cm): Piso 71×45 (#6 recortado 3 cm)
+        //    - Tramo superior (151 cm): COBIJERO 45×151 cm (#1 exacto sin corte!)
+        const rightLatX = xClosetRight - BOARD_T / 2;
+        addBox(closetGroup, BOARD_T, 0.68, DEPTH, rightLatX, 0.34, 0, familyMaterials.piso, true, 'Piso 71×45 (#6 Base lateral der. 68 cm)');
+        addBox(closetGroup, BOARD_T, 1.51, DEPTH, rightLatX, 0.68 + 1.51 / 2, 0, familyMaterials.cobijero, true, 'Cobijero 45×151 cm (Lateral der. sup.)');
+
+        // 8) ZONA IZQUIERDA (86.7 cm): Zapatero/Baúl bajo con 2× Piso 71×45 (#7 y #8) + 2× PUERTICAS 41.5×36.5 cm + Colgadero arriba
+        const boxLeftX = xLeft + 0.71 / 2; // Pegado a pared izquierda
+        addBox(closetGroup, 0.71, BOARD_T, towerShelfD, boxLeftX, 0.015, towerShelfZ, familyMaterials.piso, true, 'Piso 71×45 (#7 Base zapatero izq.)');
+        addBox(closetGroup, 0.71, BOARD_T, towerShelfD, boxLeftX, 0.435, towerShelfZ, familyMaterials.piso, true, 'Piso 71×45 (#8 Tapa zapatero izq.)');
+        // Pequeño apoyo vertical derecho del baúl (recorte de 42 cm)
+        addBox(closetGroup, BOARD_T, 0.42, towerShelfD, xLeft + 0.71 + BOARD_T / 2, 0.225, towerShelfZ, materials.woodInner, true, 'Apoyo lateral baúl (42 cm)');
+        // 2 Puerticas 41.5×36.5 cm cerrando el baúl bajo (73 cm × 41.5 cm)
+        addFamDoorLeaf(xLeft + 0.004, 0.015, 0.363, 0.415, -1, familyMaterials.puerticas, 'Puertica 41.5×36.5 cm (#1 Izq.)');
+        addFamDoorLeaf(xLeft + 0.734, 0.015, 0.363, 0.415, 1, familyMaterials.puerticas, 'Puertica 41.5×36.5 cm (#2 Der.)');
+
+        // Tubo y ropa colgada en zona izquierda (ganchos 43 cm, de 0.45 m a 2.19 m!)
+        const leftZoneW = (xDivL - BOARD_T / 2) - xLeft;
+        const leftRodX = xLeft + leftZoneW / 2;
+        const hangZ = -DEPTH / 2 + 0.215;
+        const rodL = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, leftZoneW - 0.02, 14), materials.rod);
+        rodL.rotation.z = Math.PI / 2;
+        rodL.position.set(leftRodX, 2.02, hangZ);
+        tagSelectable(rodL, 'Tubo colgadero izquierdo');
+        closetGroup.add(rodL);
+
+        const clothesL = tagSelectable(new THREE.Group(), 'Ropa colgada izquierda (43 cm)');
+        const palL = [0x475569, 0x64748b, 0x334155, 0x94a3b8, 0x1e293b];
+        for (let i = 0; i < 7; i++) {
+          const cx = xLeft + 0.08 + ((leftZoneW - 0.16) / 7) * (i + 0.5);
+          const g = new THREE.Mesh(
+            new THREE.BoxGeometry(0.034, 0.96, 0.42),
+            new THREE.MeshStandardMaterial({ color: palL[i % palL.length], roughness: 0.85 })
+          );
+          g.position.set(cx, 2.02 - 0.48 - 0.04, hangZ);
+          g.castShadow = true;
+          clothesL.add(g);
+        }
+        closetGroup.add(clothesL);
+
+        // 9) ZONA DERECHA (84.9 cm): INTERNA 45×99 cm (vertical) + 4× LÁMINAS 45×35 cm + 2× PUERTAS 36.5×49 cm (#3 y #4) + Colgadero
+        const colW35 = 0.35;
+        const xColRightEdge = xClosetRight - BOARD_T; // +0.962
+        const xCol35Center = xColRightEdge - colW35 / 2; // +0.787
+        const xInterna99 = xColRightEdge - colW35 - BOARD_T / 2; // +0.603
+        const colShelfD = DEPTH - 0.022;
+        const colShelfZ = -DEPTH / 2 + colShelfD / 2;
+
+        // Interna 45×99 cm vertical
+        addBox(closetGroup, BOARD_T, 0.99, colShelfD, xInterna99, 0.495, colShelfZ, familyMaterials.interna99, true, 'Interna 45×99 cm (Divisor columna 35 cm)');
+
+        // 4 Láminas internas 45×35 cm horizontales exactas (sin cortes!)
+        [0.015, 0.34, 0.66, 0.981].forEach((sy, idx) => {
+          addBox(closetGroup, colW35, BOARD_T, colShelfD, xCol35Center, sy, colShelfZ, familyMaterials.laminas35, true, `Lámina interna 45×35 cm (#${idx + 1})`);
+        });
+
+        // Otras 2 Puertas 36.5×49 cm apiladas (49 + 49 = 98 cm sobre la columna de 99 cm!)
+        addFamDoorLeaf(xColRightEdge, 0.01, 0.365, 0.49, 1, familyMaterials.puertas49, 'Puerta 36.5×49 cm (#3 Columna inf.)');
+        addFamDoorLeaf(xColRightEdge, 0.502, 0.365, 0.49, 1, familyMaterials.puertas49, 'Puerta 36.5×49 cm (#4 Columna sup.)');
+
+        // Tubo y ropa colgada en zona derecha (y = 2.02 m, cubre todo el ancho derecho sobre la columna de 99 cm)
+        const rightZoneStart = xDivR + BOARD_T / 2;
+        const rightZoneW = xColRightEdge - rightZoneStart;
+        const rightRodX = rightZoneStart + rightZoneW / 2;
+        const rodR = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, rightZoneW - 0.02, 14), materials.rod);
+        rodR.rotation.z = Math.PI / 2;
+        rodR.position.set(rightRodX, 2.02, hangZ);
+        tagSelectable(rodR, 'Tubo colgadero derecho');
+        closetGroup.add(rodR);
+
+        const clothesR = tagSelectable(new THREE.Group(), 'Ropa colgada derecha (43 cm)');
+        for (let i = 0; i < 6; i++) {
+          const cx = rightZoneStart + 0.08 + ((rightZoneW - 0.16) / 6) * (i + 0.5);
+          const gH = cx > xInterna99 ? 0.78 : 1.05; // Más corta sobre la columna de 99 cm, larga al lado izquierdo
+          const g = new THREE.Mesh(
+            new THREE.BoxGeometry(0.034, gH, 0.42),
+            new THREE.MeshStandardMaterial({ color: palL[(i + 2) % palL.length], roughness: 0.85 })
+          );
+          g.position.set(cx, 2.02 - gH / 2 - 0.04, hangZ);
+          g.castShadow = true;
+          clothesR.add(g);
+        }
+        closetGroup.add(clothesR);
+
+        // 10) PERCHERO 52 cm A LA DERECHA usando tus 2× TAPA COBIJERO 76×43 cm en vertical (152×43 cm sin cortes!)
+        const rackCenterX = xClosetRight + rackW / 2;
+        const backZ = -DEPTH / 2;
+        addBox(closetGroup, 0.43, 0.76, BOARD_T, rackCenterX, 0.50 + 0.38, backZ + BOARD_T / 2, familyMaterials.tapaCobijero, true, 'Tapa cobijero 76×43 cm (#1 Perchero inf.)');
+        addBox(closetGroup, 0.43, 0.76, BOARD_T, rackCenterX, 1.26 + 0.38, backZ + BOARD_T / 2, familyMaterials.tapaCobijero, true, 'Tapa cobijero 76×43 cm (#2 Perchero sup.)');
+
+        // Perchas, bolsos y banco del perchero
+        const hooksG = tagSelectable(new THREE.Group(), 'Ganchos y bolsos perchero');
+        const addRackRow = (yBar, xs) => {
+          addBox(hooksG, 0.41, 0.032, 0.015, rackCenterX, yBar, backZ + 0.026, materials.aluFrame, false);
+          xs.forEach((hx) => {
+            const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.009, 0.07, 12), materials.aluFrame);
+            peg.rotation.x = Math.PI / 2;
+            peg.position.set(hx, yBar, backZ + 0.065);
+            hooksG.add(peg);
+            const tip = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 10), materials.rod);
+            tip.position.set(hx, yBar, backZ + 0.102);
+            hooksG.add(tip);
+          });
+        };
+        const uXs = [rackCenterX - 0.14, rackCenterX, rackCenterX + 0.14];
+        const lXs = [rackCenterX - 0.09, rackCenterX + 0.09];
+        addRackRow(1.68, uXs);
+        addRackRow(1.18, lXs);
+        const toteMat = new THREE.MeshStandardMaterial({ color: 0x9a6b49, roughness: 0.78 });
+        addBox(hooksG, 0.17, 0.21, 0.075, uXs[0], 1.44, backZ + 0.09, toteMat);
+        addBox(hooksG, 0.14, 0.48, 0.065, uXs[2], 1.40, backZ + 0.09, new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.88 }));
+        closetGroup.add(hooksG);
+
+        const benchG = tagSelectable(new THREE.Group(), 'Banco / zapatera perchero');
+        const benchZ = backZ + 0.18;
+        addBox(benchG, rackW - 0.06, 0.026, 0.34, rackCenterX, 0.42, benchZ, materials.wood);
+        addBox(benchG, 0.022, 0.41, 0.32, rackCenterX - (rackW - 0.06) / 2 + 0.014, 0.205, benchZ, materials.aluFrame);
+        addBox(benchG, 0.022, 0.41, 0.32, rackCenterX + (rackW - 0.06) / 2 - 0.014, 0.205, benchZ, materials.aluFrame);
+        closetGroup.add(benchG);
+
+        // 11) RIEL ÚNICO D-52 POR FUERA EN PISO Y BAJO EL TECHO A 2.19 m (Espejos de 2.35 m sobresalen +15 cm arriba!)
+        const railSpanW = TOTAL_W - BOARD_T;
+        addRails(closetGroup, xLeft + railSpanW / 2, railSpanW, roofTopY, true, true);
+
+        const zDoorOutside = DEPTH / 2 + 0.005 + D52_E / 2;
+        const d1Base = xLeft + DOOR_W / 2 + 0.003;
+        const d2Base = xClosetRight - DOOR_W / 2;
+        // La guía superior en la cara trasera del espejo baja ~17.5 cm desde el borde superior para enganchar en el riel a 2.19 m
+        addSlidingMirrorDoor(closetGroup, d1Base, zDoorOutside, 0.70, 'Nave Espejo 1 (2.35 m · sobra +15 cm arriba)', 0.175);
+        addSlidingMirrorDoor(closetGroup, d2Base, zDoorOutside, -0.70, 'Nave Espejo 2 (2.35 m · sobra +15 cm arriba)', 0.175);
+
+        dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, 2.48, DEPTH / 2 + 0.04), text: 'Espejos 2.35 m (sobran +15 cm sobre techo 2.21 m)' });
+        dimMarkers.push({ pos: new THREE.Vector3(xLeft + 0.43, 1.15, DEPTH / 2 + 0.08), text: 'Izq: Baúl 71×41.5 + Colgadero' });
+        dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, 1.50, DEPTH / 2 + 0.08), text: 'Torre 71 cm (Patas 7 + Lat 212)' });
+        dimMarkers.push({ pos: new THREE.Vector3(xCol35Center, 0.65, DEPTH / 2 + 0.08), text: 'Der: Col. 35×99 + 4×Lám + 2×Pta 49' });
+        dimMarkers.push({ pos: new THREE.Vector3(rackCenterX, 1.38, DEPTH / 2 + 0.04), text: 'Perchero (2×Tapa 76×43)' });
+
+        syncFamilyMaterialColors();
       }
 
+      syncFamilyPanelVisibility();
       applyDoorTransforms();
       applyXray();
       updateInfoCard();
@@ -1961,6 +2435,7 @@
       materials.doorPanel.color.setHex(f.color);
       materials.woodInner.color.setHex(f.inner);
       materials.doorBack.color.setHex(f.inner);
+      syncFamilyMaterialColors();
       // Actualiza también colores de clones en Rayos X por elemento
       xrayObjects.forEach((obj) => {
         obj.traverse((child) => {
@@ -2555,6 +3030,16 @@
       materials.doorPanel.emissive.setHex(on ? 0x0ea5e9 : 0x000000);
       materials.doorPanel.emissiveIntensity = on ? 0.20 : 0;
 
+      // Puertas del Diseño 4 también responden a Rayos X global
+      ['puertas123', 'puertas49', 'puerticas'].forEach((fid) => {
+        const m = familyMaterials[fid];
+        if (!m) return;
+        m.transparent = on;
+        m.opacity = on ? 0.34 : 1.0;
+        m.depthWrite = !on;
+        m.needsUpdate = true;
+      });
+
       materials.mirror.needsUpdate = true;
       materials.doorBack.needsUpdate = true;
       materials.doorPanel.needsUpdate = true;
@@ -2703,7 +3188,7 @@
 
     // --- UI ---
     const proposalList = document.getElementById('proposal-list');
-    PROPOSALS.forEach((p) => {
+    PROPOSALS.filter((p) => !p.hidden).forEach((p) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'proposal-btn' + (p.id === state.proposal ? ' active' : '');
@@ -2723,6 +3208,71 @@
       });
       proposalList.appendChild(btn);
     });
+
+    // --- PANEL DE PINTADO POR FAMILIA DE TABLAS (DISEÑO 4) ---
+    const familyPanelEl = document.getElementById('family-panel');
+    const familyListEl = document.getElementById('family-list');
+    const btnFamilyPanelTop = document.getElementById('btn-family-panel-top');
+    const btnCloseFamilyPanel = document.getElementById('btn-close-family-panel');
+    const btnPaintAll = document.getElementById('btn-paint-all');
+    const btnPaintNone = document.getElementById('btn-paint-none');
+
+    function renderFamilyButtons() {
+      familyListEl.innerHTML = '';
+      BOARD_FAMILIES.forEach((fam) => {
+        const hex = `#${fam.paintColor.toString(16).padStart(6, '0')}`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'family-item' + (paintedFamilies.has(fam.id) ? ' painted' : '');
+        btn.style.setProperty('--fam-color', hex);
+        btn.dataset.fam = fam.id;
+        btn.innerHTML = `
+          <span class="family-dot" style="background:${hex}"></span>
+          <span class="family-meta">
+            <span class="family-top-row">
+              <span>${fam.name}</span>
+              <span class="family-count">${fam.used}</span>
+            </span>
+            <span class="family-where">${fam.where}</span>
+          </span>
+        `;
+        btn.addEventListener('click', () => {
+          if (paintedFamilies.has(fam.id)) paintedFamilies.delete(fam.id);
+          else paintedFamilies.add(fam.id);
+          syncFamilyMaterialColors();
+          renderFamilyButtons();
+        });
+        familyListEl.appendChild(btn);
+      });
+    }
+
+    function syncFamilyPanelVisibility() {
+      const prop = PROPOSALS.find((p) => p.id === state.proposal);
+      const supported = Boolean(prop && prop.hasBoardFamilies);
+      btnFamilyPanelTop.style.display = supported ? 'inline-block' : 'none';
+      btnFamilyPanelTop.classList.toggle('active', supported && state.familyPanelOpen);
+      familyPanelEl.classList.toggle('open', supported && state.familyPanelOpen);
+    }
+
+    btnFamilyPanelTop.addEventListener('click', () => {
+      state.familyPanelOpen = !state.familyPanelOpen;
+      syncFamilyPanelVisibility();
+    });
+    btnCloseFamilyPanel.addEventListener('click', () => {
+      state.familyPanelOpen = false;
+      syncFamilyPanelVisibility();
+    });
+    btnPaintAll.addEventListener('click', () => {
+      BOARD_FAMILIES.forEach((fam) => paintedFamilies.add(fam.id));
+      syncFamilyMaterialColors();
+      renderFamilyButtons();
+    });
+    btnPaintNone.addEventListener('click', () => {
+      paintedFamilies.clear();
+      syncFamilyMaterialColors();
+      renderFamilyButtons();
+    });
+    renderFamilyButtons();
 
     const swatchList = document.getElementById('swatch-list');
     FINISHES.forEach((f) => {
@@ -2746,7 +3296,7 @@
         document.getElementById('header-subtitle').textContent = p.specs;
       } else {
         document.getElementById('header-title').textContent = 'Clóset 2.48 m + Perchero 52 cm';
-        document.getElementById('header-subtitle').textContent = '3 propuestas · Espejos 88 cm · Puertas 36 × 123 cm';
+        document.getElementById('header-subtitle').textContent = 'Diseños 3 y 4 · Prof. 45 cm · Espejos 88 × 235 cm';
       }
     }
 
