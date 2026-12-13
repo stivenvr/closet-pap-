@@ -953,25 +953,25 @@
       { id: 'graphite', name: 'Grafito', color: 0x3b4048, inner: 0x525862 },
     ];
 
-    // --- 3 PROPUESTAS FINALES (2.48 m A LA IZQ. + 52 cm PERCHERO A LA DER. · ALTO 2.40 m) ---
+    // --- 3 PROPUESTAS FINALES (2.48 m A LA IZQ. SIN RESPALDO NI LATERAL IZQ. + 52 cm PERCHERO) ---
     const PROPOSALS = [
       {
         id: 1,
         depth: 0.60,
         singleRail: false,
         title: '1. Espejos Izq. + Torre 72 LED (60 cm)',
-        short: 'Prof. 60 cm (rec.) · Doble riel · 52 cm útiles para gancho 43 cm',
-        desc: 'Profundidad recomendada de 60 cm con doble riel Ducasse D-52: deja 52 cm libres detrás de los espejos para que los ganchos de 43 cm y mangas cuelguen sin rozar. Espejos a la izquierda (176 cm), torre derecha de 72 cm (2 puertas + nicho LED) y perchero de 52 cm.',
-        specs: 'Prof: 60 cm (52 cm útiles) | Izq: 176 cm espejos | Der: 72 cm + 52 cm perchero'
+        short: 'Prof. 60 cm · Doble riel en piso · 52.5 cm útiles (sin respaldo)',
+        desc: 'Profundidad recomendada de 60 cm sin tabla trasera ni lateral izquierdo (apoya directo contra las paredes). Doble riel D-52 directo al piso: deja 52.5 cm útiles para ganchos de 43 cm. Espejos a la izq. (176 cm), torre derecha de 72 cm (2 puertas + LED) y perchero de 52 cm.',
+        specs: 'Prof: 60 cm (52.5 cm útiles) | Pared izq. y fondo directos | +52 cm perchero'
       },
       {
         id: 2,
         depth: 0.60,
         singleRail: false,
         title: '2. Simétrico + Nicho LED (60 cm)',
-        short: 'Prof. 60 cm (rec.) · Doble riel · 88 + 72 (LED) + 88 cm',
-        desc: 'Diseño simétrico con profundidad recomendada de 60 cm y doble riel D-52: las 2 naves de 88 cm corren sobre el módulo central de 72 cm (2 puertas + LED) y dejan 52 cm útiles para ganchos de 43 cm en ambos colgaderos, más el perchero de 52 cm a la derecha.',
-        specs: 'Prof: 60 cm (52 cm útiles) | Clóset: 88 + 72 LED + 88 cm | +52 cm perchero'
+        short: 'Prof. 60 cm · Doble riel en piso · 52.5 cm útiles (sin respaldo)',
+        desc: 'Diseño simétrico de 60 cm directo contra pared izquierda y pared trasera (sin respaldo ni lateral izq.): las 2 naves de 88 cm corren sobre el centro de 72 cm (2 puertas + LED) dejando 52.5 cm útiles en ambos colgaderos, más el perchero de 52 cm a la derecha.',
+        specs: 'Prof: 60 cm (52.5 cm útiles) | 88 + 72 LED + 88 cm | +52 cm perchero'
       },
       {
         id: 3,
@@ -979,9 +979,9 @@
         singleRail: true,
         outsideMount: true,
         title: '3. Simétrico + Nicho — 1 Riel Por Fuera (45 cm)',
-        short: 'Prof. 45 cm · Riel al borde (puertas por fuera) · ~42.7 cm útiles',
-        desc: 'Reutiliza tus tablas de 45 cm montando ambas puertas espejo sobre EL MISMO RIEL al borde frontal (aleta superior invertida hacia adentro en 0 mm y riel inferior directo al piso). Las puertas quedan "por fuera" (+2.2 cm) y liberan ~42.7 cm útiles dentro del mueble (43.2 cm sin respaldo grueso).',
-        specs: 'Prof: 45 cm · 1 Riel al borde (~42.7 cm útiles) | 88 + 72 LED + 88 | +52 cm perchero'
+        short: 'Prof. 45 cm · Riel al borde · 43.2 cm útiles (gancho 43 cm cabe!)',
+        desc: 'Reutiliza tablas de 45 cm directo contra las paredes (sin tabla trasera ni lateral izquierdo). Ambas puertas espejo van en 1 SOLO RIEL al borde frontal (puertas por fuera +2.2 cm y riel directo al piso): al no llevar respaldo trasero, te quedan 43.2 cm útiles donde el gancho de 43 cm entra recto.',
+        specs: 'Prof: 45 cm · 1 Riel al borde (43.2 cm útiles) | 88 + 72 LED + 88 | +52 cm perchero'
       }
     ];
 
@@ -1266,32 +1266,33 @@
       });
     }
 
-    function addHangingZone(parent, xCenter, width, hasDoubleRod = false, singleRail = false, outsideMount = false) {
-      const innerW = width - BOARD_T;
-      // Sin tabla inferior bajo las puertas corredizas (el riel apoya directo en el piso)
-      // Reserva frontal: ~1.8 cm en montaje "por fuera", ~5.2 cm en 1 riel a ras, ~8.5 cm en doble riel
-      const railReserve = outsideMount ? 0.020 : (singleRail ? 0.052 : 0.085);
-      const shelfD = DEPTH - railReserve - 0.010;
-      const shelfZ = -DEPTH / 2 + 0.012 + shelfD / 2;
-      addBox(parent, innerW, BOARD_T, shelfD, xCenter, 1.98, shelfZ, materials.woodInner, true, 'Entrepaño maletero');
+    function addHangingZone(parent, xCenter, width, hasDoubleRod = false, singleRail = false, outsideMount = false, flushLeftWall = false) {
+      // Si apoya contra la pared izquierda (sin lateral de madera), el entrepaño y el tubo llegan hasta el muro
+      const innerW = flushLeftWall ? (width - BOARD_T / 2) : (width - BOARD_T);
+      const adjX = flushLeftWall ? (xCenter - BOARD_T / 4) : xCenter;
+      // Sin respaldo trasero ni tabla inferior: los entrepaños apoyan directo contra la pared trasera (-DEPTH / 2)
+      const railReserve = outsideMount ? 0.018 : (singleRail ? 0.052 : 0.080);
+      const shelfD = DEPTH - railReserve;
+      const shelfZ = -DEPTH / 2 + shelfD / 2;
+      addBox(parent, innerW, BOARD_T, shelfD, adjX, 1.98, shelfZ, materials.woodInner, true, 'Entrepaño maletero');
 
-      // En 60 cm (doble riel) o 45 cm "por fuera" (~42.7 cm útiles) cabe el gancho real de 43 cm (~42–43 cm)
-      const garmentD = (DEPTH >= 0.55 || outsideMount) ? 0.42 : 0.35;
+      // En 60 cm (52.5 cm útiles) y 45 cm "por fuera" sin respaldo (43.2 cm útiles) cabe el gancho real de 43 cm
+      const garmentD = (DEPTH >= 0.55 || outsideMount) ? 0.43 : 0.35;
 
       const addRodAndClothes = (yRod, count, colors, zoneLabel) => {
         const rod = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.012, 0.012, innerW - 0.02, 14),
+          new THREE.CylinderGeometry(0.012, 0.012, innerW - 0.01, 14),
           materials.rod
         );
         rod.rotation.z = Math.PI / 2;
-        rod.position.set(xCenter, yRod, shelfZ);
+        rod.position.set(adjX, yRod, shelfZ);
         tagSelectable(rod, `Tubo colgadero (${zoneLabel})`);
         parent.add(rod);
 
         const clothesGroup = tagSelectable(new THREE.Group(), `Ropa colgada (${zoneLabel})`);
         const step = (innerW - 0.12) / Math.max(count, 1);
         for (let i = 0; i < count; i++) {
-          const cx = xCenter - (innerW - 0.12) / 2 + step * (i + 0.5);
+          const cx = adjX - (innerW - 0.12) / 2 + step * (i + 0.5);
           const garmentH = hasDoubleRod ? 0.56 : 0.90;
           const gMat = new THREE.MeshStandardMaterial({
             color: colors[i % colors.length],
@@ -1308,11 +1309,11 @@
       const palette = [0x475569, 0x64748b, 0x334155, 0x94a3b8, 0x1e293b];
       if (hasDoubleRod) {
         addRodAndClothes(1.88, 6, palette, 'superior');
-        addBox(parent, innerW, BOARD_T, shelfD - 0.02, xCenter, 1.05, shelfZ - 0.01, materials.woodInner, true, 'Entrepaño divisor');
+        addBox(parent, innerW, BOARD_T, shelfD - 0.015, adjX, 1.05, shelfZ - 0.0075, materials.woodInner, true, 'Entrepaño divisor');
         addRodAndClothes(0.96, 5, [0x1e3a5f, 0x475569, 0x3f3f46, 0x64748b], 'inferior');
       } else {
         addRodAndClothes(1.88, 7, palette, 'largo');
-        addBox(parent, innerW - 0.04, BOARD_T, shelfD - 0.02, xCenter, 0.42, shelfZ - 0.01, materials.woodInner, true, 'Entrepaño inferior');
+        addBox(parent, innerW - 0.03, BOARD_T, shelfD - 0.015, adjX, 0.42, shelfZ - 0.0075, materials.woodInner, true, 'Entrepaño inferior');
       }
     }
 
@@ -1362,8 +1363,9 @@
     function addHingedCabinet(parent, xCenter, width, yBottom, height, doubleDoor = true, zFrontOffset = -0.015) {
       const innerW = width - BOARD_T;
       const zHinge = DEPTH / 2 + zFrontOffset;
-      const shelfD = Math.max(0.24, DEPTH + zFrontOffset - 0.045);
-      const shelfZ = -DEPTH / 2 + 0.018 + shelfD / 2;
+      // Sin respaldo trasero: los entrepaños van directo hasta la pared (-DEPTH / 2)
+      const shelfD = Math.max(0.24, DEPTH + zFrontOffset - 0.024);
+      const shelfZ = -DEPTH / 2 + shelfD / 2;
 
       const shelfCount = height >= 1.1 ? 3 : 1;
       for (let i = 1; i <= shelfCount; i++) {
@@ -1409,8 +1411,9 @@
 
     function addOpenShelves(parent, xCenter, width, yStart, yEnd, count = 3, zFrontOffset = -0.02) {
       const innerW = width - BOARD_T;
-      const shelfD = Math.max(0.24, DEPTH + zFrontOffset - 0.03);
-      const shelfZ = -DEPTH / 2 + 0.018 + shelfD / 2;
+      // Sin respaldo trasero: las repisas apoyan directo contra la pared trasera (-DEPTH / 2)
+      const shelfD = Math.max(0.24, DEPTH + zFrontOffset - 0.012);
+      const shelfZ = -DEPTH / 2 + shelfD / 2;
       for (let i = 1; i <= count; i++) {
         const sy = yStart + ((yEnd - yStart) / (count + 1)) * i;
         addBox(parent, innerW, BOARD_T, shelfD, xCenter, sy, shelfZ, materials.wood, true, 'Repisa superior');
@@ -1430,15 +1433,14 @@
       const w = xRight - xLeft;
       const cx = (xLeft + xRight) / 2;
 
-      addBox(parent, w, height, 0.012, cx, height / 2, -DEPTH / 2 + 0.006, materials.woodInner, false, 'Respaldo trasero');
+      // Sin tabla trasera ni lateral izquierdo: se usan directamente las paredes de la habitación
       addBox(parent, w, BOARD_T, DEPTH, cx, height - BOARD_T / 2, 0, materials.wood, true, 'Tapa superior');
-      addBox(parent, BOARD_T, height, DEPTH, xLeft + BOARD_T / 2, height / 2, 0, materials.wood, true, 'Lateral izquierdo');
       addBox(parent, BOARD_T, height, DEPTH, xRight - BOARD_T / 2, height / 2, 0, materials.wood, true, 'Lateral derecho');
 
       const pw = plinthRight - plinthLeft;
       if (pw > 0.05) {
-        const plinthD = opts.plinthDepth || (DEPTH - 0.06);
-        const plinthZ = opts.plinthZ !== undefined ? opts.plinthZ : -0.01;
+        const plinthD = opts.plinthDepth || (DEPTH - 0.04);
+        const plinthZ = opts.plinthZ !== undefined ? opts.plinthZ : -0.02;
         addBox(parent, pw, plinthH, plinthD, (plinthLeft + plinthRight) / 2, plinthH / 2, plinthZ, materials.wood, true, 'Zócalo inferior');
       }
     }
@@ -1555,14 +1557,15 @@
         });
 
         addBox(closetGroup, BOARD_T, TOTAL_H, DEPTH, xSplit, TOTAL_H / 2, 0, materials.wood, true, 'Divisor principal');
-        addBox(closetGroup, BOARD_T, TOTAL_H - BOARD_T, DEPTH - 0.095, xLeft + DOOR_W, (TOTAL_H - BOARD_T) / 2, -0.042, materials.woodInner, true, 'Divisor interior');
+        addBox(closetGroup, BOARD_T, TOTAL_H - BOARD_T, DEPTH - 0.082, xLeft + DOOR_W, (TOTAL_H - BOARD_T) / 2, -0.041, materials.woodInner, true, 'Divisor interior');
 
-        addHangingZone(closetGroup, xLeft + DOOR_W / 2, DOOR_W, false, false, false);
-        addHangingZone(closetGroup, xLeft + DOOR_W * 1.5, DOOR_W, true, false, false);
+        addHangingZone(closetGroup, xLeft + DOOR_W / 2, DOOR_W, false, false, false, true);
+        addHangingZone(closetGroup, xLeft + DOOR_W * 1.5, DOOR_W, true, false, false, false);
 
-        addRails(closetGroup, xLeft + mirrorZoneW / 2, mirrorZoneW - BOARD_T, TOTAL_H, false, false);
-        const d1Base = xLeft + BOARD_T + DOOR_W / 2 + 0.004;
-        const d2Base = xSplit - BOARD_T / 2 - DOOR_W / 2 - 0.004;
+        // Rieles llegan directo contra la pared izquierda (sin tabla lateral izquierda)
+        addRails(closetGroup, xLeft + (mirrorZoneW - BOARD_T / 2) / 2, mirrorZoneW - BOARD_T / 2, TOTAL_H, false, false);
+        const d1Base = xLeft + DOOR_W / 2 + 0.003;
+        const d2Base = xSplit - BOARD_T / 2 - DOOR_W / 2 - 0.003;
         const travel = d2Base - d1Base;
         addSlidingMirrorDoor(closetGroup, d1Base, zFrontRail, travel, 'Nave Espejo 1 (Izq.)');
         addSlidingMirrorDoor(closetGroup, d2Base, zBackRail, -travel, 'Nave Espejo 2 (Der.)');
@@ -1571,16 +1574,16 @@
         addHingedCabinet(closetGroup, towerX, towerW - BOARD_T, PLINTH_H, HINGE_H, true, -0.015);
 
         const nicheTopY = 1.78;
-        addBox(closetGroup, towerW - BOARD_T * 2, 0.014, 0.025, towerX, nicheTopY - 0.02, -DEPTH / 2 + 0.06, materials.led, false, 'Tira LED nicho');
+        addBox(closetGroup, towerW - BOARD_T * 2, 0.014, 0.025, towerX, nicheTopY - 0.02, -DEPTH / 2 + 0.03, materials.led, false, 'Tira LED nicho');
         const nicheLight = new THREE.PointLight(0xffb86c, 1.35, 2.2);
         nicheLight.position.set(towerX, nicheTopY - 0.18, 0.14);
         closetGroup.add(nicheLight);
 
-        addBox(closetGroup, towerW - BOARD_T, BOARD_T, DEPTH - 0.05, towerX, nicheTopY, -0.015, materials.wood, true, 'Techo nicho LED');
+        addBox(closetGroup, towerW - BOARD_T, BOARD_T, DEPTH - 0.03, towerX, nicheTopY, -0.015, materials.wood, true, 'Techo nicho LED');
         addOpenShelves(closetGroup, towerX, towerW - BOARD_T, nicheTopY, TOTAL_H - BOARD_T, 1, -0.015);
 
-        dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, TOTAL_H + 0.16, 0), text: 'Clóset 2.48 × 2.40 m · Prof. 60 cm (Doble riel en piso)' });
-        dimMarkers.push({ pos: new THREE.Vector3(xLeft + mirrorZoneW / 2, 1.82, DEPTH / 2 + 0.08), text: '2 Naves 176 cm (52 cm útiles)' });
+        dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, TOTAL_H + 0.16, 0), text: 'Clóset 2.48 × 2.40 m · Prof. 60 cm (Sin respaldo/lat. izq.)' });
+        dimMarkers.push({ pos: new THREE.Vector3(xLeft + mirrorZoneW / 2, 1.82, DEPTH / 2 + 0.08), text: '2 Naves 176 cm (52.5 cm útiles)' });
         dimMarkers.push({ pos: new THREE.Vector3(towerX, 0.70, DEPTH / 2 + 0.08), text: 'Torre 72 cm (2 ptas + LED)' });
       } else if (id === 2 || id === 3) {
         // DISEÑO 2 (60 cm · Doble riel en piso) y DISEÑO 3 (45 cm · 1 Solo riel "por fuera" al borde)
@@ -1592,11 +1595,10 @@
         const xDivL = closetCenterX - centerW / 2; // -0.62
         const xDivR = closetCenterX + centerW / 2; // +0.10
 
-        // En Diseño 3 ("por fuera"): el riel está a 2 mm del borde frontal, la puerta queda +22 mm por fuera
-        // y el interior/centro solo retrocede ~20 mm!
-        const centerRecess = isOutside ? -0.022 : -0.077;
-        const divDepth = DEPTH - (isOutside ? 0.024 : 0.095);
-        const divZ = -DEPTH / 2 + 0.012 + divDepth / 2;
+        // Sin respaldo trasero: los divisores y repisas apoyan directo contra la pared trasera (-DEPTH / 2)
+        const centerRecess = isOutside ? -0.020 : -0.077;
+        const divDepth = DEPTH - (isOutside ? 0.018 : 0.085);
+        const divZ = -DEPTH / 2 + divDepth / 2;
 
         // Zócalo SOLO bajo el módulo central de madera (retranqueado detrás de los rieles de piso)
         addOuterShell(closetGroup, {
@@ -1605,21 +1607,21 @@
           height: TOTAL_H,
           plinthLeft: xDivL,
           plinthRight: xDivR,
-          plinthDepth: divDepth - 0.02,
-          plinthZ: divZ - 0.01
+          plinthDepth: divDepth - 0.01,
+          plinthZ: divZ - 0.005
         });
 
         addBox(closetGroup, BOARD_T, TOTAL_H - BOARD_T, divDepth, xDivL, (TOTAL_H - BOARD_T) / 2, divZ, materials.wood, true, 'Divisor central izquierdo');
         addBox(closetGroup, BOARD_T, TOTAL_H - BOARD_T, divDepth, xDivR, (TOTAL_H - BOARD_T) / 2, divZ, materials.wood, true, 'Divisor central derecho');
 
-        addHangingZone(closetGroup, leftX, DOOR_W, false, isSingle, isOutside);
-        addHangingZone(closetGroup, rightX, DOOR_W, true, isSingle, isOutside);
+        addHangingZone(closetGroup, leftX, DOOR_W, false, isSingle, isOutside, true);
+        addHangingZone(closetGroup, rightX, DOOR_W, true, isSingle, isOutside, false);
 
         // Módulo central 72 cm: 2 puertas abajo + nicho LED cálido + repisa superior
         addHingedCabinet(closetGroup, closetCenterX, centerW - BOARD_T, PLINTH_H, HINGE_H, true, centerRecess);
 
         const nicheTopY = 1.78;
-        addBox(closetGroup, centerW - BOARD_T * 2, 0.014, 0.025, closetCenterX, nicheTopY - 0.02, -DEPTH / 2 + 0.06, materials.led, false, 'Tira LED nicho');
+        addBox(closetGroup, centerW - BOARD_T * 2, 0.014, 0.025, closetCenterX, nicheTopY - 0.02, -DEPTH / 2 + 0.03, materials.led, false, 'Tira LED nicho');
         const nicheLight = new THREE.PointLight(0xffb86c, 1.35, 2.2);
         nicheLight.position.set(closetCenterX, nicheTopY - 0.18, 0.10);
         closetGroup.add(nicheLight);
@@ -1627,23 +1629,24 @@
         addBox(closetGroup, centerW - BOARD_T, BOARD_T, divDepth, closetCenterX, nicheTopY, divZ, materials.wood, true, 'Techo nicho LED');
         addOpenShelves(closetGroup, closetCenterX, centerW - BOARD_T, nicheTopY, TOTAL_H - BOARD_T, 1, centerRecess);
 
-        // Rieles corridos directos al piso
-        addRails(closetGroup, closetCenterX, TOTAL_W - BOARD_T * 2, TOTAL_H, isSingle, isOutside);
+        // Rieles corridos directos al piso (desde la pared izquierda hasta el lateral derecho)
+        const railSpanW = TOTAL_W - BOARD_T;
+        addRails(closetGroup, xLeft + railSpanW / 2, railSpanW, TOTAL_H, isSingle, isOutside);
 
         // En Diseño 3 ("por fuera"): la puerta va sobrepuesta (+5 mm cara trasera, +22 mm espejo frente al mueble)
         const zDoorOutside = DEPTH / 2 + 0.005 + D52_E / 2;
         const zDoor1 = isOutside ? zDoorOutside : zFrontRail;
         const zDoor2 = isOutside ? zDoorOutside : (isSingle ? zFrontRail : zBackRail);
 
-        const d1Base = isOutside ? (xLeft + DOOR_W / 2) : (xLeft + BOARD_T + DOOR_W / 2);
+        const d1Base = xLeft + DOOR_W / 2 + 0.003;
         const d2Base = isOutside ? (xClosetRight - DOOR_W / 2) : (xClosetRight - BOARD_T - DOOR_W / 2);
-        const travel = isSingle ? 0.68 : 0.76;
+        const travel = isSingle ? 0.69 : 0.76;
         addSlidingMirrorDoor(closetGroup, d1Base, zDoor1, travel, 'Nave Espejo 1 (Izq.)');
         addSlidingMirrorDoor(closetGroup, d2Base, zDoor2, -travel, 'Nave Espejo 2 (Der.)');
 
         const topLabel = isOutside
-          ? 'Clóset 2.48 × 2.40 m · Prof. 45 cm (1 Riel Por Fuera · ~42.7 cm útiles)'
-          : 'Clóset 2.48 × 2.40 m · Prof. 60 cm (Doble riel en piso)';
+          ? 'Clóset 2.48 × 2.40 m · Prof. 45 cm (1 Riel Por Fuera · 43.2 cm útiles)'
+          : 'Clóset 2.48 × 2.40 m · Prof. 60 cm (Doble riel · 52.5 cm útiles)';
         dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, TOTAL_H + 0.16, 0), text: topLabel });
         dimMarkers.push({ pos: new THREE.Vector3(leftX, 1.25, DEPTH / 2 + 0.08), text: isOutside ? 'Nave 88 cm (por fuera)' : 'Nave 88 cm' });
         dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, 0.70, DEPTH / 2 + 0.08), text: 'Centro 72 cm (LED)' });
@@ -2186,11 +2189,11 @@
       const physicalRailZone = isSingle ? frontHwEnd : rearHwEnd; // 8 mm (por fuera) vs ~65 mm (doble riel)
       const safetyGap = 10;
       const d52TotalZone = physicalRailZone + safetyGap; // 18 mm (por fuera) vs ~75 mm (doble riel)
-      const backBoard = 5;
+      const backBoard = 0; // Sin tabla trasera (pared directa)
       const usableBehindMirrors = D - d52TotalZone - backBoard;
       const slideBehind = getBestSlideCm(usableBehindMirrors);
       const hangerMm = 430;
-      const hangerFits = usableBehindMirrors >= hangerMm - 5; // 425+ mm permite gancho 43 cm (y +30 mm es holgado)
+      const hangerFits = usableBehindMirrors >= hangerMm;
       const hangerComfort = usableBehindMirrors >= hangerMm + 30;
       const hangerDiff = usableBehindMirrors - hangerMm;
 
@@ -2201,12 +2204,12 @@
       document.getElementById('d52-val-e').textContent = `${E} mm`;
       document.getElementById('d52-val-depth').textContent = `${D / 10} cm (${D} mm)`;
       document.getElementById('d52-section-title').textContent = isSingle
-        ? 'Corte Lateral (Perfil) — 1 Riel al borde (aleta invertida hacia adentro, puerta "por fuera" y riel directo al piso)'
-        : 'Corte Lateral (Perfil) — Doble Riel D-52 a ras (riel inferior directo al piso, sin tabla abajo)';
+        ? 'Corte Lateral (Perfil) — 1 Riel al borde (aleta invertida, puerta "por fuera", riel al piso y pared directa atrás)'
+        : 'Corte Lateral (Perfil) — Doble Riel D-52 a ras (riel directo al piso y pared directa atrás)';
       document.getElementById('d52-slide-badge').textContent = hangerComfort
         ? `✅ ${usableBehindMirrors} mm útiles (Gancho 43 cm sobra +${hangerDiff} mm)`
         : (hangerFits
-          ? `✅ ${usableBehindMirrors} mm útiles (Gancho 43 cm entra justo; ${usableBehindMirrors + 5} mm sin respaldo)`
+          ? `✅ ${usableBehindMirrors} mm útiles (Gancho 43 cm cabe recto +${hangerDiff} mm)`
           : `⚠️ ${usableBehindMirrors} mm útiles (Gancho 43 cm: ${hangerDiff} mm)`);
 
       // --- SVG 1: CORTE LATERAL ARRIBA Y ABAJO ---
@@ -2371,7 +2374,7 @@
           <text x="${barX + wBack + wUsable + wSafe + wD52 / 2}" y="47" fill="#fed7aa" font-size="10" font-weight="700" text-anchor="middle">${physicalRailZone} mm</text>
 
           <rect x="${barX + wBack}" y="68" width="${wHanger}" height="18" rx="4" fill="${hangerFits ? 'rgba(34,197,94,0.28)' : 'rgba(239,68,68,0.28)'}" stroke="${hangerFits ? '#22c55e' : '#ef4444'}" stroke-width="1.4" />
-          <text x="${barX + wBack + wHanger / 2}" y="81" fill="${hangerFits ? '#dcfce7' : '#fecaca'}" font-size="10.5" font-weight="700" text-anchor="middle">Gancho estándar: 430 mm (${hangerComfort ? `sobran +${hangerDiff} mm` : (hangerFits ? `entra casi exacto (${usableBehindMirrors + 5} mm sin respaldo)` : `excede ${Math.abs(hangerDiff)} mm`)})</text>
+          <text x="${barX + wBack + wHanger / 2}" y="81" fill="${hangerFits ? '#dcfce7' : '#fecaca'}" font-size="10.5" font-weight="700" text-anchor="middle">Gancho estándar: 430 mm (${hangerComfort ? `sobran +${hangerDiff} mm` : (hangerFits ? `cabe recto (+${hangerDiff} mm · sin respaldo)` : `excede ${Math.abs(hangerDiff)} mm`)})</text>
           <line x1="${barX + wBack + wUsable}" y1="60" x2="${barX + wBack + wUsable}" y2="90" stroke="#38bdf8" stroke-dasharray="3 2" />
 
           <text x="${barX}" y="122" fill="#e2e8f0" font-size="11.5" font-weight="700">2. Módulo de madera SIN riel delante (Diseño 1) — Total: ${D} mm</text>
@@ -2404,19 +2407,19 @@
           <div class="s">Chapa a <strong>17 mm</strong> de base y <strong>70 mm</strong> del borde. Guía sup.: <strong>32 mm</strong> arriba · <strong>64 mm</strong> del borde.</div>
         </div>
         <div class="d52-stat">
-          <div class="k">Espacio útil (${D / 10} cm)</div>
+          <div class="k">Espacio útil (${D / 10} cm · sin respaldo)</div>
           <div class="v accent">${usableBehindMirrors} mm útiles</div>
           <div class="s">${isSingle
-            ? `La puerta sobresale <strong>+${5 + E} mm</strong> por fuera y deja <strong>${usableBehindMirrors} mm</strong> (${usableBehindMirrors + 5} mm sin respaldo) adentro.`
-            : `Sobran <strong>${hangerDiff >= 0 ? `+${hangerDiff}` : hangerDiff} mm</strong> respecto al gancho de 43 cm.`}</div>
+            ? `La puerta sobresale <strong>+${5 + E} mm</strong> por fuera y al ir directo a la pared te deja <strong>${usableBehindMirrors} mm</strong> útiles (gancho 43 cm cabe!).`
+            : `Sin tabla trasera te sobran <strong>${hangerDiff >= 0 ? `+${hangerDiff}` : hangerDiff} mm</strong> respecto al gancho de 43 cm.`}</div>
         </div>
       `;
 
       document.getElementById('d52-note-box').innerHTML = isSingle
-        ? `<strong>¿Por qué funciona el montaje "por fuera" en el Diseño 3?</strong><br>
-           La fórmula <code>E − 10 mm</code> (y <code>E − 6 mm</code> abajo) del video solo sirve para que la puerta quede <strong>a ras</strong> con el borde del mueble manteniendo el plomo de 4 mm entre riel superior e inferior. Al <strong>invertir el riel superior</strong> (aleta atornillada hacia adentro, chapita en el borde a 2 mm) y poner el riel inferior directo al piso en la misma plomada, los tornillos agarran en madera firme (~10 mm adentro) y la puerta queda sobrepuesta <strong>+${5 + E} mm por fuera</strong>, consumiendo solo <strong>8 mm</strong> dentro de tus tablas de 45 cm y dejándote <strong>${usableBehindMirrors} mm útiles</strong> (<strong>${usableBehindMirrors + 5} mm</strong> si va directo contra la pared sin respaldo)!`
-        : `<strong>¿Qué significa <code>E − 10 mm</code> y <code>E − 6 mm</code>?</strong><br>
-           Es una fórmula de <strong>alineación estética a ras</strong> (no de seguridad): como la aleta superior mide ~17 mm y la inferior ~13 mm, esos 4 mm de diferencia mantienen la chapita superior y el lomo inferior en la <em>misma plomada vertical</em> para que la puerta quede 100% derecha y al ras del frente (0 mm). Con riel directo al piso y profundidad recomendada de <strong>60 cm</strong> te quedan <strong>${(usableBehindMirrors / 10).toFixed(1)} cm útiles</strong> para ganchos de 43 cm.`;
+        ? `<strong>Montaje "por fuera" + pared directa atrás (Diseño 3 · 45 cm):</strong><br>
+           La fórmula <code>E − 10 mm</code> (y <code>E − 6 mm</code> abajo) del video solo sirve para que la puerta quede <strong>a ras</strong> manteniendo el plomo de 4 mm. Al <strong>invertir el riel superior</strong> (aleta atornillada hacia adentro, chapita en el borde a 2 mm) y fijar el riel inferior directo al piso a plomo, la puerta queda sobrepuesta <strong>+${5 + E} mm por fuera</strong> y solo invade <strong>8 mm</strong> dentro del mueble. Como <strong>no lleva tabla trasera</strong> (va directo a la pared), recuperas esos 5–12 mm y te quedan <strong>${usableBehindMirrors} mm (${(usableBehindMirrors / 10).toFixed(1)} cm) útiles</strong>: ¡el gancho de 43 cm entra recto!`
+        : `<strong>Pared directa atrás y a la izquierda + riel al piso (${D / 10} cm):</strong><br>
+           Al no llevar tabla trasera ni lateral izquierdo, los entrepaños y tubos se fijan directo al muro (con escuadras o listón de apoyo). Con <strong>${D / 10} cm</strong> y doble riel D-52 a ras (<code>E − 10</code> arriba, <code>E − 6</code> abajo), te quedan <strong>${usableBehindMirrors} mm (${(usableBehindMirrors / 10).toFixed(1)} cm) útiles</strong> para ganchos de 43 cm y chaquetas sin roce.`;
     }
 
     function openD52Modal() {
