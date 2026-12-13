@@ -1387,10 +1387,10 @@
     const BOARD_FAMILIES = [
       { id: 'laterales', name: 'Laterales 45×212 (c/hueco)', used: '2/2', paintColor: 0x3b82f6, baseRole: 'wood', where: 'Paredes laterales de la torre central (sobre patas de 7 cm)' },
       { id: 'patas', name: 'Patas de elefante 7 cm', used: '4/4', paintColor: 0xa855f7, baseRole: 'alu', where: '4 apoyos bajo el esqueleto central (y = 0 a 7 cm)' },
-      { id: 'techo', name: 'Techo 45.2×147 cm', used: '2/2', paintColor: 0x22c55e, baseRole: 'wood', where: 'Tapa corrida a 2.19 m (294 cm sin cortes; porta riel sup.)' },
+      { id: 'techo', name: 'Techo 45.2×147 cm', used: '2/2', paintColor: 0x22c55e, baseRole: 'wood', where: 'Tapa del clóset 248 cm (147 + 101 cm) + recorte 46 cm para apoyo del baúl izq.' },
       { id: 'piso', name: 'Piso 71×45 cm', used: '8/8', paintColor: 0xeab308, baseRole: 'woodInner', where: '5 en torre centro + 2 en baúl izq. + 1 base lateral der.' },
       { id: 'cobijero', name: 'Cobijero 45×151 cm', used: '1/1', paintColor: 0xf97316, baseRole: 'wood', where: 'Tramo superior del lateral derecho (151 + 68 = 219 cm)' },
-      { id: 'tapaCobijero', name: 'Tapa cobijero 76×43 cm', used: '2/2', paintColor: 0xec4899, baseRole: 'wood', where: 'Panel trasero vertical del perchero 52 cm (152×43 cm)' },
+      { id: 'tapaCobijero', name: 'Tapa cobijero 76×43 cm', used: '2/2', paintColor: 0xec4899, baseRole: 'woodInner', where: '2 maleteros superiores internos a 1.76 m (uno en izq. y uno en der., sin cortes)' },
       { id: 'puertas123', name: 'Puertas 36×123 cm', used: '2/4', paintColor: 0xef4444, baseRole: 'door', where: '2 puertas inferiores de torre centro (2 quedan de repuesto)' },
       { id: 'puertas49', name: 'Puertas 36.5×49 cm', used: '4/4', paintColor: 0x14b8a6, baseRole: 'door', where: '2 maletero sup. centro (49 cm) + 2 columna interna der. (98 cm)' },
       { id: 'puerticas', name: 'Puerticas 41.5×36.5 cm', used: '2/2', paintColor: 0x06b6d4, baseRole: 'door', where: 'Cierran el zapatero/baúl bajo (71×41.5 cm) a la izquierda' },
@@ -2059,11 +2059,9 @@
       const rackW = ROOM_W - TOTAL_W; // 0.52 m a la derecha
       const closetCenterX = xLeft + TOTAL_W / 2; // -0.26
 
-      // Perchero de 52 cm en el espacio libre derecho (en Diseño 4 usa tus 2 Tapa cobijero 76×43 cm)
-      if (id !== 4) {
-        addCoatRackZone(closetGroup, xClosetRight, rackW);
-        dimMarkers.push({ pos: new THREE.Vector3(xClosetRight + rackW / 2, 1.38, DEPTH / 2 + 0.04), text: 'Perchero 52 cm' });
-      }
+      // Perchero de 52 cm independiente (se construirá aparte, sin usar tablas reutilizadas del clóset)
+      addCoatRackZone(closetGroup, xClosetRight, rackW);
+      dimMarkers.push({ pos: new THREE.Vector3(xClosetRight + rackW / 2, 1.38, DEPTH / 2 + 0.04), text: 'Perchero 52 cm (aparte)' });
 
       if (id === 1) {
         // DISEÑO 1: Espejos Izq. (176 cm, riel directo al piso) + Torre 72 LED Der. · Prof. recomendada 60 cm
@@ -2228,9 +2226,10 @@
         addLateral212(xDivL, 'Izq. torre');
         addLateral212(xDivR, 'Der. torre');
 
-        // 3) TECHO 45.2×147 cm × 2 (corrido a y = 2.19 m: 147 + 147 = 294 cm sin cortes!)
-        addBox(closetGroup, 1.47, BOARD_T, DEPTH, xLeft + 1.47 / 2, skelTopY + BOARD_T / 2, 0, familyMaterials.techo, true, 'Techo 45.2×147 cm (#1 Izq.)');
-        addBox(closetGroup, 1.47, BOARD_T, DEPTH, xLeft + 1.47 + 1.47 / 2, skelTopY + BOARD_T / 2, 0, familyMaterials.techo, true, 'Techo 45.2×147 cm (#2 Der. + Perchero)');
+        // 3) TECHO 45.2×147 cm × 2 — 100% dentro del clóset de 2.48 m (147 cm + 101 cm = 248 cm; el recorte de 46 cm apoya el baúl izq.)
+        addBox(closetGroup, 1.47, BOARD_T, DEPTH, xLeft + 1.47 / 2, skelTopY + BOARD_T / 2, 0, familyMaterials.techo, true, 'Techo 45.2×147 cm (#1 entera Izq.)');
+        const techo2W = TOTAL_W - 1.47; // 1.01 m (sobra recorte de 46 cm usado en el baúl izq.)
+        addBox(closetGroup, techo2W, BOARD_T, DEPTH, xLeft + 1.47 + techo2W / 2, skelTopY + BOARD_T / 2, 0, familyMaterials.techo, true, 'Techo 45.2×147 cm (#2 cortada a 101 cm)');
 
         // 4) PISO 71×45 cm × 8:
         //    - 5 uds en la torre central (base, 2 entrepaños internos, piso nicho LED, techo nicho LED)
@@ -2267,23 +2266,29 @@
         addBox(closetGroup, BOARD_T, 0.68, DEPTH, rightLatX, 0.34, 0, familyMaterials.piso, true, 'Piso 71×45 (#6 Base lateral der. 68 cm)');
         addBox(closetGroup, BOARD_T, 1.51, DEPTH, rightLatX, 0.68 + 1.51 / 2, 0, familyMaterials.cobijero, true, 'Cobijero 45×151 cm (Lateral der. sup.)');
 
-        // 8) ZONA IZQUIERDA (86.7 cm): Zapatero/Baúl bajo con 2× Piso 71×45 (#7 y #8) + 2× PUERTICAS 41.5×36.5 cm + Colgadero arriba
+        // 8) ZONA IZQUIERDA (86.7 cm): Zapatero/Baúl bajo (2× Piso 71×45 + 2× Puerticas 41.5×36.5) + Maletero (Tapa cobijero #1) + Colgadero
         const boxLeftX = xLeft + 0.71 / 2; // Pegado a pared izquierda
         addBox(closetGroup, 0.71, BOARD_T, towerShelfD, boxLeftX, 0.015, towerShelfZ, familyMaterials.piso, true, 'Piso 71×45 (#7 Base zapatero izq.)');
         addBox(closetGroup, 0.71, BOARD_T, towerShelfD, boxLeftX, 0.435, towerShelfZ, familyMaterials.piso, true, 'Piso 71×45 (#8 Tapa zapatero izq.)');
-        // Pequeño apoyo vertical derecho del baúl (recorte de 42 cm)
-        addBox(closetGroup, BOARD_T, 0.42, towerShelfD, xLeft + 0.71 + BOARD_T / 2, 0.225, towerShelfZ, materials.woodInner, true, 'Apoyo lateral baúl (42 cm)');
+        // Apoyo vertical derecho del baúl aprovechando el recorte sobrante (46 cm) del Techo #2
+        addBox(closetGroup, BOARD_T, 0.42, towerShelfD, xLeft + 0.71 + BOARD_T / 2, 0.225, towerShelfZ, familyMaterials.techo, true, 'Techo #2 (recorte 42 cm · apoyo baúl izq.)');
         // 2 Puerticas 41.5×36.5 cm cerrando el baúl bajo (73 cm × 41.5 cm)
         addFamDoorLeaf(xLeft + 0.004, 0.015, 0.363, 0.415, -1, familyMaterials.puerticas, 'Puertica 41.5×36.5 cm (#1 Izq.)');
         addFamDoorLeaf(xLeft + 0.734, 0.015, 0.363, 0.415, 1, familyMaterials.puerticas, 'Puertica 41.5×36.5 cm (#2 Der.)');
 
-        // Tubo y ropa colgada en zona izquierda (ganchos 43 cm, de 0.45 m a 2.19 m!)
+        // Tapa cobijero 76×43 cm (#1) como maletero superior interno izquierdo (y = 1.76 m, sin cortes!)
+        const upperShelfY = 1.76;
+        const tapaD = 0.43;
+        const tapaZ = -DEPTH / 2 + tapaD / 2;
+        addBox(closetGroup, 0.76, BOARD_T, tapaD, xLeft + 0.76 / 2, upperShelfY, tapaZ, familyMaterials.tapaCobijero, true, 'Tapa cobijero 76×43 cm (#1 Maletero izq.)');
+
+        // Tubo y ropa colgada en zona izquierda debajo del maletero (y = 1.66 m, ganchos 43 cm)
         const leftZoneW = (xDivL - BOARD_T / 2) - xLeft;
         const leftRodX = xLeft + leftZoneW / 2;
         const hangZ = -DEPTH / 2 + 0.215;
         const rodL = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, leftZoneW - 0.02, 14), materials.rod);
         rodL.rotation.z = Math.PI / 2;
-        rodL.position.set(leftRodX, 2.02, hangZ);
+        rodL.position.set(leftRodX, 1.66, hangZ);
         tagSelectable(rodL, 'Tubo colgadero izquierdo');
         closetGroup.add(rodL);
 
@@ -2292,16 +2297,16 @@
         for (let i = 0; i < 7; i++) {
           const cx = xLeft + 0.08 + ((leftZoneW - 0.16) / 7) * (i + 0.5);
           const g = new THREE.Mesh(
-            new THREE.BoxGeometry(0.034, 0.96, 0.42),
+            new THREE.BoxGeometry(0.034, 0.88, 0.42),
             new THREE.MeshStandardMaterial({ color: palL[i % palL.length], roughness: 0.85 })
           );
-          g.position.set(cx, 2.02 - 0.48 - 0.04, hangZ);
+          g.position.set(cx, 1.66 - 0.44 - 0.04, hangZ);
           g.castShadow = true;
           clothesL.add(g);
         }
         closetGroup.add(clothesL);
 
-        // 9) ZONA DERECHA (84.9 cm): INTERNA 45×99 cm (vertical) + 4× LÁMINAS 45×35 cm + 2× PUERTAS 36.5×49 cm (#3 y #4) + Colgadero
+        // 9) ZONA DERECHA (84.9 cm): INTERNA 45×99 + 4× LÁMINAS 45×35 + 2× PUERTAS 36.5×49 + Maletero (Tapa cobijero #2) + Colgadero
         const colW35 = 0.35;
         const xColRightEdge = xClosetRight - BOARD_T; // +0.962
         const xCol35Center = xColRightEdge - colW35 / 2; // +0.787
@@ -2321,67 +2326,34 @@
         addFamDoorLeaf(xColRightEdge, 0.01, 0.365, 0.49, 1, familyMaterials.puertas49, 'Puerta 36.5×49 cm (#3 Columna inf.)');
         addFamDoorLeaf(xColRightEdge, 0.502, 0.365, 0.49, 1, familyMaterials.puertas49, 'Puerta 36.5×49 cm (#4 Columna sup.)');
 
-        // Tubo y ropa colgada en zona derecha (y = 2.02 m, cubre todo el ancho derecho sobre la columna de 99 cm)
+        // Tapa cobijero 76×43 cm (#2) como maletero superior interno derecho (y = 1.76 m, sin cortes!)
+        addBox(closetGroup, 0.76, BOARD_T, tapaD, xColRightEdge - 0.76 / 2, upperShelfY, tapaZ, familyMaterials.tapaCobijero, true, 'Tapa cobijero 76×43 cm (#2 Maletero der.)');
+
+        // Tubo y ropa colgada en zona derecha debajo del maletero (y = 1.66 m)
         const rightZoneStart = xDivR + BOARD_T / 2;
         const rightZoneW = xColRightEdge - rightZoneStart;
         const rightRodX = rightZoneStart + rightZoneW / 2;
         const rodR = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, rightZoneW - 0.02, 14), materials.rod);
         rodR.rotation.z = Math.PI / 2;
-        rodR.position.set(rightRodX, 2.02, hangZ);
+        rodR.position.set(rightRodX, 1.66, hangZ);
         tagSelectable(rodR, 'Tubo colgadero derecho');
         closetGroup.add(rodR);
 
         const clothesR = tagSelectable(new THREE.Group(), 'Ropa colgada derecha (43 cm)');
         for (let i = 0; i < 6; i++) {
           const cx = rightZoneStart + 0.08 + ((rightZoneW - 0.16) / 6) * (i + 0.5);
-          const gH = cx > xInterna99 ? 0.78 : 1.05; // Más corta sobre la columna de 99 cm, larga al lado izquierdo
+          const gH = cx > xInterna99 ? 0.56 : 0.96; // Camisas sobre la columna de 99 cm, prendas largas al lado izq.
           const g = new THREE.Mesh(
             new THREE.BoxGeometry(0.034, gH, 0.42),
             new THREE.MeshStandardMaterial({ color: palL[(i + 2) % palL.length], roughness: 0.85 })
           );
-          g.position.set(cx, 2.02 - gH / 2 - 0.04, hangZ);
+          g.position.set(cx, 1.66 - gH / 2 - 0.04, hangZ);
           g.castShadow = true;
           clothesR.add(g);
         }
         closetGroup.add(clothesR);
 
-        // 10) PERCHERO 52 cm A LA DERECHA usando tus 2× TAPA COBIJERO 76×43 cm en vertical (152×43 cm sin cortes!)
-        const rackCenterX = xClosetRight + rackW / 2;
-        const backZ = -DEPTH / 2;
-        addBox(closetGroup, 0.43, 0.76, BOARD_T, rackCenterX, 0.50 + 0.38, backZ + BOARD_T / 2, familyMaterials.tapaCobijero, true, 'Tapa cobijero 76×43 cm (#1 Perchero inf.)');
-        addBox(closetGroup, 0.43, 0.76, BOARD_T, rackCenterX, 1.26 + 0.38, backZ + BOARD_T / 2, familyMaterials.tapaCobijero, true, 'Tapa cobijero 76×43 cm (#2 Perchero sup.)');
-
-        // Perchas, bolsos y banco del perchero
-        const hooksG = tagSelectable(new THREE.Group(), 'Ganchos y bolsos perchero');
-        const addRackRow = (yBar, xs) => {
-          addBox(hooksG, 0.41, 0.032, 0.015, rackCenterX, yBar, backZ + 0.026, materials.aluFrame, false);
-          xs.forEach((hx) => {
-            const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.009, 0.07, 12), materials.aluFrame);
-            peg.rotation.x = Math.PI / 2;
-            peg.position.set(hx, yBar, backZ + 0.065);
-            hooksG.add(peg);
-            const tip = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 10), materials.rod);
-            tip.position.set(hx, yBar, backZ + 0.102);
-            hooksG.add(tip);
-          });
-        };
-        const uXs = [rackCenterX - 0.14, rackCenterX, rackCenterX + 0.14];
-        const lXs = [rackCenterX - 0.09, rackCenterX + 0.09];
-        addRackRow(1.68, uXs);
-        addRackRow(1.18, lXs);
-        const toteMat = new THREE.MeshStandardMaterial({ color: 0x9a6b49, roughness: 0.78 });
-        addBox(hooksG, 0.17, 0.21, 0.075, uXs[0], 1.44, backZ + 0.09, toteMat);
-        addBox(hooksG, 0.14, 0.48, 0.065, uXs[2], 1.40, backZ + 0.09, new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.88 }));
-        closetGroup.add(hooksG);
-
-        const benchG = tagSelectable(new THREE.Group(), 'Banco / zapatera perchero');
-        const benchZ = backZ + 0.18;
-        addBox(benchG, rackW - 0.06, 0.026, 0.34, rackCenterX, 0.42, benchZ, materials.wood);
-        addBox(benchG, 0.022, 0.41, 0.32, rackCenterX - (rackW - 0.06) / 2 + 0.014, 0.205, benchZ, materials.aluFrame);
-        addBox(benchG, 0.022, 0.41, 0.32, rackCenterX + (rackW - 0.06) / 2 - 0.014, 0.205, benchZ, materials.aluFrame);
-        closetGroup.add(benchG);
-
-        // 11) RIEL ÚNICO D-52 POR FUERA EN PISO Y BAJO EL TECHO A 2.19 m (Espejos de 2.35 m sobresalen +15 cm arriba!)
+        // 10) RIEL ÚNICO D-52 POR FUERA EN PISO Y BAJO EL TECHO A 2.19 m (Espejos de 2.35 m sobresalen +15 cm arriba!)
         const railSpanW = TOTAL_W - BOARD_T;
         addRails(closetGroup, xLeft + railSpanW / 2, railSpanW, roofTopY, true, true);
 
@@ -2393,10 +2365,9 @@
         addSlidingMirrorDoor(closetGroup, d2Base, zDoorOutside, -0.70, 'Nave Espejo 2 (2.35 m · sobra +15 cm arriba)', 0.175);
 
         dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, 2.48, DEPTH / 2 + 0.04), text: 'Espejos 2.35 m (sobran +15 cm sobre techo 2.21 m)' });
-        dimMarkers.push({ pos: new THREE.Vector3(xLeft + 0.43, 1.15, DEPTH / 2 + 0.08), text: 'Izq: Baúl 71×41.5 + Colgadero' });
+        dimMarkers.push({ pos: new THREE.Vector3(xLeft + 0.43, 1.15, DEPTH / 2 + 0.08), text: 'Izq: Baúl + Maletero 76×43' });
         dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, 1.50, DEPTH / 2 + 0.08), text: 'Torre 71 cm (Patas 7 + Lat 212)' });
-        dimMarkers.push({ pos: new THREE.Vector3(xCol35Center, 0.65, DEPTH / 2 + 0.08), text: 'Der: Col. 35×99 + 4×Lám + 2×Pta 49' });
-        dimMarkers.push({ pos: new THREE.Vector3(rackCenterX, 1.38, DEPTH / 2 + 0.04), text: 'Perchero (2×Tapa 76×43)' });
+        dimMarkers.push({ pos: new THREE.Vector3(xCol35Center, 0.65, DEPTH / 2 + 0.08), text: 'Der: Col. 35×99 + Maletero 76×43' });
 
         syncFamilyMaterialColors();
       }
