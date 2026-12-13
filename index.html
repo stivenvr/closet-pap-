@@ -42,12 +42,38 @@
       touch-action: none;
     }
 
-    /* --- PANEL DE CONTROLES (DESKTOP: SIDEBAR IZQUIERDO) --- */
+    /* --- PANEL DE CONTROLES (DESKTOP/TABLET: LATERAL DESPLEGABLE O BARRA INFERIOR) --- */
+    .sidebar-open-fab {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 16px;
+      z-index: 22;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--accent);
+      color: #e0f2fe;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: all 0.18s ease;
+    }
+
+    .sidebar-open-fab:hover {
+      background: var(--accent-soft);
+    }
+
     .sidebar {
       position: fixed;
       top: 16px;
       left: 16px;
-      width: 320px;
+      width: 316px;
       max-height: calc(100dvh - 32px);
       display: flex;
       flex-direction: column;
@@ -62,13 +88,39 @@
     }
 
     .sidebar-header {
-      padding: 14px 16px 10px;
+      padding: 12px 14px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
+    }
+
+    .sidebar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .dock-mode-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .dock-mode-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #e0f2fe;
     }
 
     .sheet-handle {
@@ -80,7 +132,7 @@
     }
 
     h1 {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       letter-spacing: 0.2px;
       white-space: nowrap;
@@ -93,16 +145,21 @@
       color: var(--muted);
       margin-top: 2px;
       line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .drawer-toggle-btn {
-      display: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       background: var(--accent-soft);
       border: 1px solid var(--accent);
       color: #e0f2fe;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
-      padding: 6px 12px;
+      padding: 5px 10px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
@@ -110,10 +167,99 @@
     }
 
     .sidebar-body {
-      padding: 0 16px 16px;
+      padding: 0 14px 14px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
+    }
+
+    /* Desktop / Tablet (> 768px): Lateral colapsable o Barra inferior horizontal */
+    @media (min-width: 769px) {
+      .sidebar.side-collapsed {
+        transform: translateX(calc(-100% - 28px));
+        pointer-events: none;
+      }
+
+      body.side-collapsed .sidebar-open-fab {
+        display: inline-flex;
+      }
+
+      body.dock-bottom .sidebar {
+        top: auto;
+        left: 16px;
+        right: 16px;
+        bottom: 12px;
+        width: auto;
+        max-width: 1280px;
+        margin: 0 auto;
+        max-height: 36dvh;
+        border-radius: 14px;
+      }
+
+      body.dock-bottom .sidebar.collapsed .sidebar-body {
+        display: none;
+      }
+
+      body.dock-bottom .sidebar.collapsed .sidebar-header {
+        border-bottom: none;
+      }
+
+      body.dock-bottom .sidebar-header {
+        padding: 9px 14px;
+        cursor: pointer;
+      }
+
+      body.dock-bottom .sidebar-body {
+        display: grid;
+        grid-template-columns: 1.25fr 1.1fr 1fr;
+        gap: 14px;
+        padding: 10px 14px 12px;
+        align-items: start;
+      }
+
+      body.dock-bottom .sidebar-body .section-title {
+        margin: 0 0 6px;
+      }
+
+      body.dock-bottom .sidebar-body .section-title.mt-sm {
+        margin-top: 8px;
+      }
+
+      body.dock-bottom .proposal-btn {
+        padding: 6px 9px;
+      }
+
+      body.dock-bottom .control-group {
+        margin-bottom: 8px;
+      }
+
+      body.dock-bottom .sel-hint {
+        display: none;
+      }
+
+      body.dock-bottom .info-card {
+        display: none;
+      }
+
+      body.dock-bottom .selection-bar {
+        bottom: calc(min(36dvh, 255px) + 22px);
+      }
+
+      body.dock-bottom.bottom-collapsed .selection-bar {
+        bottom: 72px;
+      }
+    }
+
+    @media (min-width: 769px) and (max-width: 1040px) {
+      body.dock-bottom .sidebar-body {
+        grid-template-columns: 1fr 1fr;
+      }
+      body.dock-bottom .panel-col-span {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
     }
 
     .sidebar-body::-webkit-scrollbar {
@@ -732,6 +878,11 @@
         gap: 4px;
       }
 
+      .dock-mode-btn,
+      .sidebar-open-fab {
+        display: none !important;
+      }
+
       .sidebar-body {
         padding: 0 14px 18px;
       }
@@ -778,6 +929,8 @@
     <button class="cam-btn d52-highlight" id="btn-open-d52-top" type="button">Corte D-52</button>
   </div>
 
+  <button class="sidebar-open-fab" id="btn-open-sidebar" type="button" title="Mostrar controles">☰ Controles</button>
+
   <aside class="sidebar" id="sidebar">
     <div class="sheet-handle" id="sheet-handle"></div>
     <div class="sidebar-header" id="sidebar-header">
@@ -787,50 +940,62 @@
           3 propuestas · Espejos 88 cm · Puertas 36 × 123 cm
         </p>
       </div>
-      <button class="drawer-toggle-btn" id="btn-drawer-toggle" type="button">Controles ▲</button>
+      <div class="sidebar-actions">
+        <button class="dock-mode-btn" id="btn-dock-mode" type="button" title="Cambiar entre barra lateral o inferior">⬇ Abajo</button>
+        <button class="drawer-toggle-btn" id="btn-drawer-toggle" type="button">◀</button>
+      </div>
     </div>
 
     <div class="sidebar-body">
-      <div class="section-title">Propuestas de Diseño</div>
-      <div class="proposal-list" id="proposal-list"></div>
+      <div class="panel-col">
+        <div class="section-title">Propuestas de Diseño</div>
+        <div class="proposal-list" id="proposal-list"></div>
+      </div>
 
-      <div class="section-title">Movimiento de Puertas</div>
-      <div class="control-group">
-        <div class="control-header">
-          <span>Nave Espejo 1 (Izq.)</span>
-          <span id="val-door1">0%</span>
+      <div class="panel-col">
+        <div class="section-title">Movimiento de Puertas</div>
+        <div class="control-group">
+          <div class="control-header">
+            <span>Nave Espejo 1 (Izq.)</span>
+            <span id="val-door1">0%</span>
+          </div>
+          <input type="range" id="slider-door1" min="0" max="100" value="0" />
         </div>
-        <input type="range" id="slider-door1" min="0" max="100" value="0" />
-      </div>
 
-      <div class="control-group">
-        <div class="control-header">
-          <span>Nave Espejo 2 (Der.)</span>
-          <span id="val-door2">0%</span>
+        <div class="control-group">
+          <div class="control-header">
+            <span>Nave Espejo 2 (Der.)</span>
+            <span id="val-door2">0%</span>
+          </div>
+          <input type="range" id="slider-door2" min="0" max="100" value="0" />
         </div>
-        <input type="range" id="slider-door2" min="0" max="100" value="0" />
-      </div>
 
-      <div class="control-group">
-        <div class="control-header">
-          <span>Puertas 36×123 cm (2 uds)</span>
-          <span id="val-hinge">0°</span>
+        <div class="control-group">
+          <div class="control-header">
+            <span>Puertas 36×123 cm (2 uds)</span>
+            <span id="val-hinge">0°</span>
+          </div>
+          <input type="range" id="slider-hinge" min="0" max="105" value="0" />
         </div>
-        <input type="range" id="slider-hinge" min="0" max="105" value="0" />
       </div>
 
-      <div class="section-title">Acabado de Madera</div>
-      <div class="swatches" id="swatch-list"></div>
-
-      <div class="section-title">Visualización</div>
-      <div class="toggles">
-        <button class="toggle-btn" id="btn-xray" type="button">Rayos X: OFF</button>
-        <button class="toggle-btn active" id="btn-dims" type="button">Cotas 3D: ON</button>
-        <button class="toggle-btn full-span" id="btn-open-d52" type="button">📐 Ver Corte Rieles Ducasse D-52</button>
+      <div class="panel-col panel-col-span">
+        <div>
+          <div class="section-title">Acabado de Madera</div>
+          <div class="swatches" id="swatch-list"></div>
+        </div>
+        <div>
+          <div class="section-title mt-sm">Visualización</div>
+          <div class="toggles">
+            <button class="toggle-btn" id="btn-xray" type="button">Rayos X: OFF</button>
+            <button class="toggle-btn active" id="btn-dims" type="button">Cotas 3D: ON</button>
+            <button class="toggle-btn full-span" id="btn-open-d52" type="button">📐 Ver Corte Rieles Ducasse D-52</button>
+          </div>
+          <p class="sel-hint">
+            💡 Haz clic en cualquier pieza 3D para ocultarla, ponerla en Rayos X o enfocarla (doble clic para acercarte).
+          </p>
+        </div>
       </div>
-      <p class="sel-hint">
-        💡 Haz clic en cualquier pieza 3D para ocultarla, ponerla en Rayos X o enfocarla (doble clic para acercarte).
-      </p>
     </div>
   </aside>
 
@@ -987,6 +1152,13 @@
 
     // --- ESTADO ---
     const isMobileViewport = () => window.innerWidth <= 768;
+    const isTabletViewport = () => window.innerWidth > 768 && window.innerWidth <= 1120;
+
+    let savedDockMode = 'side';
+    try {
+      const stored = localStorage.getItem('closetDockMode');
+      if (stored === 'bottom' || stored === 'side') savedDockMode = stored;
+    } catch {}
 
     const state = {
       proposal: 1,
@@ -996,7 +1168,8 @@
       hingeAngle: 0,
       xray: false,
       showDims: true,
-      drawerCollapsed: isMobileViewport()
+      dockMode: savedDockMode, // 'side' (lateral desplegable) o 'bottom' (barra inferior)
+      drawerCollapsed: isMobileViewport() || isTabletViewport()
     };
 
     // --- ESCENA THREE.JS ---
@@ -1979,7 +2152,10 @@
       const heightHalf = h / 2;
       const padX = 48;
       const padTop = 58;
-      const padBottom = isMobileViewport() ? 86 : 24;
+      const isBottomDock = !isMobileViewport() && state.dockMode === 'bottom';
+      const padBottom = isMobileViewport()
+        ? 86
+        : (isBottomDock ? (sidebarEl.offsetHeight + 24) : 24);
 
       labelEls.forEach(({ el, pos }) => {
         const v = pos.clone().add(closetGroup.position).project(camera);
@@ -2014,32 +2190,67 @@
       };
     }
 
-    // --- DRAWER MÓVIL (BOTTOM SHEET) ---
+    // --- PANEL DESPLEGABLE (MÓVIL, TABLET Y DESKTOP: LATERAL O INFERIOR) ---
     const sidebarEl = document.getElementById('sidebar');
     const drawerToggleBtn = document.getElementById('btn-drawer-toggle');
+    const dockModeBtn = document.getElementById('btn-dock-mode');
+    const openSidebarFab = document.getElementById('btn-open-sidebar');
     const sidebarHeaderEl = document.getElementById('sidebar-header');
     const sheetHandleEl = document.getElementById('sheet-handle');
 
     function syncDrawerUI() {
       if (isMobileViewport()) {
+        document.body.classList.remove('dock-bottom', 'side-collapsed', 'bottom-collapsed');
+        sidebarEl.classList.remove('side-collapsed');
         sidebarEl.classList.toggle('collapsed', state.drawerCollapsed);
         drawerToggleBtn.textContent = state.drawerCollapsed ? 'Controles ▲' : 'Ocultar ▼';
+      } else if (state.dockMode === 'bottom') {
+        document.body.classList.add('dock-bottom');
+        document.body.classList.remove('side-collapsed');
+        document.body.classList.toggle('bottom-collapsed', state.drawerCollapsed);
+        sidebarEl.classList.remove('side-collapsed');
+        sidebarEl.classList.toggle('collapsed', state.drawerCollapsed);
+        dockModeBtn.textContent = '⬅ Lateral';
+        drawerToggleBtn.textContent = state.drawerCollapsed ? 'Controles ▲' : 'Ocultar ▼';
       } else {
+        document.body.classList.remove('dock-bottom', 'bottom-collapsed');
+        document.body.classList.toggle('side-collapsed', state.drawerCollapsed);
         sidebarEl.classList.remove('collapsed');
+        sidebarEl.classList.toggle('side-collapsed', state.drawerCollapsed);
+        dockModeBtn.textContent = '⬇ Abajo';
+        drawerToggleBtn.textContent = '◀ Ocultar';
       }
     }
 
     function toggleDrawer() {
-      if (!isMobileViewport()) return;
       state.drawerCollapsed = !state.drawerCollapsed;
       syncDrawerUI();
     }
 
-    sidebarHeaderEl.addEventListener('click', toggleDrawer);
+    function toggleDockMode() {
+      if (isMobileViewport()) return;
+      state.dockMode = state.dockMode === 'side' ? 'bottom' : 'side';
+      state.drawerCollapsed = false;
+      try { localStorage.setItem('closetDockMode', state.dockMode); } catch {}
+      syncDrawerUI();
+      updateInfoCard();
+    }
+
+    sidebarHeaderEl.addEventListener('click', () => {
+      if (isMobileViewport() || state.dockMode === 'bottom') toggleDrawer();
+    });
     sheetHandleEl.addEventListener('click', toggleDrawer);
     drawerToggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       toggleDrawer();
+    });
+    dockModeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleDockMode();
+    });
+    openSidebarFab.addEventListener('click', () => {
+      state.drawerCollapsed = false;
+      syncDrawerUI();
     });
 
     // --- UI ---
@@ -2082,7 +2293,7 @@
       document.getElementById('info-body').textContent = p.desc;
       document.getElementById('info-specs').textContent = p.specs;
 
-      if (isMobileViewport()) {
+      if (isMobileViewport() || state.dockMode === 'bottom') {
         document.getElementById('header-title').textContent = p.title;
         document.getElementById('header-subtitle').textContent = p.specs;
       } else {
