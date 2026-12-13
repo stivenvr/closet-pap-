@@ -467,6 +467,18 @@
       background: rgba(168, 85, 247, 0.34);
     }
 
+    .cam-btn.plans-highlight {
+      border-color: rgba(56, 189, 248, 0.78);
+      background: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
+      font-weight: 600;
+    }
+
+    .cam-btn.plans-highlight:hover {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.3);
+    }
+
     /* --- PANEL FLOTANTE DE FAMILIAS DE TABLAS (DISEÑO 4) --- */
     .family-panel {
       position: fixed;
@@ -839,6 +851,423 @@
       padding: 10px 12px;
     }
 
+    /* --- MODAL PLANOS TÉCNICOS 2D MINIMALISTAS (DISEÑO 4 · TABLET / IMPRESIÓN) --- */
+    .plans-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(8, 10, 14, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .plans-modal.open {
+      display: flex;
+    }
+
+    .plans-sheet {
+      width: min(1220px, 100%);
+      height: calc(100dvh - 24px);
+      display: flex;
+      flex-direction: column;
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .plans-modal.theme-dark .plans-sheet {
+      background: #0d1117;
+      color: #e2e8f0;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .plans-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .plans-modal.theme-dark .plans-topbar {
+      background: #141923;
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .plans-title-block h2 {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: #0f172a;
+    }
+
+    .plans-modal.theme-dark .plans-title-block h2 {
+      color: #f8fafc;
+    }
+
+    .plans-title-block p {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plans-modal.theme-dark .plans-title-block p {
+      color: #94a3b8;
+    }
+
+    .plans-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      padding: 9px 16px;
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .plans-modal.theme-dark .plans-toolbar {
+      background: #10151e;
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .plans-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.06);
+      padding: 3px;
+      border-radius: 999px;
+    }
+
+    .plans-modal.theme-dark .plans-tabs {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .plans-tab {
+      background: transparent;
+      border: none;
+      color: #475569;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .plans-modal.theme-dark .plans-tab {
+      color: #94a3b8;
+    }
+
+    .plans-tab.active {
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+    }
+
+    .plans-modal.theme-dark .plans-tab.active {
+      background: #38bdf8;
+      color: #082f49;
+    }
+
+    .plans-tools {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .plan-pill {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plan-pill:hover {
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+
+    .plan-pill.active {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+
+    .plans-modal.theme-dark .plan-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+    }
+
+    .plans-modal.theme-dark .plan-pill.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
+
+    .plan-zoom-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .plans-modal.theme-dark .plan-zoom-group {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .plan-zoom-group button {
+      background: transparent;
+      border: none;
+      color: inherit;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plan-zoom-group button:hover {
+      background: rgba(2, 132, 199, 0.12);
+    }
+
+    .plans-viewport {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px;
+      background: #eef2f6;
+      touch-action: pan-x pan-y;
+    }
+
+    .plans-modal.theme-dark .plans-viewport {
+      background: #090d13;
+    }
+
+    .plans-canvas-wrap {
+      transform-origin: top left;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 0 auto;
+      max-width: 1120px;
+    }
+
+    .plan-card {
+      background: #ffffff;
+      border: 1px solid #dbe2ea;
+      border-radius: 12px;
+      padding: 14px 16px 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .plans-modal.theme-dark .plan-card {
+      background: #111620;
+      border-color: rgba(255, 255, 255, 0.1);
+      box-shadow: none;
+    }
+
+    .plan-card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .plans-modal.theme-dark .plan-card-head {
+      border-bottom-color: rgba(255, 255, 255, 0.09);
+    }
+
+    .plan-card-head h3 {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #0f172a;
+    }
+
+    .plans-modal.theme-dark .plan-card-head h3 {
+      color: #f1f5f9;
+    }
+
+    .plan-card-head span {
+      font-size: 11px;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plans-modal.theme-dark .plan-card-head span {
+      color: #94a3b8;
+    }
+
+    .plan-svg-host svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .plan-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      padding: 10px 14px;
+      background: #ffffff;
+      border: 1px solid #dbe2ea;
+      border-radius: 10px;
+      font-size: 11px;
+      color: #334155;
+    }
+
+    .plans-modal.theme-dark .plan-legend {
+      background: #111620;
+      border-color: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+    }
+
+    .plan-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .plan-legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      flex-shrink: 0;
+    }
+
+    .plan-rotulo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 10px 14px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 11px;
+      color: #475569;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plans-modal.theme-dark .plan-rotulo {
+      background: #111620;
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #94a3b8;
+    }
+
+    .plan-rotulo strong {
+      color: #0f172a;
+      letter-spacing: 0.4px;
+    }
+
+    .plans-modal.theme-dark .plan-rotulo strong {
+      color: #f8fafc;
+    }
+
+    @media (max-width: 768px) {
+      .plans-modal {
+        padding: 0;
+      }
+      .plans-sheet {
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+      }
+      .plans-topbar {
+        padding: 10px 12px;
+      }
+      .plans-toolbar {
+        padding: 8px 12px;
+      }
+      .plans-viewport {
+        padding: 10px;
+      }
+      .plan-card {
+        padding: 10px 10px 8px;
+      }
+    }
+
+    @media print {
+      body > *:not(#plans-modal) {
+        display: none !important;
+      }
+      html, body {
+        overflow: visible !important;
+        height: auto !important;
+        background: #ffffff !important;
+      }
+      .plans-modal {
+        position: static !important;
+        display: block !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      .plans-sheet {
+        width: 100% !important;
+        height: auto !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+      }
+      .plans-topbar,
+      .plans-toolbar {
+        display: none !important;
+      }
+      .plans-viewport {
+        overflow: visible !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      .plans-canvas-wrap {
+        width: 100% !important;
+        max-width: none !important;
+      }
+      .plan-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        box-shadow: none !important;
+        border-color: #cbd5e1 !important;
+        margin-bottom: 10px;
+      }
+    }
+
     /* --- TARJETA DE RESUMEN (DESKTOP) --- */
     .info-card {
       position: fixed;
@@ -952,15 +1381,18 @@
     .dim-label {
       position: absolute;
       transform: translate(-50%, -50%);
-      background: rgba(15, 17, 21, 0.86);
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      color: #e0f2fe;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 7px;
-      border-radius: 6px;
+      background: rgba(15, 17, 21, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #f1f5f9;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.15px;
+      padding: 2px 7px;
+      border-radius: 999px;
       white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      font-variant-numeric: tabular-nums;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
     }
 
     /* --- BARRA FLOTANTE DE SELECCIÓN DE ELEMENTOS --- */
@@ -1167,6 +1599,7 @@
     <button class="cam-btn" data-cam="rack">Perchero</button>
     <button class="cam-btn" data-cam="top">Superior</button>
     <button class="cam-btn" id="btn-measure-top" type="button" title="Medir distancias entre 2 clics (M)">📏 Medir</button>
+    <button class="cam-btn plans-highlight" id="btn-open-plans-top" type="button" title="Planos técnicos 2D con cotas minimalistas (P)">📐 Planos 2D</button>
     <button class="cam-btn paint-highlight" id="btn-family-panel-top" type="button" title="Pintar familias de tablas reutilizadas">🎨 Tablas</button>
     <button class="cam-btn d52-highlight" id="btn-open-d52-top" type="button">Corte D-52</button>
   </div>
@@ -1233,7 +1666,8 @@
             <button class="toggle-btn active" id="btn-dims" type="button">Cotas 3D: ON</button>
             <button class="toggle-btn" id="btn-measure" type="button">📏 Medir: OFF</button>
             <button class="toggle-btn" id="btn-clear-measures" type="button">Borrar medidas</button>
-            <button class="toggle-btn full-span" id="btn-open-d52" type="button">📐 Ver Corte Rieles Ducasse D-52</button>
+            <button class="toggle-btn full-span" id="btn-open-plans" type="button" style="border-color:rgba(56,189,248,0.65);background:rgba(56,189,248,0.14);color:#e0f2fe;">📐 Planos 2D Minimalistas (Frontal · Lateral · Superior)</button>
+            <button class="toggle-btn full-span" id="btn-open-d52" type="button">⚙️ Ver Corte Rieles Ducasse D-52</button>
           </div>
           <p class="sel-hint">
             💡 Clic en piezas para ocultar/Rayos X · <strong>M</strong> para medir alturas y tablas (<strong>Shift</strong> bloquea recto en eje).
@@ -1352,6 +1786,46 @@
         <div class="d52-grid" id="d52-stats-grid"></div>
 
         <div class="d52-note" id="d52-note-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PLANOS TÉCNICOS 2D MINIMALISTAS (DISEÑO 4) -->
+  <div class="plans-modal" id="plans-modal" role="dialog" aria-modal="true" aria-labelledby="plans-title">
+    <div class="plans-sheet">
+      <div class="plans-topbar">
+        <div class="plans-title-block">
+          <h2 id="plans-title">Planos Técnicos 2D — Diseño 4 (Cotas en cm)</h2>
+          <p>Clóset 248 × 45 × 222.6 cm · Piso completo (71×3 + 35) sobre 10 patas 7×4 · Espejos 88×235 cm por fuera (+14 cm)</p>
+        </div>
+        <div class="d52-head-actions">
+          <button class="plan-pill" id="btn-plans-print" type="button" title="Imprimir o guardar como PDF">🖨️ Imprimir / PDF</button>
+          <button class="plan-pill" id="btn-close-plans" type="button">Cerrar ✕</button>
+        </div>
+      </div>
+
+      <div class="plans-toolbar">
+        <div class="plans-tabs" id="plans-tabs">
+          <button class="plans-tab active" data-tab="front" type="button">Frontal</button>
+          <button class="plans-tab" data-tab="side" type="button">Lateral</button>
+          <button class="plans-tab" data-tab="top" type="button">Superior</button>
+          <button class="plans-tab" data-tab="all" type="button">Hoja Completa</button>
+        </div>
+
+        <div class="plans-tools">
+          <button class="plan-pill active" id="btn-plans-mirrors" type="button" title="Mostrar u ocultar proyección de puertas con espejo">Espejos: ON</button>
+          <button class="plan-pill" id="btn-plans-colors" type="button" title="Colorear piezas según familia de tablas reutilizadas">🎨 Tablas: B/N</button>
+          <button class="plan-pill" id="btn-plans-theme" type="button" title="Cambiar entre papel técnico claro y modo oscuro">🌙 Oscuro</button>
+          <div class="plan-zoom-group" title="Acercar o alejar planos en tablet">
+            <button id="btn-plans-zoom-out" type="button" aria-label="Alejar">−</button>
+            <button id="btn-plans-zoom-reset" type="button">100%</button>
+            <button id="btn-plans-zoom-in" type="button" aria-label="Acercar">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="plans-viewport" id="plans-viewport">
+        <div class="plans-canvas-wrap" id="plans-canvas-wrap"></div>
       </div>
     </div>
   </div>
@@ -3617,9 +4091,751 @@
     d52Modal.addEventListener('click', (e) => {
       if (e.target === d52Modal) closeD52Modal();
     });
+
+    // --- PLANOS TÉCNICOS 2D MINIMALISTAS (DISEÑO 4: FRONTAL · LATERAL · SUPERIOR) ---
+    const plansModal = document.getElementById('plans-modal');
+    const plansCanvasWrap = document.getElementById('plans-canvas-wrap');
+    const plansViewport = document.getElementById('plans-viewport');
+    const plansState = {
+      tab: 'front', // 'front' | 'side' | 'top' | 'all'
+      showMirrors: true,
+      useColors: false,
+      dark: false,
+      zoom: 100
+    };
+
+    const PLAN_FAM_HEX = {};
+    BOARD_FAMILIES.forEach((f) => {
+      PLAN_FAM_HEX[f.id] = '#' + f.paintColor.toString(16).padStart(6, '0');
+    });
+
+    function hexToRgba(hex, alpha) {
+      const h = hex.replace('#', '');
+      const r = parseInt(h.slice(0, 2), 16);
+      const g = parseInt(h.slice(2, 4), 16);
+      const b = parseInt(h.slice(4, 6), 16);
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    function getPlanTheme() {
+      const d = plansState.dark;
+      const c = plansState.useColors;
+      const base = d ? {
+        bg: '#111620',
+        ink: '#e2e8f0',
+        inkSoft: '#cbd5e1',
+        muted: '#94a3b8',
+        dim: '#94a3b8',
+        ext: '#334155',
+        accent: '#38bdf8',
+        warm: '#fbbf24',
+        wallFill: 'rgba(148,163,184,0.14)',
+        wallStroke: '#64748b',
+        boardFill: '#1e293b',
+        boardAlt: '#273549',
+        boardStroke: '#cbd5e1',
+        doorFill: 'rgba(226,232,240,0.06)',
+        mirrorFill: 'rgba(56,189,248,0.13)',
+        mirrorStroke: '#38bdf8',
+        rod: '#94a3b8'
+      } : {
+        bg: '#ffffff',
+        ink: '#0f172a',
+        inkSoft: '#334155',
+        muted: '#64748b',
+        dim: '#475569',
+        ext: '#cbd5e1',
+        accent: '#0284c7',
+        warm: '#d97706',
+        wallFill: '#e2e8f0',
+        wallStroke: '#64748b',
+        boardFill: '#f1f5f9',
+        boardAlt: '#e2e8f0',
+        boardStroke: '#1e293b',
+        doorFill: 'rgba(248,250,252,0.75)',
+        mirrorFill: 'rgba(14,165,233,0.09)',
+        mirrorStroke: '#0284c7',
+        rod: '#475569'
+      };
+
+      const styleFor = (famId, alt = false) => {
+        if (!c || !famId || !PLAN_FAM_HEX[famId]) {
+          return {
+            fill: alt ? base.boardAlt : base.boardFill,
+            stroke: base.boardStroke
+          };
+        }
+        const hex = PLAN_FAM_HEX[famId];
+        return {
+          fill: hexToRgba(hex, d ? 0.28 : 0.22),
+          stroke: hex
+        };
+      };
+
+      return { ...base, styleFor };
+    }
+
+    function planHatchDef(id, color) {
+      return `
+        <pattern id="${id}" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="${color}" stroke-width="1" />
+        </pattern>
+      `;
+    }
+
+    function planDimH(t, x1, x2, y, label, opts = {}) {
+      const col = opts.accent ? t.accent : (opts.warm ? t.warm : t.dim);
+      const extCol = opts.accent ? hexToRgba(t.accent, 0.4) : t.ext;
+      const tick = 3.6;
+      const mid = (x1 + x2) / 2;
+      const dy = opts.dyLabel !== undefined ? opts.dyLabel : -5;
+      const fs = opts.small ? 9.5 : (opts.bold ? 11.5 : 10.5);
+      const fw = opts.bold ? 700 : 600;
+      let ext = '';
+      if (opts.extFrom !== undefined) {
+        const dir = y > opts.extFrom ? 1 : -1;
+        const y0 = opts.extFrom + dir * 4;
+        const yEnd = y + dir * 4;
+        ext = `
+          <line x1="${x1.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${yEnd.toFixed(1)}" stroke="${extCol}" stroke-width="0.7" />
+          <line x1="${x2.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${yEnd.toFixed(1)}" stroke="${extCol}" stroke-width="0.7" />
+        `;
+      }
+      return `
+        <g class="cad-dim">
+          ${ext}
+          <line x1="${x1.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="${opts.bold ? 1.05 : 0.85}" />
+          <line x1="${(x1 - tick).toFixed(1)}" y1="${(y + tick).toFixed(1)}" x2="${(x1 + tick).toFixed(1)}" y2="${(y - tick).toFixed(1)}" stroke="${col}" stroke-width="1.05" />
+          <line x1="${(x2 - tick).toFixed(1)}" y1="${(y + tick).toFixed(1)}" x2="${(x2 + tick).toFixed(1)}" y2="${(y - tick).toFixed(1)}" stroke="${col}" stroke-width="1.05" />
+          <text x="${mid.toFixed(1)}" y="${(y + dy).toFixed(1)}" fill="${col}" font-size="${fs}" font-weight="${fw}" text-anchor="middle" stroke="${t.bg}" stroke-width="3.5" paint-order="stroke">${label}</text>
+        </g>
+      `;
+    }
+
+    function planDimV(t, x, y1, y2, label, opts = {}) {
+      const col = opts.accent ? t.accent : (opts.warm ? t.warm : t.dim);
+      const extCol = opts.accent ? hexToRgba(t.accent, 0.4) : t.ext;
+      const tick = 3.6;
+      const mid = (y1 + y2) / 2;
+      const fs = opts.small ? 9.5 : (opts.bold ? 11.5 : 10.5);
+      const fw = opts.bold ? 700 : 600;
+      let ext = '';
+      if (opts.extFrom !== undefined) {
+        const dir = x > opts.extFrom ? 1 : -1;
+        const x0 = opts.extFrom + dir * 4;
+        const xEnd = x + dir * 4;
+        ext = `
+          <line x1="${x0.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${xEnd.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${extCol}" stroke-width="0.7" />
+          <line x1="${x0.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${xEnd.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${extCol}" stroke-width="0.7" />
+        `;
+      }
+      const dx = opts.dxLabel !== undefined ? opts.dxLabel : 0;
+      return `
+        <g class="cad-dim">
+          ${ext}
+          <line x1="${x.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${opts.bold ? 1.05 : 0.85}" />
+          <line x1="${(x - tick).toFixed(1)}" y1="${(y1 + tick).toFixed(1)}" x2="${(x + tick).toFixed(1)}" y2="${(y1 - tick).toFixed(1)}" stroke="${col}" stroke-width="1.05" />
+          <line x1="${(x - tick).toFixed(1)}" y1="${(y2 + tick).toFixed(1)}" x2="${(x + tick).toFixed(1)}" y2="${(y2 - tick).toFixed(1)}" stroke="${col}" stroke-width="1.05" />
+          <text x="${(x + dx).toFixed(1)}" y="${(mid + 3.5).toFixed(1)}" fill="${col}" font-size="${fs}" font-weight="${fw}" text-anchor="${opts.anchor || 'middle'}" stroke="${t.bg}" stroke-width="4" paint-order="stroke">${label}</text>
+        </g>
+      `;
+    }
+
+    function renderPlanFrontSvg() {
+      const t = getPlanTheme();
+      const S = 2.55; // px por cm
+      const OX = 175;
+      const OY = 695;
+      const X = (cm) => OX + cm * S;
+      const Y = (cm) => OY - cm * S;
+
+      const box = (xCm, yBotCm, wCm, hCm, famId, extra = '', alt = false) => {
+        const st = t.styleFor(famId, alt);
+        return `<rect x="${X(xCm).toFixed(1)}" y="${Y(yBotCm + hCm).toFixed(1)}" width="${(wCm * S).toFixed(1)}" height="${(hCm * S).toFixed(1)}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="1.05" ${extra} />`;
+      };
+
+      // 5 pares de patas (en alzado frontal se ven 5 columnas de patas de 4×7 cm)
+      const pataXs = [5, 71, 158.4, 213, 245.1];
+      const patasSvg = pataXs.map((px) => box(px - 2, 0, 4, 7, 'patas', '', true)).join('');
+
+      // Piso completo corrido: 71 + 71 + 71 + 35 = 248 cm (y = 7.0..8.8 cm)
+      const floorSvg = [
+        box(0, 7, 71, 1.8, 'piso'),
+        box(71, 7, 71, 1.8, 'piso'),
+        box(142, 7, 71, 1.8, 'piso'),
+        box(213, 7, 35, 1.8, 'laminas35')
+      ].join('');
+
+      // Laterales 45×212 cm (torre central) + Lateral derecho (61 Piso #8 + 151 Cobijero)
+      const verticalsSvg = [
+        box(86.7, 8.8, 1.8, 212, 'laterales', '', true),
+        box(159.5, 8.8, 1.8, 212, 'laterales', '', true),
+        box(246.2, 8.8, 1.8, 61, 'piso', '', true),
+        box(246.2, 69.8, 1.8, 151, 'cobijero', '', true),
+        box(209.4, 8.8, 1.8, 99, 'interna99', '', true)
+      ].join('');
+
+      // Techo corrido: 147 + 101 = 248 cm (y = 220.8..222.6 cm)
+      const roofSvg = [
+        box(0, 220.8, 147, 1.8, 'techo'),
+        box(147, 220.8, 101, 1.8, 'techo')
+      ].join('');
+
+      // Entrepaños torre central (#4 y=50, #5 y=91, #6 base nicho y=132.7, #7 piso maletero y=171.8)
+      const towerShelvesSvg = [
+        box(88.5, 49.1, 71, 1.8, 'piso', 'stroke-dasharray="3 2" opacity="0.65"'),
+        box(88.5, 90.1, 71, 1.8, 'piso', 'stroke-dasharray="3 2" opacity="0.65"'),
+        box(88.5, 131.8, 71, 1.8, 'piso'),
+        box(88.5, 170.9, 71, 1.8, 'piso')
+      ].join('');
+
+      // Puertas batientes torre central (abajo 2× 36×123, arriba 2× 36.5×49)
+      const stP123 = t.styleFor('puertas123');
+      const stP49 = t.styleFor('puertas49');
+      const doorFill123 = plansState.useColors ? stP123.fill : t.doorFill;
+      const doorFill49 = plansState.useColors ? stP49.fill : t.doorFill;
+      const towerDoorsSvg = `
+        <rect x="${X(88.6).toFixed(1)}" y="${Y(131.8).toFixed(1)}" width="${(35.3 * S).toFixed(1)}" height="${(123 * S).toFixed(1)}" fill="${doorFill123}" stroke="${stP123.stroke}" stroke-width="1" />
+        <rect x="${X(124.1).toFixed(1)}" y="${Y(131.8).toFixed(1)}" width="${(35.3 * S).toFixed(1)}" height="${(123 * S).toFixed(1)}" fill="${doorFill123}" stroke="${stP123.stroke}" stroke-width="1" />
+        <polyline points="${X(88.6).toFixed(1)},${Y(131.8).toFixed(1)} ${X(123.9).toFixed(1)},${Y(70.3).toFixed(1)} ${X(88.6).toFixed(1)},${Y(8.8).toFixed(1)}" fill="none" stroke="${t.muted}" stroke-width="0.6" stroke-dasharray="3 3" opacity="0.55" />
+        <polyline points="${X(159.4).toFixed(1)},${Y(131.8).toFixed(1)} ${X(124.1).toFixed(1)},${Y(70.3).toFixed(1)} ${X(159.4).toFixed(1)},${Y(8.8).toFixed(1)}" fill="none" stroke="${t.muted}" stroke-width="0.6" stroke-dasharray="3 3" opacity="0.55" />
+        <text x="${X(124).toFixed(1)}" y="${Y(69).toFixed(1)}" fill="${t.inkSoft}" font-size="9.5" font-weight="600" text-anchor="middle" stroke="${t.bg}" stroke-width="3" paint-order="stroke">2× Puertas 36×123</text>
+
+        <line x1="${X(91).toFixed(1)}" y1="${Y(169.5).toFixed(1)}" x2="${X(157).toFixed(1)}" y2="${Y(169.5).toFixed(1)}" stroke="${t.warm}" stroke-width="2" stroke-linecap="round" />
+        <text x="${X(124).toFixed(1)}" y="${Y(151).toFixed(1)}" fill="${t.warm}" font-size="9.5" font-weight="700" text-anchor="middle">NICHO LED · 37.3</text>
+
+        <rect x="${X(88.6).toFixed(1)}" y="${Y(220.8).toFixed(1)}" width="${(35.3 * S).toFixed(1)}" height="${(49 * S).toFixed(1)}" fill="${doorFill49}" stroke="${stP49.stroke}" stroke-width="1" />
+        <rect x="${X(124.1).toFixed(1)}" y="${Y(220.8).toFixed(1)}" width="${(35.3 * S).toFixed(1)}" height="${(49 * S).toFixed(1)}" fill="${doorFill49}" stroke="${stP49.stroke}" stroke-width="1" />
+        <polyline points="${X(88.6).toFixed(1)},${Y(220.8).toFixed(1)} ${X(123.9).toFixed(1)},${Y(196.3).toFixed(1)} ${X(88.6).toFixed(1)},${Y(171.8).toFixed(1)}" fill="none" stroke="${t.muted}" stroke-width="0.6" stroke-dasharray="3 3" opacity="0.55" />
+        <polyline points="${X(159.4).toFixed(1)},${Y(220.8).toFixed(1)} ${X(124.1).toFixed(1)},${Y(196.3).toFixed(1)} ${X(159.4).toFixed(1)},${Y(171.8).toFixed(1)}" fill="none" stroke="${t.muted}" stroke-width="0.6" stroke-dasharray="3 3" opacity="0.55" />
+        <text x="${X(124).toFixed(1)}" y="${Y(195).toFixed(1)}" fill="${t.inkSoft}" font-size="9.5" font-weight="600" text-anchor="middle" stroke="${t.bg}" stroke-width="3" paint-order="stroke">2× 36.5×49</text>
+      `;
+
+      // Columna abierta derecha 35×99 cm (3 repisas Láminas 45×35: #2, #3, #4)
+      const col35Svg = [
+        box(211.2, 40.9, 35, 1.8, 'laminas35'),
+        box(211.2, 73.9, 35, 1.8, 'laminas35'),
+        box(211.2, 106.0, 35, 1.8, 'laminas35')
+      ].join('');
+
+      // Maleteros superiores internos (Tapa cobijero 76×43 cm × 2 a y = 178 cm) + Tubos a y = 168 cm
+      const maleterosAndRodsSvg = `
+        ${box(0, 177.1, 76, 1.8, 'tapaCobijero')}
+        ${box(170.2, 177.1, 76, 1.8, 'tapaCobijero')}
+        <text x="${X(38).toFixed(1)}" y="${Y(198).toFixed(1)}" fill="${t.muted}" font-size="9" text-anchor="middle">Maletero 76×43</text>
+        <text x="${X(208).toFixed(1)}" y="${Y(198).toFixed(1)}" fill="${t.muted}" font-size="9" text-anchor="middle">Maletero 76×43</text>
+        <line x1="${X(1).toFixed(1)}" y1="${Y(168).toFixed(1)}" x2="${X(85.7).toFixed(1)}" y2="${Y(168).toFixed(1)}" stroke="${t.rod}" stroke-width="2.2" />
+        <line x1="${X(162.3).toFixed(1)}" y1="${Y(168).toFixed(1)}" x2="${X(245.2).toFixed(1)}" y2="${Y(168).toFixed(1)}" stroke="${t.rod}" stroke-width="2.2" />
+        <text x="${X(43.3).toFixed(1)}" y="${Y(155).toFixed(1)}" fill="${t.muted}" font-size="9" text-anchor="middle">Tubo 168 cm</text>
+        <text x="${X(43.3).toFixed(1)}" y="${Y(84).toFixed(1)}" fill="${t.muted}" font-size="9" text-anchor="middle">Colgadero largo</text>
+        <text x="${X(43.3).toFixed(1)}" y="${Y(71).toFixed(1)}" fill="${t.muted}" font-size="8.5" text-anchor="middle">(159 cm libres)</text>
+        <text x="${X(185.3).toFixed(1)}" y="${Y(134).toFixed(1)}" fill="${t.muted}" font-size="8.5" text-anchor="middle">Ropa</text>
+        <text x="${X(228.7).toFixed(1)}" y="${Y(134).toFixed(1)}" fill="${t.muted}" font-size="8.5" text-anchor="middle">Camisas</text>
+        <text x="${X(228.7).toFixed(1)}" y="${Y(24).toFixed(1)}" fill="${t.muted}" font-size="8.5" text-anchor="middle">35×33</text>
+        <text x="${X(228.7).toFixed(1)}" y="${Y(57).toFixed(1)}" fill="${t.muted}" font-size="8.5" text-anchor="middle">35×33</text>
+        <text x="${X(228.7).toFixed(1)}" y="${Y(90).toFixed(1)}" fill="${t.muted}" font-size="8.5" text-anchor="middle">35×33</text>
+      `;
+
+      // Proyección de espejos 88×235 cm "por fuera" (sobresalen +13.6 cm arriba del techo)
+      const mirrorsSvg = plansState.showMirrors ? `
+        <g>
+          <rect x="${X(0.3).toFixed(1)}" y="${Y(236.2).toFixed(1)}" width="${(88 * S).toFixed(1)}" height="${(235 * S).toFixed(1)}" fill="${t.mirrorFill}" stroke="${t.mirrorStroke}" stroke-width="1.35" stroke-dasharray="6 3" />
+          <line x1="${X(16).toFixed(1)}" y1="${Y(216).toFixed(1)}" x2="${X(40).toFixed(1)}" y2="${Y(192).toFixed(1)}" stroke="${t.mirrorStroke}" stroke-width="0.9" opacity="0.55" />
+          <line x1="${X(24).toFixed(1)}" y1="${Y(216).toFixed(1)}" x2="${X(44).toFixed(1)}" y2="${Y(196).toFixed(1)}" stroke="${t.mirrorStroke}" stroke-width="0.7" opacity="0.4" />
+          <text x="${X(44.3).toFixed(1)}" y="${Y(227.5).toFixed(1)}" fill="${t.accent}" font-size="9" font-weight="700" text-anchor="middle">Espejo 1 · 88×235 (+13.6)</text>
+
+          <rect x="${X(160).toFixed(1)}" y="${Y(236.2).toFixed(1)}" width="${(88 * S).toFixed(1)}" height="${(235 * S).toFixed(1)}" fill="${t.mirrorFill}" stroke="${t.mirrorStroke}" stroke-width="1.35" stroke-dasharray="6 3" />
+          <line x1="${X(176).toFixed(1)}" y1="${Y(216).toFixed(1)}" x2="${X(200).toFixed(1)}" y2="${Y(192).toFixed(1)}" stroke="${t.mirrorStroke}" stroke-width="0.9" opacity="0.55" />
+          <line x1="${X(184).toFixed(1)}" y1="${Y(216).toFixed(1)}" x2="${X(204).toFixed(1)}" y2="${Y(196).toFixed(1)}" stroke="${t.mirrorStroke}" stroke-width="0.7" opacity="0.4" />
+          <text x="${X(204).toFixed(1)}" y="${Y(227.5).toFixed(1)}" fill="${t.accent}" font-size="9" font-weight="700" text-anchor="middle">Espejo 2 · 88×235 (+13.6)</text>
+        </g>
+      ` : '';
+
+      // Cotas minimalistas (Top, Bottom, Left, Right + Torre central)
+      const roofTopPx = Y(222.6);
+      const topLimitPx = plansState.showMirrors ? Y(236.2) : roofTopPx;
+
+      const dimsSvg = `
+        <!-- COTAS SUPERIORES -->
+        ${planDimH(t, X(0), X(86.7), 62, '86.7', { extFrom: topLimitPx })}
+        ${planDimH(t, X(88.5), X(159.5), 62, '71', { extFrom: topLimitPx })}
+        ${planDimH(t, X(161.3), X(209.4), 62, '48.1', { extFrom: topLimitPx })}
+        ${planDimH(t, X(211.2), X(246.2), 62, '35', { extFrom: topLimitPx })}
+        ${planDimH(t, X(0), X(248), 28, '248 cm (ancho total clóset)', { extFrom: 56, bold: true })}
+        <text x="${X(147).toFixed(1)}" y="${(roofTopPx - 5).toFixed(1)}" fill="${t.muted}" font-size="8.5" text-anchor="middle" stroke="${t.bg}" stroke-width="3" paint-order="stroke">junta techo 147 | 101</text>
+
+        <!-- COTAS INFERIORES: PISO COMPLETO CORRIDO -->
+        ${planDimH(t, X(0), X(71), 732, '71', { extFrom: OY, dyLabel: 13 })}
+        ${planDimH(t, X(71), X(142), 732, '71', { extFrom: OY, dyLabel: 13 })}
+        ${planDimH(t, X(142), X(213), 732, '71', { extFrom: OY, dyLabel: 13 })}
+        ${planDimH(t, X(213), X(248), 732, '35', { extFrom: OY, dyLabel: 13 })}
+        <text x="${X(124).toFixed(1)}" y="772" fill="${t.muted}" font-size="10" font-weight="600" text-anchor="middle">Piso corrido sin cortes: 71 + 71 + 71 + 35 = 248 cm · 10 patas 7×4 cm (5 pares) · Tableros 1.8 cm</text>
+
+        <!-- COTAS IZQUIERDAS (ESTRUCTURA Y ESPEJOS) -->
+        ${planDimV(t, 138, Y(0), Y(7), '7', { extFrom: X(0), small: true })}
+        ${planDimV(t, 138, Y(8.8), Y(220.8), '212', { extFrom: X(0) })}
+        ${plansState.showMirrors ? planDimV(t, 138, Y(222.6), Y(236.2), '+13.6', { extFrom: X(0), accent: true, small: true }) : ''}
+        ${planDimV(t, 88, Y(0), Y(222.6), '222.6', { extFrom: X(0), bold: true })}
+        ${plansState.showMirrors ? planDimV(t, 38, Y(1.2), Y(236.2), '235', { extFrom: X(0), accent: true, bold: true }) : ''}
+
+        <!-- COTAS DERECHAS (COLUMNA 35×99, TUBO, MALETERO Y LATERAL DER.) -->
+        ${planDimV(t, 842, Y(8.8), Y(41.8), '33', { extFrom: X(248), small: true })}
+        ${planDimV(t, 842, Y(41.8), Y(74.8), '33', { extFrom: X(248), small: true })}
+        ${planDimV(t, 842, Y(74.8), Y(107.8), '33', { extFrom: X(248), small: true })}
+        ${planDimV(t, 842, Y(107.8), Y(168), '60.2', { extFrom: X(248), small: true })}
+        ${planDimV(t, 842, Y(168), Y(178), '10', { extFrom: X(248), small: true })}
+        ${planDimV(t, 842, Y(178.9), Y(220.8), '41.9', { extFrom: X(248), small: true })}
+        ${planDimV(t, 892, Y(8.8), Y(107.8), '99', { extFrom: X(248), bold: true })}
+        ${planDimV(t, 892, Y(107.8), Y(220.8), '113', { extFrom: X(248), small: true })}
+        ${planDimV(t, 942, Y(8.8), Y(69.8), '61', { extFrom: X(248) })}
+        ${planDimV(t, 942, Y(69.8), Y(220.8), '151', { extFrom: X(248) })}
+
+        <!-- COTA INTERNA TORRE CENTRAL (123 · 37.3 · 49) -->
+        ${planDimV(t, X(152), Y(8.8), Y(131.8), '123', { small: true })}
+        ${planDimV(t, X(152), Y(133.6), Y(170.9), '37.3', { small: true, warm: true })}
+        ${planDimV(t, X(152), Y(171.8), Y(220.8), '49', { small: true })}
+      `;
+
+      return `
+        <svg viewBox="0 0 980 788" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, -apple-system, sans-serif">
+          <defs>${planHatchDef('wallHatchF', t.wallStroke)}</defs>
+          <!-- Pared izquierda (sin tabla lateral) y línea de piso -->
+          <rect x="${(X(0) - 10).toFixed(1)}" y="${Y(242).toFixed(1)}" width="10" height="${(242 * S).toFixed(1)}" fill="url(#wallHatchF)" stroke="${t.wallStroke}" stroke-width="0.7" opacity="0.6" />
+          <line x1="158" y1="${OY}" x2="834" y2="${OY}" stroke="${t.ink}" stroke-width="1.3" />
+          <text x="${(X(0) - 14).toFixed(1)}" y="${Y(120).toFixed(1)}" fill="${t.muted}" font-size="8.5" font-weight="600" text-anchor="middle" transform="rotate(-90 ${(X(0) - 14).toFixed(1)} ${Y(120).toFixed(1)})">PARED IZQUIERDA (sin tablero)</text>
+
+          ${patasSvg}
+          ${floorSvg}
+          ${verticalsSvg}
+          ${roofSvg}
+          ${towerShelvesSvg}
+          ${col35Svg}
+          ${maleterosAndRodsSvg}
+          ${towerDoorsSvg}
+          ${mirrorsSvg}
+          ${dimsSvg}
+        </svg>
+      `;
+    }
+
+    function renderPlanSideSvg() {
+      const t = getPlanTheme();
+      const S = 2.25; // escala 1:1 isotrópica (px por cm)
+      const OY = 588;
+      const Y = (cm) => OY - cm * S;
+
+      const drawSection = (OX, mode) => {
+        const Z = (cm) => OX + cm * S;
+        const boxZ = (zCm, yBotCm, dCm, hCm, famId, extra = '', alt = false) => {
+          const st = t.styleFor(famId, alt);
+          return `<rect x="${Z(zCm).toFixed(1)}" y="${Y(yBotCm + hCm).toFixed(1)}" width="${(dCm * S).toFixed(1)}" height="${(hCm * S).toFixed(1)}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="1.05" ${extra} />`;
+        };
+
+        // Comunes a ambos cortes: pared trasera, piso de la habitación, 2 patas (z=7 y 37), piso corrido (43.2), techo (45), riel D-52 y espejo por fuera
+        const wallAndCommon = `
+          <rect x="${(Z(0) - 12).toFixed(1)}" y="${Y(242).toFixed(1)}" width="12" height="${(242 * S).toFixed(1)}" fill="url(#wallHatchS)" stroke="${t.wallStroke}" stroke-width="0.7" opacity="0.65" />
+          <line x1="${(Z(0) - 18).toFixed(1)}" y1="${OY}" x2="${(Z(54)).toFixed(1)}" y2="${OY}" stroke="${t.ink}" stroke-width="1.3" />
+          <text x="${(Z(0) - 16).toFixed(1)}" y="${Y(120).toFixed(1)}" fill="${t.muted}" font-size="8.5" font-weight="600" text-anchor="middle" transform="rotate(-90 ${(Z(0) - 16).toFixed(1)} ${Y(120).toFixed(1)})">PARED TRASERA (sin respaldo)</text>
+
+          ${boxZ(5, 0, 4, 7, 'patas', '', true)}
+          ${boxZ(35, 0, 4, 7, 'patas', '', true)}
+          ${boxZ(0, 7, 43.2, 1.8, 'piso')}
+          ${boxZ(0, 220.8, 45, 1.8, 'techo')}
+
+          <!-- Riel único D-52 por fuera (abajo en piso y arriba invertido bajo techo) -->
+          <rect x="${Z(44.2).toFixed(1)}" y="${Y(1.2).toFixed(1)}" width="${(1.4 * S).toFixed(1)}" height="${(1.2 * S).toFixed(1)}" fill="${t.warm}" />
+          <rect x="${Z(44.2).toFixed(1)}" y="${Y(220.8).toFixed(1)}" width="${(1.4 * S).toFixed(1)}" height="${(1.2 * S).toFixed(1)}" fill="${t.warm}" />
+          <!-- Rueda naranja y guía superior en cara trasera del espejo -->
+          <circle cx="${Z(44.8).toFixed(1)}" cy="${Y(3.2).toFixed(1)}" r="3.4" fill="#f97316" stroke="${t.bg}" stroke-width="0.8" />
+          <rect x="${Z(43.2).toFixed(1)}" y="${Y(220.7).toFixed(1)}" width="${(2.3 * S).toFixed(1)}" height="${(2.8 * S).toFixed(1)}" fill="${t.muted}" />
+
+          <!-- Puerta espejo 235 cm (E = 1.7 cm) montada "por fuera" (z = 45.5..47.2, y = 1.2..236.2) -->
+          <rect x="${Z(45.5).toFixed(1)}" y="${Y(236.2).toFixed(1)}" width="${(1.7 * S).toFixed(1)}" height="${(235 * S).toFixed(1)}" fill="${t.mirrorFill}" stroke="${t.mirrorStroke}" stroke-width="1.3" />
+        `;
+
+        if (mode === 'A') {
+          const stLat = t.styleFor('laterales', true);
+          return `
+            <text x="${Z(22.5).toFixed(1)}" y="24" fill="${t.ink}" font-size="11.5" font-weight="700" text-anchor="middle">CORTE A–A · TORRE CENTRAL + ESPEJO POR FUERA</text>
+            ${wallAndCommon}
+            <!-- Perfil del Lateral 45×212 cm con hueco de mesa (y = 73.8..85.8 cm) -->
+            <path d="M ${Z(0).toFixed(1)} ${Y(8.8).toFixed(1)}
+                     L ${Z(43.6).toFixed(1)} ${Y(8.8).toFixed(1)}
+                     L ${Z(43.6).toFixed(1)} ${Y(73.8).toFixed(1)}
+                     L ${Z(19.6).toFixed(1)} ${Y(73.8).toFixed(1)}
+                     L ${Z(19.6).toFixed(1)} ${Y(85.8).toFixed(1)}
+                     L ${Z(43.6).toFixed(1)} ${Y(85.8).toFixed(1)}
+                     L ${Z(43.6).toFixed(1)} ${Y(220.8).toFixed(1)}
+                     L ${Z(0).toFixed(1)} ${Y(220.8).toFixed(1)} Z"
+                  fill="${stLat.fill}" fill-opacity="0.35" stroke="${stLat.stroke}" stroke-width="0.95" stroke-dasharray="4 2" />
+            <text x="${Z(31.5).toFixed(1)}" y="${Y(78.5).toFixed(1)}" fill="${t.muted}" font-size="8" text-anchor="middle">hueco lat.</text>
+
+            <!-- 4 Entrepaños Piso 71×45 (#4, #5, #6, #7) + Puertas batientes (123 y 49) -->
+            ${boxZ(0, 49.1, 42.8, 1.8, 'piso')}
+            ${boxZ(0, 90.1, 42.8, 1.8, 'piso')}
+            ${boxZ(0, 131.8, 42.8, 1.8, 'piso')}
+            ${boxZ(0, 170.9, 42.8, 1.8, 'piso')}
+            <circle cx="${Z(3).toFixed(1)}" cy="${Y(169.5).toFixed(1)}" r="2.8" fill="${t.warm}" />
+            <text x="${Z(21).toFixed(1)}" y="${Y(151).toFixed(1)}" fill="${t.warm}" font-size="8.5" font-weight="700" text-anchor="middle">Nicho LED</text>
+            ${boxZ(43.1, 8.8, 1.8, 123, 'puertas123')}
+            ${boxZ(43.1, 171.8, 1.8, 49, 'puertas49')}
+
+            <!-- Cotas Corte A-A -->
+            ${planDimV(t, OX - 48, Y(0), Y(7), '7', { extFrom: Z(0), small: true })}
+            ${planDimV(t, OX - 48, Y(8.8), Y(220.8), '212', { extFrom: Z(0) })}
+            ${planDimV(t, OX - 48, Y(222.6), Y(236.2), '+13.6', { extFrom: Z(0), accent: true, small: true })}
+            ${planDimV(t, OX - 98, Y(0), Y(222.6), '222.6', { extFrom: Z(0), bold: true })}
+
+            ${planDimV(t, Z(47.2) + 38, Y(8.8), Y(131.8), '123', { extFrom: Z(47.2), small: true })}
+            ${planDimV(t, Z(47.2) + 38, Y(133.6), Y(170.9), '37.3', { extFrom: Z(47.2), warm: true, small: true })}
+            ${planDimV(t, Z(47.2) + 38, Y(171.8), Y(220.8), '49', { extFrom: Z(47.2), small: true })}
+            ${planDimV(t, Z(47.2) + 38, Y(220.7), Y(236.2), '15.5', { extFrom: Z(47.2), accent: true, small: true })}
+            ${planDimV(t, Z(47.2) + 88, Y(1.2), Y(236.2), '235', { extFrom: Z(47.2), accent: true, bold: true })}
+
+            ${planDimH(t, Z(0), Z(43.2), 622, '43.2 útil', { extFrom: OY, dyLabel: 13, small: true })}
+            ${planDimH(t, Z(0), Z(45), 652, '45', { extFrom: 626, dyLabel: 13, bold: true })}
+            ${planDimH(t, Z(45), Z(47.2), 652, '+2.2', { extFrom: OY, dyLabel: 13, accent: true, small: true })}
+          `;
+        } else {
+          return `
+            <text x="${Z(22.5).toFixed(1)}" y="24" fill="${t.ink}" font-size="11.5" font-weight="700" text-anchor="middle">CORTE B–B · COLGADERO + COLUMNA 35×99 + LAT. DER.</text>
+            ${wallAndCommon}
+            <!-- Proyección lateral derecho unido (61 Piso #8 + 151 Cobijero = 212) -->
+            <line x1="${Z(0).toFixed(1)}" y1="${Y(69.8).toFixed(1)}" x2="${Z(43.2).toFixed(1)}" y2="${Y(69.8).toFixed(1)}" stroke="${t.muted}" stroke-width="0.9" stroke-dasharray="4 3" />
+            <text x="${Z(21.6).toFixed(1)}" y="${Y(66).toFixed(1)}" fill="${t.muted}" font-size="8" text-anchor="middle">empalme lat. der. (61 | 151)</text>
+
+            <!-- Columna abierta 35×99 (3 repisas Láminas 45×35 + Interna 45×99) -->
+            ${boxZ(0, 40.9, 42.8, 1.8, 'laminas35')}
+            ${boxZ(0, 73.9, 42.8, 1.8, 'laminas35')}
+            ${boxZ(0, 106.0, 42.8, 1.8, 'laminas35')}
+
+            <!-- Maletero Tapa cobijero 76×43 (y = 178 cm) + Tubo colgadero (y = 168 cm) + Gancho 43 cm -->
+            ${boxZ(0, 177.1, 43, 1.8, 'tapaCobijero')}
+            <circle cx="${Z(21.5).toFixed(1)}" cy="${Y(168).toFixed(1)}" r="3.2" fill="${t.rod}" />
+            <!-- Silueta de gancho de ropa de 43 cm (entra recto en 43.2 cm útiles!) -->
+            <path d="M ${Z(21.5).toFixed(1)} ${Y(167).toFixed(1)} L ${Z(21.5).toFixed(1)} ${Y(162).toFixed(1)} L ${Z(0.6).toFixed(1)} ${Y(152).toFixed(1)} L ${Z(43.4).toFixed(1)} ${Y(152).toFixed(1)} Z" fill="none" stroke="${t.accent}" stroke-width="1.15" />
+            <rect x="${Z(1.5).toFixed(1)}" y="${Y(152).toFixed(1)}" width="${(41 * S).toFixed(1)}" height="${(34 * S).toFixed(1)}" rx="3" fill="${hexToRgba(t.accent, 0.08)}" stroke="${t.accent}" stroke-width="0.85" stroke-dasharray="3 2" />
+            <text x="${Z(21.8).toFixed(1)}" y="${Y(134).toFixed(1)}" fill="${t.accent}" font-size="8.5" font-weight="700" text-anchor="middle">Gancho 43 cm</text>
+            <text x="${Z(21.8).toFixed(1)}" y="${Y(123).toFixed(1)}" fill="${t.accent}" font-size="8" text-anchor="middle">(entra recto)</text>
+
+            <!-- Cotas Corte B-B -->
+            ${planDimV(t, OX - 48, Y(8.8), Y(69.8), '61', { extFrom: Z(0) })}
+            ${planDimV(t, OX - 48, Y(69.8), Y(220.8), '151', { extFrom: Z(0) })}
+            ${planDimV(t, OX - 96, Y(8.8), Y(220.8), '212', { extFrom: Z(0), bold: true })}
+
+            ${planDimV(t, Z(47.2) + 38, Y(8.8), Y(41.8), '33', { extFrom: Z(47.2), small: true })}
+            ${planDimV(t, Z(47.2) + 38, Y(41.8), Y(74.8), '33', { extFrom: Z(47.2), small: true })}
+            ${planDimV(t, Z(47.2) + 38, Y(74.8), Y(107.8), '33', { extFrom: Z(47.2), small: true })}
+            ${planDimV(t, Z(47.2) + 38, Y(107.8), Y(168), '60.2', { extFrom: Z(47.2), small: true })}
+            ${planDimV(t, Z(47.2) + 38, Y(168), Y(178), '10', { extFrom: Z(47.2), small: true })}
+            ${planDimV(t, Z(47.2) + 38, Y(178.9), Y(220.8), '41.9', { extFrom: Z(47.2), small: true })}
+            ${planDimV(t, Z(47.2) + 86, Y(8.8), Y(107.8), '99', { extFrom: Z(47.2), bold: true })}
+            ${planDimV(t, Z(47.2) + 86, Y(107.8), Y(220.8), '113', { extFrom: Z(47.2), small: true })}
+            ${planDimV(t, Z(47.2) + 144, Y(0), Y(168), '168 tubo', { extFrom: Z(47.2), small: true })}
+
+            ${planDimH(t, Z(0), Z(43), 622, '43 tapa/gancho', { extFrom: OY, dyLabel: 13, accent: true, small: true })}
+            ${planDimH(t, Z(0), Z(45), 652, '45', { extFrom: 626, dyLabel: 13, bold: true })}
+            ${planDimH(t, Z(45), Z(47.2), 652, '+2.2', { extFrom: OY, dyLabel: 13, accent: true, small: true })}
+          `;
+        }
+      };
+
+      return `
+        <svg viewBox="0 0 980 680" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, -apple-system, sans-serif">
+          <defs>${planHatchDef('wallHatchS', t.wallStroke)}</defs>
+          <line x1="490" y1="36" x2="490" y2="664" stroke="${t.ext}" stroke-width="0.9" stroke-dasharray="4 4" />
+          ${drawSection(165, 'A')}
+          ${drawSection(652, 'B')}
+        </svg>
+      `;
+    }
+
+    function renderPlanTopSvg() {
+      const t = getPlanTheme();
+      const S = 2.95; // px por cm (248 cm = 731.6 px)
+      const OX = 122;
+      const X = (cm) => OX + cm * S;
+
+      // PLANTA 1: PISO COMPLETO (71+71+71+35) + 10 PATAS 7×4 + DIVISIONES + RIEL Y ESPEJOS
+      const OZ1 = 84;
+      const Z1 = (cm) => OZ1 + cm * S;
+      const box1 = (xCm, zCm, wCm, dCm, famId, extra = '', alt = false) => {
+        const st = t.styleFor(famId, alt);
+        return `<rect x="${X(xCm).toFixed(1)}" y="${Z1(zCm).toFixed(1)}" width="${(wCm * S).toFixed(1)}" height="${(dCm * S).toFixed(1)}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="1" ${extra} />`;
+      };
+
+      const pataXs = [5, 71, 158.4, 213, 245.1];
+      const stPata = t.styleFor('patas', true);
+      const patasTopSvg = pataXs.map((px) => [7, 37].map((pz) => `
+        <circle cx="${X(px).toFixed(1)}" cy="${Z1(pz).toFixed(1)}" r="${(2 * S).toFixed(1)}" fill="${stPata.fill}" stroke="${stPata.stroke}" stroke-width="1.05" stroke-dasharray="2.5 1.8" />
+        <circle cx="${X(px).toFixed(1)}" cy="${Z1(pz).toFixed(1)}" r="1.4" fill="${stPata.stroke}" />
+      `).join('')).join('');
+
+      const mirrorsTopSvg = plansState.showMirrors ? `
+        <rect x="${X(0.3).toFixed(1)}" y="${Z1(45.5).toFixed(1)}" width="${(88 * S).toFixed(1)}" height="${(1.7 * S).toFixed(1)}" fill="${t.mirrorFill}" stroke="${t.mirrorStroke}" stroke-width="1.2" />
+        <rect x="${X(160).toFixed(1)}" y="${Z1(45.5).toFixed(1)}" width="${(88 * S).toFixed(1)}" height="${(1.7 * S).toFixed(1)}" fill="${t.mirrorFill}" stroke="${t.mirrorStroke}" stroke-width="1.2" />
+        <text x="${X(44.3).toFixed(1)}" y="${(Z1(47.2) + 11).toFixed(1)}" fill="${t.accent}" font-size="8.5" font-weight="700" text-anchor="middle">Espejo 1 · 88 cm (por fuera)</text>
+        <text x="${X(204).toFixed(1)}" y="${(Z1(47.2) + 11).toFixed(1)}" fill="${t.accent}" font-size="8.5" font-weight="700" text-anchor="middle">Espejo 2 · 88 cm (por fuera)</text>
+      ` : '';
+
+      // PLANTA 2: TECHO CORRIDO (147 + 101 = 248 × 45) + PROYECCIÓN MALETEROS 76×43
+      const OZ2 = 414;
+      const Z2 = (cm) => OZ2 + cm * S;
+      const box2 = (xCm, zCm, wCm, dCm, famId, extra = '', alt = false) => {
+        const st = t.styleFor(famId, alt);
+        return `<rect x="${X(xCm).toFixed(1)}" y="${Z2(zCm).toFixed(1)}" width="${(wCm * S).toFixed(1)}" height="${(dCm * S).toFixed(1)}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="1" ${extra} />`;
+      };
+
+      const stTapa = t.styleFor('tapaCobijero');
+
+      return `
+        <svg viewBox="0 0 980 626" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, -apple-system, sans-serif">
+          <defs>${planHatchDef('wallHatchT', t.wallStroke)}</defs>
+
+          <!-- ==================== PLANTA 1: PISO + 10 PATAS + MÓDULOS ==================== -->
+          <text x="${X(0).toFixed(1)}" y="20" fill="${t.ink}" font-size="11.5" font-weight="700">PLANTA 1 · PISO COMPLETO (71×3 + 35 = 248 cm), 10 PATAS 7×4 cm Y MÓDULOS INTERIORES</text>
+          <!-- Paredes trasera e izquierda -->
+          <rect x="${(X(0) - 10).toFixed(1)}" y="${(OZ1 - 10).toFixed(1)}" width="${(248 * S + 10).toFixed(1)}" height="10" fill="url(#wallHatchT)" stroke="${t.wallStroke}" stroke-width="0.7" opacity="0.6" />
+          <rect x="${(X(0) - 10).toFixed(1)}" y="${OZ1}" width="10" height="${(47.2 * S).toFixed(1)}" fill="url(#wallHatchT)" stroke="${t.wallStroke}" stroke-width="0.7" opacity="0.6" />
+
+          <!-- 4 Tablas del piso completo -->
+          ${box1(0, 0, 71, 43.2, 'piso')}
+          ${box1(71, 0, 71, 43.2, 'piso')}
+          ${box1(142, 0, 71, 43.2, 'piso')}
+          ${box1(213, 0, 35, 43.2, 'laminas35')}
+
+          <!-- 10 Patas de elefante (ocultas debajo del piso, círculo Ø4 cm) -->
+          ${patasTopSvg}
+
+          <!-- Divisiones verticales en corte -->
+          ${box1(86.7, 0, 1.8, 43.6, 'laterales', '', true)}
+          ${box1(159.5, 0, 1.8, 43.6, 'laterales', '', true)}
+          ${box1(209.4, 0, 1.8, 42.8, 'interna99', '', true)}
+          ${box1(246.2, 0, 1.8, 43.2, 'cobijero', '', true)}
+
+          <!-- Puertas batientes torre central (planta) -->
+          ${box1(88.6, 43.1, 35.3, 1.8, 'puertas123')}
+          ${box1(124.1, 43.1, 35.3, 1.8, 'puertas123')}
+
+          <!-- Ejes de tubos colgadero (z = 21.5 cm) y riel único D-52 (z = 44.8 cm) -->
+          <line x1="${X(1).toFixed(1)}" y1="${Z1(21.5).toFixed(1)}" x2="${X(85.7).toFixed(1)}" y2="${Z1(21.5).toFixed(1)}" stroke="${t.rod}" stroke-width="1.3" stroke-dasharray="5 3" />
+          <line x1="${X(162.3).toFixed(1)}" y1="${Z1(21.5).toFixed(1)}" x2="${X(245.2).toFixed(1)}" y2="${Z1(21.5).toFixed(1)}" stroke="${t.rod}" stroke-width="1.3" stroke-dasharray="5 3" />
+          <line x1="${X(0).toFixed(1)}" y1="${Z1(44.8).toFixed(1)}" x2="${X(246.2).toFixed(1)}" y2="${Z1(44.8).toFixed(1)}" stroke="${t.warm}" stroke-width="1.8" />
+          ${mirrorsTopSvg}
+
+          <!-- Etiquetas limpias dentro de cada zona -->
+          <text x="${X(43.3).toFixed(1)}" y="${Z1(16).toFixed(1)}" fill="${t.muted}" font-size="9" font-weight="600" text-anchor="middle">Zona Izq. · Tubo</text>
+          <text x="${X(124).toFixed(1)}" y="${Z1(22).toFixed(1)}" fill="${t.inkSoft}" font-size="9.5" font-weight="700" text-anchor="middle">Torre Central 71</text>
+          <text x="${X(185.3).toFixed(1)}" y="${Z1(16).toFixed(1)}" fill="${t.muted}" font-size="8.5" font-weight="600" text-anchor="middle">Colgadero</text>
+          <text x="${X(228.7).toFixed(1)}" y="${Z1(28).toFixed(1)}" fill="${t.inkSoft}" font-size="9" font-weight="600" text-anchor="middle">Col. 35</text>
+
+          <!-- Cotas Planta 1 -->
+          ${planDimH(t, X(0), X(86.7), 52, '86.7', { extFrom: OZ1 })}
+          ${planDimH(t, X(88.5), X(159.5), 52, '71', { extFrom: OZ1 })}
+          ${planDimH(t, X(161.3), X(209.4), 52, '48.1', { extFrom: OZ1 })}
+          ${planDimH(t, X(211.2), X(246.2), 52, '35', { extFrom: OZ1 })}
+
+          ${planDimH(t, X(0), X(71), 258, 'Piso #1 · 71', { extFrom: Z1(43.2), dyLabel: 13, small: true })}
+          ${planDimH(t, X(71), X(142), 258, 'Piso #2 · 71', { extFrom: Z1(43.2), dyLabel: 13, small: true })}
+          ${planDimH(t, X(142), X(213), 258, 'Piso #3 · 71', { extFrom: Z1(43.2), dyLabel: 13, small: true })}
+          ${planDimH(t, X(213), X(248), 258, 'Lám #1 · 35', { extFrom: Z1(43.2), dyLabel: 13, small: true })}
+          ${planDimH(t, X(0), X(248), 292, '248 cm · Centros patas X: 5 · 71 · 158.4 · 213 · 245.1 cm', { extFrom: 266, dyLabel: 13, bold: true })}
+
+          ${planDimV(t, 82, Z1(0), Z1(43.2), '43.2', { extFrom: X(0) })}
+          ${planDimV(t, 38, Z1(0), Z1(7), '7', { extFrom: X(0), small: true })}
+          ${planDimV(t, 38, Z1(7), Z1(37), '30', { extFrom: X(0), small: true })}
+          ${planDimV(t, 888, Z1(0), Z1(45), '45', { extFrom: X(248), bold: true })}
+          ${plansState.showMirrors ? planDimV(t, 938, Z1(0), Z1(47.2), '47.2', { extFrom: X(248), accent: true }) : ''}
+
+          <!-- ==================== PLANTA 2: TECHO (147 + 101) + MALETEROS 76×43 ==================== -->
+          <line x1="24" y1="330" x2="956" y2="330" stroke="${t.ext}" stroke-width="0.9" stroke-dasharray="4 4" />
+          <text x="${X(0).toFixed(1)}" y="352" fill="${t.ink}" font-size="11.5" font-weight="700">PLANTA 2 · TECHO CORRIDO (147 + 101 = 248 × 45 cm) Y PROYECCIÓN MALETEROS 76×43 cm</text>
+
+          <rect x="${(X(0) - 10).toFixed(1)}" y="${(OZ2 - 10).toFixed(1)}" width="${(248 * S + 10).toFixed(1)}" height="10" fill="url(#wallHatchT)" stroke="${t.wallStroke}" stroke-width="0.7" opacity="0.6" />
+          <rect x="${(X(0) - 10).toFixed(1)}" y="${OZ2}" width="10" height="${(45 * S).toFixed(1)}" fill="url(#wallHatchT)" stroke="${t.wallStroke}" stroke-width="0.7" opacity="0.6" />
+
+          ${box2(0, 0, 147, 45, 'techo')}
+          ${box2(147, 0, 101, 45, 'techo')}
+
+          <!-- Proyección punteada de las 2 Tapas cobijero 76×43 cm (y = 178 cm) -->
+          <rect x="${X(0).toFixed(1)}" y="${Z2(0).toFixed(1)}" width="${(76 * S).toFixed(1)}" height="${(43 * S).toFixed(1)}" fill="${plansState.useColors ? stTapa.fill : 'none'}" stroke="${stTapa.stroke}" stroke-width="1.1" stroke-dasharray="5 3" />
+          <rect x="${X(170.2).toFixed(1)}" y="${Z2(0).toFixed(1)}" width="${(76 * S).toFixed(1)}" height="${(43 * S).toFixed(1)}" fill="${plansState.useColors ? stTapa.fill : 'none'}" stroke="${stTapa.stroke}" stroke-width="1.1" stroke-dasharray="5 3" />
+          <!-- Riel superior D-52 invertido bajo borde frontal del techo -->
+          <line x1="${X(0).toFixed(1)}" y1="${Z2(44.6).toFixed(1)}" x2="${X(246.2).toFixed(1)}" y2="${Z2(44.6).toFixed(1)}" stroke="${t.warm}" stroke-width="2" />
+
+          <text x="${X(73.5).toFixed(1)}" y="${Z2(15).toFixed(1)}" fill="${t.ink}" font-size="9.5" font-weight="700" text-anchor="middle">Techo #1 · 147×45.2 (entera)</text>
+          <text x="${X(197.5).toFixed(1)}" y="${Z2(15).toFixed(1)}" fill="${t.ink}" font-size="9.5" font-weight="700" text-anchor="middle">Techo #2 · 101×45.2 (corte)</text>
+          <text x="${X(38).toFixed(1)}" y="${Z2(31).toFixed(1)}" fill="${t.muted}" font-size="8.5" text-anchor="middle">Maletero #1 · 76×43 (a 178 cm)</text>
+          <text x="${X(208.2).toFixed(1)}" y="${Z2(31).toFixed(1)}" fill="${t.muted}" font-size="8.5" text-anchor="middle">Maletero #2 · 76×43 (a 178 cm)</text>
+
+          <!-- Cotas Planta 2 -->
+          ${planDimH(t, X(0), X(147), 382, '147', { extFrom: OZ2, bold: true })}
+          ${planDimH(t, X(147), X(248), 382, '101', { extFrom: OZ2, bold: true })}
+          ${planDimH(t, X(0), X(76), 576, '76 (Tapa #1)', { extFrom: Z2(43), dyLabel: 13, small: true })}
+          ${planDimH(t, X(76), X(170.2), 576, '94.2', { extFrom: Z2(43), dyLabel: 13, small: true })}
+          ${planDimH(t, X(170.2), X(246.2), 576, '76 (Tapa #2)', { extFrom: Z2(43), dyLabel: 13, small: true })}
+
+          ${planDimV(t, 82, Z2(0), Z2(43), '43', { extFrom: X(0) })}
+          ${planDimV(t, 888, Z2(0), Z2(45), '45', { extFrom: X(248), bold: true })}
+        </svg>
+      `;
+    }
+
+    function renderPlanLegendHtml() {
+      if (!plansState.useColors) return '';
+      const items = BOARD_FAMILIES.filter((f) => f.used !== '0/2').map((f) => {
+        const hex = PLAN_FAM_HEX[f.id];
+        return `<span class="plan-legend-item"><span class="plan-legend-swatch" style="background:${hex};"></span><strong>${f.name}</strong> (${f.used})</span>`;
+      }).join('');
+      return `<div class="plan-legend">${items}</div>`;
+    }
+
+    function renderPlansView() {
+      const cards = [];
+      const show = (k) => plansState.tab === 'all' || plansState.tab === k;
+
+      if (show('front')) {
+        cards.push(`
+          <section class="plan-card">
+            <div class="plan-card-head">
+              <h3>01 · Alzado Frontal (Diseño 4)</h3>
+              <span>Ancho 248 cm · Esqueleto 222.6 cm · Espejos 235 cm (+13.6 cm) · Cotas en cm</span>
+            </div>
+            <div class="plan-svg-host">${renderPlanFrontSvg()}</div>
+          </section>
+        `);
+      }
+
+      if (show('side')) {
+        cards.push(`
+          <section class="plan-card">
+            <div class="plan-card-head">
+              <h3>02 · Cortes Laterales (A–A Torre Central · B–B Colgadero y Columna 35×99)</h3>
+              <span>Profundidad 45 cm · 43.2 cm útiles · 1 Riel D-52 por fuera (+2.2 cm) · Cotas en cm</span>
+            </div>
+            <div class="plan-svg-host">${renderPlanSideSvg()}</div>
+          </section>
+        `);
+      }
+
+      if (show('top')) {
+        cards.push(`
+          <section class="plan-card">
+            <div class="plan-card-head">
+              <h3>03 · Vistas Superiores (Planta Piso + 10 Patas · Planta Techo y Maleteros)</h3>
+              <span>Piso 71×3 + 35 = 248 cm · Techo 147 + 101 = 248 cm · Cotas en cm</span>
+            </div>
+            <div class="plan-svg-host">${renderPlanTopSvg()}</div>
+          </section>
+        `);
+      }
+
+      const rotulo = `
+        <div class="plan-rotulo">
+          <span><strong>CLÓSET DISEÑO 4 — REUTILIZACIÓN TOTAL</strong> · Escala proporcional 1:1 · Unidades: cm</span>
+          <span>Sin respaldo ni lateral izq. · Riel inferior directo al piso · Perchero 52 cm a la derecha (aparte)</span>
+        </div>
+      `;
+
+      plansCanvasWrap.innerHTML = cards.join('') + renderPlanLegendHtml() + rotulo;
+      plansCanvasWrap.style.width = `${plansState.zoom}%`;
+      plansCanvasWrap.style.maxWidth = plansState.zoom > 100 ? 'none' : '1120px';
+      plansModal.classList.toggle('theme-dark', plansState.dark);
+
+      document.querySelectorAll('#plans-tabs .plans-tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === plansState.tab);
+      });
+      const btnMir = document.getElementById('btn-plans-mirrors');
+      btnMir.classList.toggle('active', plansState.showMirrors);
+      btnMir.textContent = plansState.showMirrors ? 'Espejos: ON' : 'Espejos: OFF';
+
+      const btnCol = document.getElementById('btn-plans-colors');
+      btnCol.classList.toggle('active', plansState.useColors);
+      btnCol.textContent = plansState.useColors ? '🎨 Tablas: Color' : '🎨 Tablas: B/N';
+
+      const btnTh = document.getElementById('btn-plans-theme');
+      btnTh.classList.toggle('active', plansState.dark);
+      btnTh.textContent = plansState.dark ? '☀ Claro' : '🌙 Oscuro';
+
+      document.getElementById('btn-plans-zoom-reset').textContent = `${plansState.zoom}%`;
+    }
+
+    function openPlansModal(initialTab) {
+      if (initialTab) plansState.tab = initialTab;
+      renderPlansView();
+      plansModal.classList.add('open');
+      plansViewport.scrollTop = 0;
+      plansViewport.scrollLeft = 0;
+    }
+
+    function closePlansModal() {
+      plansModal.classList.remove('open');
+    }
+
+    document.getElementById('btn-open-plans').addEventListener('click', () => openPlansModal());
+    document.getElementById('btn-open-plans-top').addEventListener('click', () => openPlansModal());
+    document.getElementById('btn-close-plans').addEventListener('click', closePlansModal);
+    document.getElementById('btn-plans-print').addEventListener('click', () => {
+      const prevDark = plansState.dark;
+      if (prevDark) {
+        plansState.dark = false;
+        renderPlansView();
+      }
+      window.print();
+      if (prevDark) {
+        plansState.dark = true;
+        renderPlansView();
+      }
+    });
+
+    plansModal.addEventListener('click', (e) => {
+      if (e.target === plansModal) closePlansModal();
+    });
+
+    document.querySelectorAll('#plans-tabs .plans-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        plansState.tab = btn.dataset.tab;
+        renderPlansView();
+        plansViewport.scrollTop = 0;
+      });
+    });
+
+    document.getElementById('btn-plans-mirrors').addEventListener('click', () => {
+      plansState.showMirrors = !plansState.showMirrors;
+      renderPlansView();
+    });
+
+    document.getElementById('btn-plans-colors').addEventListener('click', () => {
+      plansState.useColors = !plansState.useColors;
+      renderPlansView();
+    });
+
+    document.getElementById('btn-plans-theme').addEventListener('click', () => {
+      plansState.dark = !plansState.dark;
+      renderPlansView();
+    });
+
+    document.getElementById('btn-plans-zoom-in').addEventListener('click', () => {
+      plansState.zoom = Math.min(240, plansState.zoom + 25);
+      renderPlansView();
+    });
+
+    document.getElementById('btn-plans-zoom-out').addEventListener('click', () => {
+      plansState.zoom = Math.max(75, plansState.zoom - 25);
+      renderPlansView();
+    });
+
+    document.getElementById('btn-plans-zoom-reset').addEventListener('click', () => {
+      plansState.zoom = 100;
+      renderPlansView();
+      plansViewport.scrollLeft = 0;
+    });
+
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (d52Modal.classList.contains('open')) {
+        if (plansModal.classList.contains('open')) {
+          closePlansModal();
+        } else if (d52Modal.classList.contains('open')) {
           closeD52Modal();
         } else if (state.measuring) {
           if (pendingMeasureStart) cancelPendingMeasure();
@@ -3629,9 +4845,11 @@
         }
         return;
       }
-      if (d52Modal.classList.contains('open')) return;
+      if (d52Modal.classList.contains('open') || plansModal.classList.contains('open')) return;
       const k = e.key.toLowerCase();
-      if (k === 'm') {
+      if (k === 'p') {
+        openPlansModal();
+      } else if (k === 'm') {
         setMeasureMode(!state.measuring);
       } else if (k === 'h' && selectedObj) {
         selectedObj.visible = false;
