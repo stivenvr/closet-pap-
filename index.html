@@ -42,6 +42,10 @@
       touch-action: none;
     }
 
+    body.measuring-mode #canvas-container {
+      cursor: crosshair;
+    }
+
     /* --- PANEL DE CONTROLES (DESKTOP/TABLET: LATERAL DESPLEGABLE O BARRA INFERIOR) --- */
     .sidebar-open-fab {
       position: fixed;
@@ -241,11 +245,13 @@
         display: none;
       }
 
-      body.dock-bottom .selection-bar {
+      body.dock-bottom .selection-bar,
+      body.dock-bottom .measure-bar {
         bottom: calc(min(36dvh, 255px) + 22px);
       }
 
-      body.dock-bottom.bottom-collapsed .selection-bar {
+      body.dock-bottom.bottom-collapsed .selection-bar,
+      body.dock-bottom.bottom-collapsed .measure-bar {
         bottom: 72px;
       }
     }
@@ -442,6 +448,12 @@
     .cam-btn.d52-highlight:hover {
       border-color: var(--warm);
       background: rgba(245, 158, 11, 0.28);
+    }
+
+    .cam-btn.measure-active {
+      border-color: #facc15;
+      background: rgba(250, 204, 21, 0.22);
+      color: #fef9c3;
     }
 
     .toggle-btn.full-span {
@@ -711,12 +723,81 @@
     }
 
     /* --- ETIQUETAS 3D PROYECTADAS --- */
-    #labels-layer {
+    #labels-layer,
+    #measure-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 5;
       overflow: hidden;
+    }
+
+    #measure-layer {
+      z-index: 8;
+    }
+
+    .measure-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(20, 18, 10, 0.92);
+      border: 1.5px solid #facc15;
+      color: #fef08a;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      white-space: nowrap;
+      text-align: center;
+      line-height: 1.25;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .measure-label .m-sub {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin-top: 1px;
+    }
+
+    .measure-label.preview {
+      border-style: dashed;
+      background: rgba(20, 18, 10, 0.8);
+    }
+
+    .measure-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      max-width: calc(100vw - 32px);
+      padding: 8px 12px;
+      background: rgba(22, 20, 14, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(250, 204, 21, 0.65);
+      border-radius: 999px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      z-index: 26;
+    }
+
+    .measure-bar.visible {
+      display: flex;
+    }
+
+    .measure-status {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #fef08a;
+      padding: 0 6px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .dim-label {
@@ -900,7 +981,8 @@
         padding: 2px 6px;
       }
 
-      .selection-bar {
+      .selection-bar,
+      .measure-bar {
         bottom: calc(76px + var(--safe-bottom));
         border-radius: 14px;
         padding: 8px 10px;
@@ -920,12 +1002,14 @@
 <body>
   <div id="canvas-container"></div>
   <div id="labels-layer"></div>
+  <div id="measure-layer"></div>
 
   <div class="cam-bar" id="cam-bar">
     <button class="cam-btn" data-cam="front">Frontal</button>
     <button class="cam-btn active" data-cam="persp">Perspectiva</button>
     <button class="cam-btn" data-cam="rack">Perchero</button>
     <button class="cam-btn" data-cam="top">Superior</button>
+    <button class="cam-btn" id="btn-measure-top" type="button" title="Medir distancias entre 2 clics (M)">📏 Medir</button>
     <button class="cam-btn d52-highlight" id="btn-open-d52-top" type="button">Corte D-52</button>
   </div>
 
@@ -989,10 +1073,12 @@
           <div class="toggles">
             <button class="toggle-btn" id="btn-xray" type="button">Rayos X: OFF</button>
             <button class="toggle-btn active" id="btn-dims" type="button">Cotas 3D: ON</button>
+            <button class="toggle-btn" id="btn-measure" type="button">📏 Medir: OFF</button>
+            <button class="toggle-btn" id="btn-clear-measures" type="button">Borrar medidas</button>
             <button class="toggle-btn full-span" id="btn-open-d52" type="button">📐 Ver Corte Rieles Ducasse D-52</button>
           </div>
           <p class="sel-hint">
-            💡 Haz clic en cualquier pieza 3D para ocultarla, ponerla en Rayos X o enfocarla (doble clic para acercarte).
+            💡 Clic en piezas para ocultar/Rayos X · <strong>M</strong> para medir alturas y tablas (<strong>Shift</strong> bloquea recto en eje).
           </p>
         </div>
       </div>
@@ -1013,6 +1099,14 @@
     <button class="sel-btn" id="btn-sel-focus" type="button" title="Atajo: F">Enfocar</button>
     <button class="sel-btn warn" id="btn-sel-restore" type="button" style="display:none;" title="Atajo: R">Mostrar todo</button>
     <button class="sel-btn" id="btn-sel-clear" type="button" title="Deseleccionar (Esc)">✕</button>
+  </div>
+
+  <!-- BARRA FLOTANTE DE MEDICIÓN 3D -->
+  <div class="measure-bar" id="measure-bar">
+    <span class="measure-status" id="measure-status">📏 Clic 1: punto inicial</span>
+    <button class="sel-btn active" id="btn-measure-snap" type="button" title="Imanta a esquinas, bordes y piso">🧲 Imán: ON</button>
+    <button class="sel-btn warn" id="btn-measure-clear" type="button">Borrar</button>
+    <button class="sel-btn" id="btn-measure-exit" type="button" title="Salir de medición (Esc / M)">Salir ✕</button>
   </div>
 
   <!-- MODAL CORTE TÉCNICO DUCASSE D-52 -->
@@ -1168,6 +1262,8 @@
       hingeAngle: 0,
       xray: false,
       showDims: true,
+      measuring: false,
+      measureSnap: true,
       dockMode: savedDockMode, // 'side' (lateral desplegable) o 'bottom' (barra inferior)
       drawerCollapsed: isMobileViewport() || isTabletViewport()
     };
@@ -1287,6 +1383,7 @@
     };
 
     // --- HABITACIÓN DE REFERENCIA (PARED DE 3.00 m DE MURO A MURO) ---
+    const roomMeshes = [];
     function buildRoom() {
       const roomGroup = new THREE.Group();
 
@@ -1294,11 +1391,13 @@
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       roomGroup.add(floor);
+      roomMeshes.push(floor);
 
       const backWall = new THREE.Mesh(new THREE.BoxGeometry(ROOM_W + 0.24, 2.85, 0.12), materials.wall);
       backWall.position.set(0, 1.425, BACK_WALL_Z - 0.06);
       backWall.receiveShadow = true;
       roomGroup.add(backWall);
+      roomMeshes.push(backWall);
 
       const sideDepth = 0.95;
       const sideGeo = new THREE.BoxGeometry(0.12, 2.85, sideDepth);
@@ -1306,11 +1405,13 @@
       leftWall.position.set(-ROOM_W / 2 - 0.06, 1.425, BACK_WALL_Z + sideDepth / 2);
       leftWall.receiveShadow = true;
       roomGroup.add(leftWall);
+      roomMeshes.push(leftWall);
 
       const rightWall = new THREE.Mesh(sideGeo, materials.wall);
       rightWall.position.set(ROOM_W / 2 + 0.06, 1.425, BACK_WALL_Z + sideDepth / 2);
       rightWall.receiveShadow = true;
       roomGroup.add(rightWall);
+      roomMeshes.push(rightWall);
 
       const grid = new THREE.GridHelper(6.5, 26, 0x334155, 0x1e2430);
       grid.position.y = 0.002;
@@ -1353,6 +1454,7 @@
 
     function clearCloset() {
       clearSelectionAndOverrides();
+      clearAllMeasurements();
       while (closetGroup.children.length > 0) {
         closetGroup.remove(closetGroup.children[0]);
       }
@@ -2046,20 +2148,366 @@
       downPos = { x: e.clientX, y: e.clientY };
     });
 
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (!state.measuring) return;
+      updateMeasureHover(e.clientX, e.clientY, e.shiftKey);
+    });
+
     renderer.domElement.addEventListener('pointerup', (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
       if (dist > 6) return; // Fue arrastre de órbita/paneo, no clic
+      if (state.measuring) {
+        handleMeasureClick(e.clientX, e.clientY, e.shiftKey);
+        return;
+      }
       const picked = pickSelectableAt(e.clientX, e.clientY);
       selectObject(picked);
     });
 
+    renderer.domElement.addEventListener('contextmenu', (e) => {
+      if (state.measuring && pendingMeasureStart) {
+        e.preventDefault();
+        cancelPendingMeasure();
+      }
+    });
+
     renderer.domElement.addEventListener('dblclick', (e) => {
+      if (state.measuring) return;
       const picked = pickSelectableAt(e.clientX, e.clientY);
       if (picked) {
         selectObject(picked);
         focusObject(picked);
       }
+    });
+
+    // --- HERRAMIENTA DE MEDICIÓN 3D POR CLICS (CON IMÁN A BORDES Y ESQUINAS) ---
+    const measureGroup = new THREE.Group();
+    scene.add(measureGroup);
+
+    const measureLayer = document.getElementById('measure-layer');
+    const measureBarEl = document.getElementById('measure-bar');
+    const measureStatusEl = document.getElementById('measure-status');
+    const btnMeasureTop = document.getElementById('btn-measure-top');
+    const btnMeasureSide = document.getElementById('btn-measure');
+    const btnMeasureSnap = document.getElementById('btn-measure-snap');
+    const btnMeasureClear = document.getElementById('btn-measure-clear');
+    const btnMeasureExit = document.getElementById('btn-measure-exit');
+    const btnClearMeasuresSide = document.getElementById('btn-clear-measures');
+
+    const measureDotGeo = new THREE.SphereGeometry(0.011, 14, 12);
+    const measureDotMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, depthTest: false });
+    const measureSnapMat = new THREE.MeshBasicMaterial({ color: 0x22c55e, depthTest: false });
+    const measureLineMat = new THREE.LineBasicMaterial({ color: 0xfacc15, depthTest: false });
+    const measurePreviewMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, depthTest: false });
+
+    const hoverSnapDot = new THREE.Mesh(new THREE.SphereGeometry(0.012, 14, 12), measureDotMat);
+    hoverSnapDot.visible = false;
+    hoverSnapDot.renderOrder = 1000;
+    hoverSnapDot.raycast = () => {};
+    scene.add(hoverSnapDot);
+
+    let pendingMeasureStart = null;
+    let pendingStartDot = null;
+    let previewLine = null;
+    let previewLabelEl = null;
+    let previewMidPos = null;
+    let measurements = []; // { p1, p2, group, labelEl }
+
+    function formatMeasureParts(p1, p2) {
+      const dist = p1.distanceTo(p2) * 100;
+      const dx = Math.abs(p2.x - p1.x) * 100;
+      const dy = Math.abs(p2.y - p1.y) * 100;
+      const dz = Math.abs(p2.z - p1.z) * 100;
+      const eps = 0.35;
+
+      if (dy >= eps && dx < eps && dz < eps) {
+        return { main: `Alto: ${dy.toFixed(1)} cm`, sub: `${Math.round(dy * 10)} mm` };
+      }
+      if (dx >= eps && dy < eps && dz < eps) {
+        return { main: `Ancho: ${dx.toFixed(1)} cm`, sub: `${Math.round(dx * 10)} mm` };
+      }
+      if (dz >= eps && dx < eps && dy < eps) {
+        return { main: `Fondo: ${dz.toFixed(1)} cm`, sub: `${Math.round(dz * 10)} mm` };
+      }
+      return {
+        main: `${dist.toFixed(1)} cm`,
+        sub: `X:${dx.toFixed(1)} · Y:${dy.toFixed(1)} · Z:${dz.toFixed(1)} cm`
+      };
+    }
+
+    function pickMeasurePoint(clientX, clientY, lockAxis = false) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+
+      const targets = [...closetGroup.children, ...roomMeshes];
+      const hits = raycaster.intersectObjects(targets, true);
+
+      let chosen = null;
+      for (const hit of hits) {
+        if (!hit.object.isMesh) continue;
+        // Ignorar objetos ocultos (por sí mismos o por un ancestro)
+        let cur = hit.object;
+        let hidden = false;
+        while (cur && cur !== scene) {
+          if (!cur.visible) { hidden = true; break; }
+          cur = cur.parent;
+        }
+        if (!hidden) {
+          chosen = hit;
+          break;
+        }
+      }
+      if (!chosen) return null;
+
+      const pt = chosen.point.clone();
+      let snapped = false;
+
+      if (state.measureSnap) {
+        const box = new THREE.Box3().setFromObject(chosen.object);
+        const center = box.getCenter(new THREE.Vector3());
+        const tol = 0.024; // 2.4 cm de imán a esquinas, bordes, piso y paredes
+
+        const snapAxis = (val, minV, midV, maxV) => {
+          const candidates = [minV, maxV, midV];
+          let best = val;
+          let bestD = tol;
+          for (const c of candidates) {
+            const d = Math.abs(val - c);
+            if (d < bestD) {
+              bestD = d;
+              best = c;
+              snapped = true;
+            }
+          }
+          return best;
+        };
+
+        pt.x = snapAxis(pt.x, box.min.x, center.x, box.max.x);
+        pt.y = snapAxis(pt.y, box.min.y, center.y, box.max.y);
+        pt.z = snapAxis(pt.z, box.min.z, center.z, box.max.z);
+        if (Math.abs(pt.y) < 0.015) {
+          pt.y = 0;
+          snapped = true;
+        }
+      }
+
+      // Con Shift presionado al elegir el 2do punto, bloquea recto sobre el eje dominante (X, Y o Z)
+      if (lockAxis && pendingMeasureStart) {
+        const dx = Math.abs(pt.x - pendingMeasureStart.x);
+        const dy = Math.abs(pt.y - pendingMeasureStart.y);
+        const dz = Math.abs(pt.z - pendingMeasureStart.z);
+        if (dy >= dx && dy >= dz) {
+          pt.x = pendingMeasureStart.x;
+          pt.z = pendingMeasureStart.z;
+        } else if (dx >= dy && dx >= dz) {
+          pt.y = pendingMeasureStart.y;
+          pt.z = pendingMeasureStart.z;
+        } else {
+          pt.x = pendingMeasureStart.x;
+          pt.y = pendingMeasureStart.y;
+        }
+      }
+
+      return { point: pt, snapped };
+    }
+
+    function cancelPendingMeasure() {
+      pendingMeasureStart = null;
+      if (pendingStartDot) {
+        measureGroup.remove(pendingStartDot);
+        pendingStartDot = null;
+      }
+      if (previewLine) {
+        measureGroup.remove(previewLine);
+        previewLine.geometry.dispose();
+        previewLine = null;
+      }
+      if (previewLabelEl) {
+        previewLabelEl.remove();
+        previewLabelEl = null;
+      }
+      previewMidPos = null;
+      updateMeasureUI();
+    }
+
+    function clearAllMeasurements() {
+      cancelPendingMeasure();
+      measurements.forEach((m) => {
+        measureGroup.remove(m.group);
+        m.group.traverse((c) => {
+          if (c.geometry && c.geometry !== measureDotGeo) c.geometry.dispose();
+        });
+        m.labelEl.remove();
+      });
+      measurements = [];
+      updateMeasureUI();
+    }
+
+    function updateMeasureHover(clientX, clientY, lockAxis = false) {
+      const res = pickMeasurePoint(clientX, clientY, lockAxis);
+      if (!res) {
+        hoverSnapDot.visible = false;
+        return;
+      }
+      hoverSnapDot.visible = true;
+      hoverSnapDot.position.copy(res.point);
+      hoverSnapDot.material = res.snapped ? measureSnapMat : measureDotMat;
+
+      if (pendingMeasureStart) {
+        if (!previewLine) {
+          const geo = new THREE.BufferGeometry().setFromPoints([pendingMeasureStart, res.point]);
+          previewLine = new THREE.Line(geo, measurePreviewMat);
+          previewLine.renderOrder = 998;
+          previewLine.raycast = () => {};
+          measureGroup.add(previewLine);
+        } else {
+          previewLine.geometry.setFromPoints([pendingMeasureStart, res.point]);
+        }
+
+        if (!previewLabelEl) {
+          previewLabelEl = document.createElement('div');
+          previewLabelEl.className = 'measure-label preview';
+          measureLayer.appendChild(previewLabelEl);
+        }
+        const fmt = formatMeasureParts(pendingMeasureStart, res.point);
+        previewLabelEl.innerHTML = `${fmt.main}<span class="m-sub">${fmt.sub}</span>`;
+        previewMidPos = pendingMeasureStart.clone().lerp(res.point, 0.5);
+        measureStatusEl.textContent = `📏 ${fmt.main} (${fmt.sub}) · Clic 2 para fijar`;
+      }
+    }
+
+    function handleMeasureClick(clientX, clientY, lockAxis = false) {
+      const res = pickMeasurePoint(clientX, clientY, lockAxis);
+      if (!res) return;
+
+      if (!pendingMeasureStart) {
+        pendingMeasureStart = res.point.clone();
+        pendingStartDot = new THREE.Mesh(measureDotGeo, measureDotMat);
+        pendingStartDot.position.copy(pendingMeasureStart);
+        pendingStartDot.renderOrder = 999;
+        pendingStartDot.raycast = () => {};
+        measureGroup.add(pendingStartDot);
+        updateMeasureUI();
+      } else {
+        const p1 = pendingMeasureStart.clone();
+        const p2 = res.point.clone();
+        cancelPendingMeasure();
+
+        if (p1.distanceTo(p2) < 0.002) return;
+
+        const g = new THREE.Group();
+        const d1 = new THREE.Mesh(measureDotGeo, measureDotMat);
+        d1.position.copy(p1);
+        d1.renderOrder = 999;
+        d1.raycast = () => {};
+        g.add(d1);
+
+        const d2 = new THREE.Mesh(measureDotGeo, measureDotMat);
+        d2.position.copy(p2);
+        d2.renderOrder = 999;
+        d2.raycast = () => {};
+        g.add(d2);
+
+        const lineGeo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+        const line = new THREE.Line(lineGeo, measureLineMat);
+        line.renderOrder = 998;
+        line.raycast = () => {};
+        g.add(line);
+
+        measureGroup.add(g);
+
+        const fmt = formatMeasureParts(p1, p2);
+        const labelEl = document.createElement('div');
+        labelEl.className = 'measure-label';
+        labelEl.innerHTML = `${fmt.main}<span class="m-sub">${fmt.sub}</span>`;
+        measureLayer.appendChild(labelEl);
+
+        measurements.push({ p1, p2, mid: p1.clone().lerp(p2, 0.5), group: g, labelEl, fmt });
+        updateMeasureUI();
+      }
+    }
+
+    function updateMeasureUI() {
+      const active = state.measuring;
+      document.body.classList.toggle('measuring-mode', active);
+      btnMeasureTop.classList.toggle('measure-active', active);
+      btnMeasureSide.classList.toggle('active', active);
+      btnMeasureSide.textContent = `📏 Medir: ${active ? 'ON' : 'OFF'}`;
+      btnMeasureSnap.classList.toggle('active', state.measureSnap);
+      btnMeasureSnap.textContent = `🧲 Imán: ${state.measureSnap ? 'ON' : 'OFF'}`;
+
+      if (!active) {
+        hoverSnapDot.visible = false;
+      }
+
+      const showBar = active || measurements.length > 0;
+      measureBarEl.classList.toggle('visible', showBar);
+      btnMeasureClear.style.display = measurements.length > 0 ? 'inline-block' : 'none';
+      btnMeasureExit.style.display = active ? 'inline-block' : 'none';
+      btnMeasureSnap.style.display = active ? 'inline-block' : 'none';
+
+      if (active) {
+        if (pendingMeasureStart) {
+          measureStatusEl.textContent = '📏 Clic 2: punto final (Shift = recto)';
+        } else if (measurements.length > 0) {
+          const last = measurements[measurements.length - 1].fmt;
+          measureStatusEl.textContent = `Última: ${last.main} · Clic 1 para otra`;
+        } else {
+          measureStatusEl.textContent = '📏 Clic 1: marca inicio (borde, esquina o piso)';
+        }
+      } else if (measurements.length > 0) {
+        measureStatusEl.textContent = `📏 ${measurements.length} medida${measurements.length === 1 ? '' : 's'} en pantalla`;
+      }
+    }
+
+    function setMeasureMode(enabled) {
+      state.measuring = enabled;
+      if (enabled) {
+        selectObject(null); // Evita conflicto con barra de selección
+        if (isMobileViewport()) {
+          state.drawerCollapsed = true;
+          syncDrawerUI();
+        }
+      } else {
+        cancelPendingMeasure();
+      }
+      updateMeasureUI();
+    }
+
+    function updateMeasureLabels() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const widthHalf = w / 2;
+      const heightHalf = h / 2;
+
+      const projectLabel = (el, worldPos) => {
+        const v = worldPos.clone().project(camera);
+        if (v.z > 1) {
+          el.style.display = 'none';
+        } else {
+          el.style.display = 'block';
+          el.style.left = `${v.x * widthHalf + widthHalf}px`;
+          el.style.top = `${-v.y * heightHalf + heightHalf}px`;
+        }
+      };
+
+      measurements.forEach((m) => projectLabel(m.labelEl, m.mid));
+      if (previewLabelEl && previewMidPos) {
+        projectLabel(previewLabelEl, previewMidPos);
+      }
+    }
+
+    btnMeasureTop.addEventListener('click', () => setMeasureMode(!state.measuring));
+    btnMeasureSide.addEventListener('click', () => setMeasureMode(!state.measuring));
+    btnMeasureExit.addEventListener('click', () => setMeasureMode(false));
+    btnMeasureClear.addEventListener('click', clearAllMeasurements);
+    btnClearMeasuresSide.addEventListener('click', clearAllMeasurements);
+    btnMeasureSnap.addEventListener('click', () => {
+      state.measureSnap = !state.measureSnap;
+      updateMeasureUI();
     });
 
     btnSelHide.addEventListener('click', () => {
@@ -2656,6 +3104,9 @@
       if (e.key === 'Escape') {
         if (d52Modal.classList.contains('open')) {
           closeD52Modal();
+        } else if (state.measuring) {
+          if (pendingMeasureStart) cancelPendingMeasure();
+          else setMeasureMode(false);
         } else if (selectedObj) {
           selectObject(null);
         }
@@ -2663,7 +3114,9 @@
       }
       if (d52Modal.classList.contains('open')) return;
       const k = e.key.toLowerCase();
-      if (k === 'h' && selectedObj) {
+      if (k === 'm') {
+        setMeasureMode(!state.measuring);
+      } else if (k === 'h' && selectedObj) {
         selectedObj.visible = false;
         hiddenObjects.add(selectedObj);
         selectObject(null);
@@ -2761,6 +3214,7 @@
       }
       controls.update();
       updateDimLabels();
+      updateMeasureLabels();
       renderer.render(scene, camera);
     }
     animate();
