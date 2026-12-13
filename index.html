@@ -1796,7 +1796,7 @@
       <div class="plans-topbar">
         <div class="plans-title-block">
           <h2 id="plans-title">Planos Técnicos 2D — Diseño 4 (Cotas en cm)</h2>
-          <p>Clóset 248 × 45 × 222.6 cm · Piso completo (71×3 + 35) sobre 10 patas 7×4 · Espejos 88×235 cm por fuera (+14 cm)</p>
+          <p>Clóset 248 × 45 × 222.6 cm · Nicho amplio 78 cm (93.8–171.8 · est. 1.55 m) · Ptas 49 + 85 cm · Huecos 40×35 rellenos</p>
         </div>
         <div class="d52-head-actions">
           <button class="plan-pill" id="btn-plans-print" type="button" title="Imprimir o guardar como PDF">🖨️ Imprimir / PDF</button>
@@ -1859,17 +1859,17 @@
 
     // --- FAMILIAS DE TABLAS REUTILIZADAS PARA EL DISEÑO 4 (MAPA DE COLORES) ---
     const BOARD_FAMILIES = [
-      { id: 'laterales', name: 'Laterales 45×212 (c/hueco)', used: '2/2', paintColor: 0x3b82f6, baseRole: 'wood', where: 'Paredes laterales de la torre central (sobre piso completo)' },
+      { id: 'laterales', name: 'Laterales 45×212 (rellenos)', used: '2/2', paintColor: 0x3b82f6, baseRole: 'wood', where: 'Montados sobre piso; huecos 40×35 rellenos con Láminas 45×35 (#2 y #3)' },
       { id: 'patas', name: 'Patas elefante 7×4 cm', used: '10/10', paintColor: 0xa855f7, baseRole: 'alu', where: '5 pares repartidos bajo todo el piso completo de 248 cm (7 cm alto)' },
-      { id: 'techo', name: 'Techo 45.2×147 cm', used: '2/2', paintColor: 0x22c55e, baseRole: 'wood', where: 'Tapa superior corrida del clóset (147 + 101 = 248 cm)' },
-      { id: 'piso', name: 'Piso 71×45 cm', used: '8/8', paintColor: 0xeab308, baseRole: 'woodInner', where: '3 en piso completo (213 cm) + 4 en torre central + 1 base lat. der. (61 cm)' },
+      { id: 'techo', name: 'Techo 45.2×147 cm', used: '2/2', paintColor: 0x22c55e, baseRole: 'wood', where: 'Tapa superior montada (147 + 101 = 248 cm)' },
+      { id: 'piso', name: 'Piso 71×45 cm', used: '8/8', paintColor: 0xeab308, baseRole: 'woodInner', where: '3 piso + 1 base lat. der. (61) + 4 torre: entrepaño (50.4), mesón (93.8), repisa 71×22 (138) y techo nicho (171.8)' },
       { id: 'cobijero', name: 'Cobijero 45×151 cm', used: '1/1', paintColor: 0xf97316, baseRole: 'wood', where: 'Tramo superior del lateral derecho (61 + 151 = 212 cm sobre piso)' },
       { id: 'tapaCobijero', name: 'Tapa cobijero 76×43 cm', used: '2/2', paintColor: 0xec4899, baseRole: 'woodInner', where: '2 maleteros superiores internos a 1.78 m (izq. y der., sin cortes)' },
-      { id: 'puertas123', name: 'Puertas 36×123 cm', used: '2/4', paintColor: 0xef4444, baseRole: 'door', where: '2 puertas inferiores del centro (2 quedan libres de repuesto)' },
-      { id: 'puertas49', name: 'Puertas 36.5×49 cm', used: '2/4', paintColor: 0x14b8a6, baseRole: 'door', where: '2 puertas del maletero superior central (2 libres; sin puertas internas)' },
+      { id: 'puertas123', name: 'Puertas 36×123 → 85 cm', used: '2/4', paintColor: 0xef4444, baseRole: 'door', where: '2 puertas bajas cortadas a 85 cm (sobrantes 36×38 → 2 repisas 35 cm en col. der.)' },
+      { id: 'puertas49', name: 'Puertas 36.5×49 cm', used: '2/4', paintColor: 0x14b8a6, baseRole: 'door', where: '2 puertas del maletero superior central (171.8–220.8 cm, sin corte)' },
       { id: 'puerticas', name: 'Puerticas 41.5×36.5 cm', used: '0/2', paintColor: 0x06b6d4, baseRole: 'door', where: 'Libres (no se colocan puertas en los módulos internos)' },
       { id: 'interna99', name: 'Interna 45×99 cm', used: '1/1', paintColor: 0xd97706, baseRole: 'woodInner', where: 'Divisor vertical de 99 cm sobre piso completo (columna abierta 35 cm)' },
-      { id: 'laminas35', name: 'Láminas internas 45×35 cm', used: '4/4', paintColor: 0x84cc16, baseRole: 'woodInner', where: '1 completa el piso a 248 cm exactos (71×3 + 35) + 3 repisas en col. der.' }
+      { id: 'laminas35', name: 'Láminas internas 45×35 cm', used: '4/4', paintColor: 0x84cc16, baseRole: 'woodInner', where: '1 en piso (35 cm) + 2 cortadas a 40×35 (relleno huecos laterales) + 1 tapa col. der.' }
     ];
 
     // --- PROPUESTAS (1 y 2 ocultas temporalmente con hidden: true para recuperarlas fácil luego) ---
@@ -1912,10 +1912,10 @@
         singleRail: true,
         outsideMount: true,
         hasBoardFamilies: true,
-        title: '4. Reutilización Total — Piso Completo 2.48 m',
-        short: 'Prof. 45 cm · Piso corrido (71×3 + 35 = 248 cm) · 10 patas 7×4 · Solo puertas al centro',
-        desc: 'Piso elevado completo de 248 cm exactos sin cortes (3× Piso 71×45 + 1× Lámina 45×35) apoyado en tus 10 patas de elefante 7×4 cm. Sobre él suben los laterales de 2.12 m hasta el techo a 2.21 m (con riel superior allí y espejos de 2.35 m desde el piso sobresaliendo +14 cm arriba). Puertas solo al centro.',
-        specs: 'Piso corrido: 71+71+71+35 = 248 cm | Techo: 2.21 m | Espejos: 2.35 m | 10 patas 7×4'
+        title: '4. Reutilización Total — Nicho Amplio 78 cm (Est. 1.55 m)',
+        short: 'Piso/Torres/Techo montados · Nicho estratégico 93.8–171.8 cm · Puertas bajas a 85 cm',
+        desc: 'Actualizado a tu montaje real (piso 248 cm, 3 torres con huecos 40×35 rellenos y techo montado). De arriba hacia abajo: maletero 49 cm (171.8–220.8 cm), nicho amplio de 78 cm diseñado para estatura 1.55 m (mesón a 93.8 cm + repisa flotante 71×22 a 138 cm + LED) y puertas inferiores cortadas a 85 cm (sobrantes 36×38 pasan a la columna derecha).',
+        specs: 'Nicho: 78 cm (93.8–171.8 cm) | Ptas: 49 cm arriba + 85 cm abajo | Huecos 40×35 rellenos'
       }
     ];
 
@@ -2705,50 +2705,79 @@
         addBox(closetGroup, 0.71, BOARD_T, floorD, xLeft + 1.42 + 0.355, floorY, floorZ, familyMaterials.piso, true, 'Piso 71×45 (#3 Piso completo tramo 3)');
         addBox(closetGroup, 0.35, BOARD_T, floorD, xLeft + 2.13 + 0.175, floorY, floorZ, familyMaterials.laminas35, true, 'Lámina 45×35 (#1 Piso completo tramo 4 · 248 cm)');
 
-        // 3) LATERALES 45×212 cm × 2 (sobre el piso completo, y = 0.088 a 2.208 m, con hueco de mesa)
-        const addLateral212 = (xPos, sideName) => {
-          const g = tagSelectable(new THREE.Group(), `Lateral 45×212 cm (${sideName}, c/hueco)`);
-          const dFull = DEPTH - 0.014;
+        // 3) LATERALES 45×212 cm × 2 (YA MONTADOS; huecos de 40×35 cm rellenados con 2× Láminas 45×35 cortadas a 40×35)
+        const addLateral212 = (xPos, sideName, patchNum) => {
+          const g = tagSelectable(new THREE.Group(), `Lateral 45×212 cm (${sideName} · montado)`);
+          const dFull = DEPTH - 0.014; // 43.6 cm
           const zFull = -DEPTH / 2 + dFull / 2;
-          addBox(g, BOARD_T, 0.65, dFull, xPos, floorTopY + 0.325, zFull, familyMaterials.laterales);
-          addBox(g, BOARD_T, 0.12, dFull * 0.45, xPos, floorTopY + 0.71, -DEPTH / 2 + (dFull * 0.45) / 2, familyMaterials.laterales);
-          addBox(g, BOARD_T, 1.35, dFull, xPos, floorTopY + 0.77 + 0.675, zFull, familyMaterials.laterales);
+          const patchD = 0.35;         // 35 cm de fondo del hueco
+          const stripD = dFull - patchD; // ~8.6 cm franja trasera sólida
+          const patchH = 0.40;         // 40 cm de alto del hueco
+          const lowH = 0.65;
+          const topH = latH - lowH - patchH; // 1.07 m
+          addBox(g, BOARD_T, lowH, dFull, xPos, floorTopY + lowH / 2, zFull, familyMaterials.laterales);
+          addBox(g, BOARD_T, patchH, stripD, xPos, floorTopY + lowH + patchH / 2, -DEPTH / 2 + stripD / 2, familyMaterials.laterales);
+          addBox(g, BOARD_T, topH, dFull, xPos, floorTopY + lowH + patchH + topH / 2, zFull, familyMaterials.laterales);
           closetGroup.add(g);
-        };
-        addLateral212(xDivL, 'Izq. torre');
-        addLateral212(xDivR, 'Der. torre');
 
-        // 4) TECHO 45.2×147 cm × 2 — 100% dentro del clóset de 2.48 m (147 + 101 = 248 cm)
+          // Relleno real del hueco 40×35 cm hecho con Lámina interna 45×35 cm (#2 y #3)
+          addBox(
+            closetGroup,
+            BOARD_T,
+            patchH - 0.002,
+            patchD - 0.002,
+            xPos,
+            floorTopY + lowH + patchH / 2,
+            -DEPTH / 2 + stripD + patchD / 2,
+            familyMaterials.laminas35,
+            true,
+            `Lámina 45×35 → 40×35 cm (#${patchNum} Relleno hueco ${sideName})`
+          );
+        };
+        addLateral212(xDivL, 'Izq. torre', 2);
+        addLateral212(xDivR, 'Der. torre', 3);
+
+        // 4) TECHO 45.2×147 cm × 2 — YA MONTADO (147 + 101 = 248 cm)
         addBox(closetGroup, 1.47, BOARD_T, DEPTH, xLeft + 1.47 / 2, skelTopY + BOARD_T / 2, 0, familyMaterials.techo, true, 'Techo 45.2×147 cm (#1 entera Izq.)');
         const techo2W = TOTAL_W - 1.47; // 1.01 m
         addBox(closetGroup, techo2W, BOARD_T, DEPTH, xLeft + 1.47 + techo2W / 2, skelTopY + BOARD_T / 2, 0, familyMaterials.techo, true, 'Techo 45.2×147 cm (#2 cortada a 101 cm)');
 
-        // 5) RESTO DE PISO 71×45 cm (#4 a #7 en torre central; #8 en base lateral derecho)
-        const towerShelfD = DEPTH - 0.022;
+        // 5) TORRE CENTRAL DE ARRIBA HACIA ABAJO — DISEÑO ESTRATÉGICO DE NICHO PARA ESTATURA 1.55 m:
+        //    - Arriba: Puertas 36.5×49 cm sin corte (1.718 → 2.208 m) + Piso #7 como piso maletero / techo nicho (1.718–1.736 m)
+        //    - Nicho amplio: 0.938 → 1.718 m (78.0 cm libres! Mesón a 93.8 cm = altura cómoda codo/cintura para 1.55 m)
+        //      + Repisa flotante estratégica de media profundidad (Piso #5 cortado a 71×22 cm a y = 1.38 m, deja pasar LED y no estorba)
+        //    - Abajo: Puertas 36×123 cm cortadas a 85.0 cm (0.088 → 0.938 m) + Piso #4 al medio (2 espacios amplios de 40.7 cm)
+        const towerShelfD = DEPTH - 0.022; // 42.8 cm
         const towerShelfZ = -DEPTH / 2 + towerShelfD / 2;
-        [
-          { y: 0.50, label: 'Piso 71×45 (#4 Entrepaño 1 torre)' },
-          { y: 0.91, label: 'Piso 71×45 (#5 Entrepaño 2 torre)' },
-          { y: floorTopY + 1.23 + BOARD_T / 2, label: 'Piso 71×45 (#6 Base nicho LED)' },
-          { y: skelTopY - 0.49, label: 'Piso 71×45 (#7 Techo nicho / maletero 49 cm)' }
-        ].forEach(({ y, label }) => {
-          addBox(closetGroup, centerInnerW, BOARD_T, towerShelfD, closetCenterX, y, towerShelfZ, familyMaterials.piso, true, label);
-        });
+        const maleteroBottomY = skelTopY - 0.49; // 1.718 m (cielo del nicho exacto!)
+        const lowDoorH = 0.85;                   // 85.0 cm (corte limpio de 38 cm a las puertas de 123 cm)
+        const nicheBaseTopY = floorTopY + lowDoorH; // 0.938 m (mesón ergonómico para persona de 1.55 m)
+        const lowerShelfY = (floorTopY + (nicheBaseTopY - BOARD_T)) / 2; // 0.504 m (2 espacios de 40.7 cm)
+        const floatingShelfY = 1.38;             // Nivel ojos (1.43 m): 43.3 cm abajo + 32.9 cm arriba
+        const floatingShelfD = 0.22;             // Media profundidad (22 cm): no golpea rostro ni bloquea luz LED!
 
-        // Tira LED cálida en el nicho central
-        const maleteroFloorY = skelTopY - 0.49; // 1.718 m
-        addBox(closetGroup, centerInnerW - 0.04, 0.014, 0.025, closetCenterX, maleteroFloorY - 0.02, -DEPTH / 2 + 0.03, materials.led, false, 'Tira LED nicho');
-        const nicheLight = new THREE.PointLight(0xffb86c, 1.35, 2.2);
-        nicheLight.position.set(closetCenterX, maleteroFloorY - 0.16, 0.10);
+        // #4 Entrepaño interior módulo bajo (y = 50.4 cm)
+        addBox(closetGroup, centerInnerW, BOARD_T, towerShelfD, closetCenterX, lowerShelfY, towerShelfZ, familyMaterials.piso, true, 'Piso 71×45 (#4 Entrepaño módulo bajo · y=50.4 cm)');
+        // #6 Mesón / base del nicho (tope exacto a 93.8 cm, canto cubierto por puertas de 85 cm)
+        addBox(closetGroup, centerInnerW, BOARD_T, towerShelfD, closetCenterX, nicheBaseTopY - BOARD_T / 2, towerShelfZ, familyMaterials.piso, true, 'Piso 71×45 (#6 Mesón base nicho · y=93.8 cm)');
+        // #5 Repisa flotante estratégica media profundidad 71×22 cm dentro del nicho (opcional: clic + H para ver nicho 100% abierto)
+        addBox(closetGroup, centerInnerW, BOARD_T, floatingShelfD, closetCenterX, floatingShelfY, -DEPTH / 2 + floatingShelfD / 2, familyMaterials.piso, true, 'Piso 71×45 → 71×22 (#5 Repisa flotante media prof. · y=138 cm)');
+        // #7 Piso maletero / techo del nicho (cara inferior a 171.8 cm, canto cubierto por puertas de 49 cm)
+        addBox(closetGroup, centerInnerW, BOARD_T, towerShelfD, closetCenterX, maleteroBottomY + BOARD_T / 2, towerShelfZ, familyMaterials.piso, true, 'Piso 71×45 (#7 Techo nicho / piso maletero · y=171.8 cm)');
+
+        // Tira LED cálida oculta bajo el techo del nicho (y = 171.1 cm) iluminando los 78 cm completos
+        addBox(closetGroup, centerInnerW - 0.04, 0.012, 0.022, closetCenterX, maleteroBottomY - 0.008, -DEPTH / 2 + 0.04, materials.led, false, 'Tira LED nicho (171.1 cm)');
+        const nicheLight = new THREE.PointLight(0xffb86c, 1.45, 2.4);
+        nicheLight.position.set(closetCenterX, maleteroBottomY - 0.14, 0.08);
         closetGroup.add(nicheLight);
 
         // 6) PUERTAS SOLO EN LA TORRE CENTRAL:
-        //    - Abajo: 2× Puertas 36×123 cm (y = 0.088 a 1.318 m)
-        //    - Arriba: 2× Puertas 36.5×49 cm (y = 1.718 a 2.208 m = 49 cm exactos!)
-        addFamDoorLeaf(closetCenterX - 0.362, floorTopY, 0.358, 1.23, -1, familyMaterials.puertas123, 'Puerta 36×123 cm (#1 Centro izq.)');
-        addFamDoorLeaf(closetCenterX + 0.362, floorTopY, 0.358, 1.23, 1, familyMaterials.puertas123, 'Puerta 36×123 cm (#2 Centro der.)');
-        addFamDoorLeaf(closetCenterX - 0.367, maleteroFloorY, 0.363, 0.49, -1, familyMaterials.puertas49, 'Puerta 36.5×49 cm (#1 Maletero izq.)');
-        addFamDoorLeaf(closetCenterX + 0.367, maleteroFloorY, 0.363, 0.49, 1, familyMaterials.puertas49, 'Puerta 36.5×49 cm (#2 Maletero der.)');
+        //    - Abajo: 2× Puertas 36×123 cm CORTADAS A 85 cm (y = 0.088 a 0.938 m)
+        //    - Arriba: 2× Puertas 36.5×49 cm SIN CORTE (y = 1.718 a 2.208 m = 49 cm exactos!)
+        addFamDoorLeaf(closetCenterX - 0.362, floorTopY, 0.358, lowDoorH, -1, familyMaterials.puertas123, 'Puerta 36×123 → 36×85 cm (#1 Centro izq.)');
+        addFamDoorLeaf(closetCenterX + 0.362, floorTopY, 0.358, lowDoorH, 1, familyMaterials.puertas123, 'Puerta 36×123 → 36×85 cm (#2 Centro der.)');
+        addFamDoorLeaf(closetCenterX - 0.367, maleteroBottomY, 0.363, 0.49, -1, familyMaterials.puertas49, 'Puerta 36.5×49 cm (#1 Maletero izq.)');
+        addFamDoorLeaf(closetCenterX + 0.367, maleteroBottomY, 0.363, 0.49, 1, familyMaterials.puertas49, 'Puerta 36.5×49 cm (#2 Maletero der.)');
 
         // 7) LATERAL DERECHO sobre el piso completo (y = 0.088 a 2.208 m = 212 cm):
         //    - Tramo inferior (61 cm): Piso 71×45 (#8 recortado a 61 cm)
@@ -2792,10 +2821,14 @@
         // Interna 45×99 cm vertical sobre el piso completo (y = 0.088 a 1.078 m)
         addBox(closetGroup, BOARD_T, 0.99, colShelfD, xInterna99, floorTopY + 0.99 / 2, colShelfZ, familyMaterials.interna99, true, 'Interna 45×99 cm (Divisor columna abierta 35 cm)');
 
-        // 3 Láminas internas 45×35 cm (#2, #3, #4) como repisas abiertas (la #1 ya forma el piso de la columna!)
-        [floorTopY + 0.33, floorTopY + 0.66, floorTopY + 0.99 - BOARD_T / 2].forEach((sy, idx) => {
-          addBox(closetGroup, colW35, BOARD_T, colShelfD, xCol35Center, sy, colShelfZ, familyMaterials.laminas35, true, `Lámina interna 45×35 cm (#${idx + 2})`);
-        });
+        // Repisas columna abierta 35×99 cm:
+        // - 2 repisas inferiores: aprovechando los 2 sobrantes de las puertas 36×123 cortadas a 85 cm (36×38 → 35×38 cm!)
+        // - Tapa superior (106.9 cm): última Lámina interna 45×35 cm (#4 entera sin corte)
+        const offcutD = 0.38;
+        const offcutZ = -DEPTH / 2 + offcutD / 2;
+        addBox(closetGroup, colW35, BOARD_T, offcutD, xCol35Center, floorTopY + 0.33, offcutZ, familyMaterials.puertas123, true, 'Sobrante puerta 36×38 → 35×38 cm (#1 repisa col. der.)');
+        addBox(closetGroup, colW35, BOARD_T, offcutD, xCol35Center, floorTopY + 0.66, offcutZ, familyMaterials.puertas123, true, 'Sobrante puerta 36×38 → 35×38 cm (#2 repisa col. der.)');
+        addBox(closetGroup, colW35, BOARD_T, colShelfD, xCol35Center, floorTopY + 0.99 - BOARD_T / 2, colShelfZ, familyMaterials.laminas35, true, 'Lámina interna 45×35 cm (#4 tapa col. der. 35 cm)');
 
         // Tapa cobijero 76×43 cm (#2) como maletero superior interno derecho (y = 1.78 m, sin cortes!)
         addBox(closetGroup, 0.76, BOARD_T, tapaD, xColRightEdge - 0.76 / 2, upperShelfY, tapaZ, familyMaterials.tapaCobijero, true, 'Tapa cobijero 76×43 cm (#2 Maletero der.)');
@@ -2835,8 +2868,8 @@
         addSlidingMirrorDoor(closetGroup, d2Base, zDoorOutside, -0.70, 'Nave Espejo 2 (2.35 m · sobra +14 cm arriba)', 0.155);
 
         dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, 2.48, DEPTH / 2 + 0.04), text: 'Espejos 2.35 m (+14 cm sobre techo 2.23 m)' });
-        dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, 0.12, DEPTH / 2 + 0.08), text: 'Piso completo 248 cm (71×3 + 35) sobre 10 patas 7×4' });
-        dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, 1.52, DEPTH / 2 + 0.08), text: 'Torre 71 cm (Puertas solo aquí)' });
+        dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, 0.12, DEPTH / 2 + 0.08), text: 'Piso completo 248 cm (montado)' });
+        dimMarkers.push({ pos: new THREE.Vector3(closetCenterX, 1.32, DEPTH / 2 + 0.08), text: 'Nicho amplio 78 cm (93.8–171.8 · est. 1.55 m)' });
         dimMarkers.push({ pos: new THREE.Vector3(xCol35Center, 0.65, DEPTH / 2 + 0.08), text: 'Col. abierta 35×99' });
 
         syncFamilyMaterialColors();
@@ -4281,28 +4314,33 @@
         box(147, 220.8, 101, 1.8, 'techo')
       ].join('');
 
-      // Entrepaños torre central (#4 y=50, #5 y=91, #6 base nicho y=132.7, #7 piso maletero y=171.8)
+      // Entrepaños torre central (#4 y=50.4, #6 mesón nicho 92.0..93.8, #5 repisa flotante 71×22 a 138, #7 techo nicho 171.8..173.6)
       const towerShelvesSvg = [
-        box(88.5, 49.1, 71, 1.8, 'piso', 'stroke-dasharray="3 2" opacity="0.65"'),
-        box(88.5, 90.1, 71, 1.8, 'piso', 'stroke-dasharray="3 2" opacity="0.65"'),
-        box(88.5, 131.8, 71, 1.8, 'piso'),
-        box(88.5, 170.9, 71, 1.8, 'piso')
+        box(88.5, 49.5, 71, 1.8, 'piso', 'stroke-dasharray="3 2" opacity="0.65"'),
+        box(88.5, 92.0, 71, 1.8, 'piso'),
+        box(88.5, 137.1, 71, 1.8, 'piso', 'stroke-dasharray="4 2"'),
+        box(88.5, 171.8, 71, 1.8, 'piso')
       ].join('');
 
-      // Puertas batientes torre central (abajo 2× 36×123, arriba 2× 36.5×49)
+      // Puertas batientes torre central (abajo 2× 36×85 cortadas de 123, arriba 2× 36.5×49 sin corte)
       const stP123 = t.styleFor('puertas123');
       const stP49 = t.styleFor('puertas49');
       const doorFill123 = plansState.useColors ? stP123.fill : t.doorFill;
       const doorFill49 = plansState.useColors ? stP49.fill : t.doorFill;
       const towerDoorsSvg = `
-        <rect x="${X(88.6).toFixed(1)}" y="${Y(131.8).toFixed(1)}" width="${(35.3 * S).toFixed(1)}" height="${(123 * S).toFixed(1)}" fill="${doorFill123}" stroke="${stP123.stroke}" stroke-width="1" />
-        <rect x="${X(124.1).toFixed(1)}" y="${Y(131.8).toFixed(1)}" width="${(35.3 * S).toFixed(1)}" height="${(123 * S).toFixed(1)}" fill="${doorFill123}" stroke="${stP123.stroke}" stroke-width="1" />
-        <polyline points="${X(88.6).toFixed(1)},${Y(131.8).toFixed(1)} ${X(123.9).toFixed(1)},${Y(70.3).toFixed(1)} ${X(88.6).toFixed(1)},${Y(8.8).toFixed(1)}" fill="none" stroke="${t.muted}" stroke-width="0.6" stroke-dasharray="3 3" opacity="0.55" />
-        <polyline points="${X(159.4).toFixed(1)},${Y(131.8).toFixed(1)} ${X(124.1).toFixed(1)},${Y(70.3).toFixed(1)} ${X(159.4).toFixed(1)},${Y(8.8).toFixed(1)}" fill="none" stroke="${t.muted}" stroke-width="0.6" stroke-dasharray="3 3" opacity="0.55" />
-        <text x="${X(124).toFixed(1)}" y="${Y(69).toFixed(1)}" fill="${t.inkSoft}" font-size="9.5" font-weight="600" text-anchor="middle" stroke="${t.bg}" stroke-width="3" paint-order="stroke">2× Puertas 36×123</text>
+        <rect x="${X(88.6).toFixed(1)}" y="${Y(93.8).toFixed(1)}" width="${(35.3 * S).toFixed(1)}" height="${(85 * S).toFixed(1)}" fill="${doorFill123}" stroke="${stP123.stroke}" stroke-width="1" />
+        <rect x="${X(124.1).toFixed(1)}" y="${Y(93.8).toFixed(1)}" width="${(35.3 * S).toFixed(1)}" height="${(85 * S).toFixed(1)}" fill="${doorFill123}" stroke="${stP123.stroke}" stroke-width="1" />
+        <polyline points="${X(88.6).toFixed(1)},${Y(93.8).toFixed(1)} ${X(123.9).toFixed(1)},${Y(51.3).toFixed(1)} ${X(88.6).toFixed(1)},${Y(8.8).toFixed(1)}" fill="none" stroke="${t.muted}" stroke-width="0.6" stroke-dasharray="3 3" opacity="0.55" />
+        <polyline points="${X(159.4).toFixed(1)},${Y(93.8).toFixed(1)} ${X(124.1).toFixed(1)},${Y(51.3).toFixed(1)} ${X(159.4).toFixed(1)},${Y(8.8).toFixed(1)}" fill="none" stroke="${t.muted}" stroke-width="0.6" stroke-dasharray="3 3" opacity="0.55" />
+        <text x="${X(124).toFixed(1)}" y="${Y(50).toFixed(1)}" fill="${t.inkSoft}" font-size="9.5" font-weight="600" text-anchor="middle" stroke="${t.bg}" stroke-width="3" paint-order="stroke">2× 36×85 (cortadas)</text>
 
-        <line x1="${X(91).toFixed(1)}" y1="${Y(169.5).toFixed(1)}" x2="${X(157).toFixed(1)}" y2="${Y(169.5).toFixed(1)}" stroke="${t.warm}" stroke-width="2" stroke-linecap="round" />
-        <text x="${X(124).toFixed(1)}" y="${Y(151).toFixed(1)}" fill="${t.warm}" font-size="9.5" font-weight="700" text-anchor="middle">NICHO LED · 37.3</text>
+        <!-- Línea LED cálida + Referencia ergonómica estatura 155 cm -->
+        <line x1="${X(91).toFixed(1)}" y1="${Y(170.5).toFixed(1)}" x2="${X(157).toFixed(1)}" y2="${Y(170.5).toFixed(1)}" stroke="${t.warm}" stroke-width="2" stroke-linecap="round" />
+        <line x1="${X(88.5).toFixed(1)}" y1="${Y(155).toFixed(1)}" x2="${X(159.5).toFixed(1)}" y2="${Y(155).toFixed(1)}" stroke="${t.accent}" stroke-width="0.75" stroke-dasharray="3 3" opacity="0.75" />
+        <text x="${X(118).toFixed(1)}" y="${Y(157.5).toFixed(1)}" fill="${t.accent}" font-size="8" font-weight="600" text-anchor="middle" stroke="${t.bg}" stroke-width="2.5" paint-order="stroke">estatura 155 · ojos ~143</text>
+        <text x="${X(118).toFixed(1)}" y="${Y(144).toFixed(1)}" fill="${t.muted}" font-size="8" text-anchor="middle">repisa flot. 71×22 (138)</text>
+        <text x="${X(118).toFixed(1)}" y="${Y(115).toFixed(1)}" fill="${t.warm}" font-size="9.5" font-weight="700" text-anchor="middle">NICHO AMPLIO · 78</text>
+        <text x="${X(118).toFixed(1)}" y="${Y(103).toFixed(1)}" fill="${t.muted}" font-size="8.2" text-anchor="middle">mesón a 93.8 cm</text>
 
         <rect x="${X(88.6).toFixed(1)}" y="${Y(220.8).toFixed(1)}" width="${(35.3 * S).toFixed(1)}" height="${(49 * S).toFixed(1)}" fill="${doorFill49}" stroke="${stP49.stroke}" stroke-width="1" />
         <rect x="${X(124.1).toFixed(1)}" y="${Y(220.8).toFixed(1)}" width="${(35.3 * S).toFixed(1)}" height="${(49 * S).toFixed(1)}" fill="${doorFill49}" stroke="${stP49.stroke}" stroke-width="1" />
@@ -4311,10 +4349,10 @@
         <text x="${X(124).toFixed(1)}" y="${Y(195).toFixed(1)}" fill="${t.inkSoft}" font-size="9.5" font-weight="600" text-anchor="middle" stroke="${t.bg}" stroke-width="3" paint-order="stroke">2× 36.5×49</text>
       `;
 
-      // Columna abierta derecha 35×99 cm (3 repisas Láminas 45×35: #2, #3, #4)
+      // Columna abierta derecha 35×99 cm (2 sobrantes puerta 35×38 + tapa Lámina 45×35 #4)
       const col35Svg = [
-        box(211.2, 40.9, 35, 1.8, 'laminas35'),
-        box(211.2, 73.9, 35, 1.8, 'laminas35'),
+        box(211.2, 40.9, 35, 1.8, 'puertas123'),
+        box(211.2, 73.9, 35, 1.8, 'puertas123'),
         box(211.2, 106.0, 35, 1.8, 'laminas35')
       ].join('');
 
@@ -4390,9 +4428,10 @@
         ${planDimV(t, 942, Y(8.8), Y(69.8), '61', { extFrom: X(248) })}
         ${planDimV(t, 942, Y(69.8), Y(220.8), '151', { extFrom: X(248) })}
 
-        <!-- COTA INTERNA TORRE CENTRAL (123 · 37.3 · 49) -->
-        ${planDimV(t, X(152), Y(8.8), Y(131.8), '123', { small: true })}
-        ${planDimV(t, X(152), Y(133.6), Y(170.9), '37.3', { small: true, warm: true })}
+        <!-- COTA INTERNA TORRE CENTRAL (85 · 43.3 + 32.9 = 78 · 49) -->
+        ${planDimV(t, X(152), Y(8.8), Y(93.8), '85', { small: true })}
+        ${planDimV(t, X(152), Y(93.8), Y(137.1), '43.3', { small: true, warm: true })}
+        ${planDimV(t, X(152), Y(138.9), Y(171.8), '32.9', { small: true, warm: true })}
         ${planDimV(t, X(152), Y(171.8), Y(220.8), '49', { small: true })}
       `;
 
@@ -4455,29 +4494,30 @@
 
         if (mode === 'A') {
           const stLat = t.styleFor('laterales', true);
+          const stPatch = t.styleFor('laminas35');
           return `
-            <text x="${Z(22.5).toFixed(1)}" y="24" fill="${t.ink}" font-size="11.5" font-weight="700" text-anchor="middle">CORTE A–A · TORRE CENTRAL + ESPEJO POR FUERA</text>
+            <text x="${Z(22.5).toFixed(1)}" y="24" fill="${t.ink}" font-size="11.5" font-weight="700" text-anchor="middle">CORTE A–A · TORRE CENTRAL (NICHO 78 · EST. 155)</text>
             ${wallAndCommon}
-            <!-- Perfil del Lateral 45×212 cm con hueco de mesa (y = 73.8..85.8 cm) -->
-            <path d="M ${Z(0).toFixed(1)} ${Y(8.8).toFixed(1)}
-                     L ${Z(43.6).toFixed(1)} ${Y(8.8).toFixed(1)}
-                     L ${Z(43.6).toFixed(1)} ${Y(73.8).toFixed(1)}
-                     L ${Z(19.6).toFixed(1)} ${Y(73.8).toFixed(1)}
-                     L ${Z(19.6).toFixed(1)} ${Y(85.8).toFixed(1)}
-                     L ${Z(43.6).toFixed(1)} ${Y(85.8).toFixed(1)}
-                     L ${Z(43.6).toFixed(1)} ${Y(220.8).toFixed(1)}
-                     L ${Z(0).toFixed(1)} ${Y(220.8).toFixed(1)} Z"
-                  fill="${stLat.fill}" fill-opacity="0.35" stroke="${stLat.stroke}" stroke-width="0.95" stroke-dasharray="4 2" />
-            <text x="${Z(31.5).toFixed(1)}" y="${Y(78.5).toFixed(1)}" fill="${t.muted}" font-size="8" text-anchor="middle">hueco lat.</text>
+            <!-- Perfil del Lateral 45×212 cm con hueco 40×35 YA RELLENO con Lámina 45×35 -->
+            <rect x="${Z(0).toFixed(1)}" y="${Y(220.8).toFixed(1)}" width="${(43.6 * S).toFixed(1)}" height="${(212 * S).toFixed(1)}" fill="${stLat.fill}" fill-opacity="0.22" stroke="${stLat.stroke}" stroke-width="0.85" stroke-dasharray="4 2" />
+            <rect x="${Z(8.6).toFixed(1)}" y="${Y(113.8).toFixed(1)}" width="${(35 * S).toFixed(1)}" height="${(40 * S).toFixed(1)}" fill="${stPatch.fill}" fill-opacity="0.45" stroke="${stPatch.stroke}" stroke-width="0.95" stroke-dasharray="3 2" />
+            <text x="${Z(26.1).toFixed(1)}" y="${Y(97.5).toFixed(1)}" fill="${t.muted}" font-size="7.5" text-anchor="middle">relleno 40×35</text>
 
-            <!-- 4 Entrepaños Piso 71×45 (#4, #5, #6, #7) + Puertas batientes (123 y 49) -->
-            ${boxZ(0, 49.1, 42.8, 1.8, 'piso')}
-            ${boxZ(0, 90.1, 42.8, 1.8, 'piso')}
-            ${boxZ(0, 131.8, 42.8, 1.8, 'piso')}
-            ${boxZ(0, 170.9, 42.8, 1.8, 'piso')}
-            <circle cx="${Z(3).toFixed(1)}" cy="${Y(169.5).toFixed(1)}" r="2.8" fill="${t.warm}" />
-            <text x="${Z(21).toFixed(1)}" y="${Y(151).toFixed(1)}" fill="${t.warm}" font-size="8.5" font-weight="700" text-anchor="middle">Nicho LED</text>
-            ${boxZ(43.1, 8.8, 1.8, 123, 'puertas123')}
+            <!-- Torre central: #4 (50.4), #6 mesón (93.8), #5 repisa media prof. 22 cm (138), #7 techo nicho (171.8) -->
+            ${boxZ(0, 49.5, 42.8, 1.8, 'piso')}
+            ${boxZ(0, 92.0, 42.8, 1.8, 'piso')}
+            ${boxZ(0, 137.1, 22.0, 1.8, 'piso')}
+            ${boxZ(0, 171.8, 42.8, 1.8, 'piso')}
+            <circle cx="${Z(4).toFixed(1)}" cy="${Y(170.5).toFixed(1)}" r="2.8" fill="${t.warm}" />
+
+            <!-- Referencia ergonómica persona 155 cm (ojos ~143, mesón 93.8) -->
+            <line x1="${Z(0).toFixed(1)}" y1="${Y(155).toFixed(1)}" x2="${Z(51).toFixed(1)}" y2="${Y(155).toFixed(1)}" stroke="${t.accent}" stroke-width="0.8" stroke-dasharray="3 3" />
+            <text x="${Z(22).toFixed(1)}" y="${Y(158).toFixed(1)}" fill="${t.accent}" font-size="7.8" font-weight="600" text-anchor="middle">Est. 155 (ojos 143)</text>
+            <text x="${Z(11).toFixed(1)}" y="${Y(144).toFixed(1)}" fill="${t.inkSoft}" font-size="7.6" font-weight="600" text-anchor="middle">22 cm</text>
+            <text x="${Z(24).toFixed(1)}" y="${Y(118).toFixed(1)}" fill="${t.warm}" font-size="8.5" font-weight="700" text-anchor="middle">Nicho 78</text>
+
+            <!-- Puertas batientes: bajas 85 cm (cortadas) y maletero 49 cm (sin corte) -->
+            ${boxZ(43.1, 8.8, 1.8, 85, 'puertas123')}
             ${boxZ(43.1, 171.8, 1.8, 49, 'puertas49')}
 
             <!-- Cotas Corte A-A -->
@@ -4486,14 +4526,17 @@
             ${planDimV(t, OX - 48, Y(222.6), Y(236.2), '+13.6', { extFrom: Z(0), accent: true, small: true })}
             ${planDimV(t, OX - 98, Y(0), Y(222.6), '222.6', { extFrom: Z(0), bold: true })}
 
-            ${planDimV(t, Z(47.2) + 38, Y(8.8), Y(131.8), '123', { extFrom: Z(47.2), small: true })}
-            ${planDimV(t, Z(47.2) + 38, Y(133.6), Y(170.9), '37.3', { extFrom: Z(47.2), warm: true, small: true })}
+            ${planDimV(t, Z(47.2) + 38, Y(8.8), Y(93.8), '85', { extFrom: Z(47.2), small: true })}
+            ${planDimV(t, Z(47.2) + 38, Y(93.8), Y(137.1), '43.3', { extFrom: Z(47.2), warm: true, small: true })}
+            ${planDimV(t, Z(47.2) + 38, Y(138.9), Y(171.8), '32.9', { extFrom: Z(47.2), warm: true, small: true })}
             ${planDimV(t, Z(47.2) + 38, Y(171.8), Y(220.8), '49', { extFrom: Z(47.2), small: true })}
             ${planDimV(t, Z(47.2) + 38, Y(220.7), Y(236.2), '15.5', { extFrom: Z(47.2), accent: true, small: true })}
-            ${planDimV(t, Z(47.2) + 88, Y(1.2), Y(236.2), '235', { extFrom: Z(47.2), accent: true, bold: true })}
+            ${planDimV(t, Z(47.2) + 88, Y(93.8), Y(171.8), '78 nicho', { extFrom: Z(47.2), warm: true, bold: true })}
+            ${planDimV(t, Z(47.2) + 88, Y(0), Y(93.8), '93.8', { extFrom: Z(47.2), small: true })}
+            ${planDimV(t, Z(47.2) + 144, Y(1.2), Y(236.2), '235', { extFrom: Z(47.2), accent: true, bold: true })}
 
-            ${planDimH(t, Z(0), Z(43.2), 622, '43.2 útil', { extFrom: OY, dyLabel: 13, small: true })}
-            ${planDimH(t, Z(0), Z(45), 652, '45', { extFrom: 626, dyLabel: 13, bold: true })}
+            ${planDimH(t, Z(0), Z(22), 618, '22 rep.', { extFrom: OY, dyLabel: 12, small: true })}
+            ${planDimH(t, Z(0), Z(45), 652, '45', { extFrom: 622, dyLabel: 13, bold: true })}
             ${planDimH(t, Z(45), Z(47.2), 652, '+2.2', { extFrom: OY, dyLabel: 13, accent: true, small: true })}
           `;
         } else {
@@ -4504,9 +4547,9 @@
             <line x1="${Z(0).toFixed(1)}" y1="${Y(69.8).toFixed(1)}" x2="${Z(43.2).toFixed(1)}" y2="${Y(69.8).toFixed(1)}" stroke="${t.muted}" stroke-width="0.9" stroke-dasharray="4 3" />
             <text x="${Z(21.6).toFixed(1)}" y="${Y(66).toFixed(1)}" fill="${t.muted}" font-size="8" text-anchor="middle">empalme lat. der. (61 | 151)</text>
 
-            <!-- Columna abierta 35×99 (3 repisas Láminas 45×35 + Interna 45×99) -->
-            ${boxZ(0, 40.9, 42.8, 1.8, 'laminas35')}
-            ${boxZ(0, 73.9, 42.8, 1.8, 'laminas35')}
+            <!-- Columna abierta 35×99 (2 sobrantes puerta 35×38 + tapa Lámina 45×35 #4) -->
+            ${boxZ(0, 40.9, 38.0, 1.8, 'puertas123')}
+            ${boxZ(0, 73.9, 38.0, 1.8, 'puertas123')}
             ${boxZ(0, 106.0, 42.8, 1.8, 'laminas35')}
 
             <!-- Maletero Tapa cobijero 76×43 (y = 178 cm) + Tubo colgadero (y = 168 cm) + Gancho 43 cm -->
